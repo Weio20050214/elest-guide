@@ -349,7 +349,7 @@
     const data = ctx.getImageData(0, 0, dw, dh).data;
 
     if (customTune) {
-      const cols = Math.max(1, Math.min(8, +customTune.cols || 5));
+      const cols = Math.max(1, Math.min(8, +customTune.cols || 4));
       const padX = Math.max(0, Math.min(0.25, (+customTune.marginX || 2) / 100)) * natW;
       const topY = Math.max(0, Math.min(0.8, (+customTune.topPct || 16) / 100)) * natH;
       const botY = Math.max(topY + 50, Math.min(1, (+customTune.botPct || 86) / 100)) * natH;
@@ -384,6 +384,49 @@
       };
     }
 
+    
+    // Auto-detect Party Edit (パーティ編成) screen: bright cream scroll at top + green confirm button at bottom-right.
+    // Automatically exclude top party strip & bottom button rows so only the BOX grid is scanned.
+    const isPortrait = aspect >= 1.35;
+    let partyTopCut = 0, partyBotCut = 0;
+    if (isPortrait && mode !== "gacha") {
+      let creamFirst = -1, creamLast = -1, creamRows = 0;
+      const cx0 = Math.floor(dw * 0.08), cx1 = Math.floor(dw * 0.92), cSpan = Math.max(1, cx1 - cx0);
+      for (let y = Math.floor(dh * 0.04); y < Math.floor(dh * 0.35); y++) {
+        let hits = 0;
+        for (let x = cx0; x < cx1; x += 2) {
+          const k = (y * dw + x) * 4;
+          const r = data[k], g = data[k + 1], b = data[k + 2];
+          if (r > 200 && g > 170 && b > 95 && (r - b) > 38) hits++;
+        }
+        if ((hits * 2) / cSpan > 0.22) {
+          creamRows++;
+          if (creamFirst === -1) creamFirst = y;
+          creamLast = y;
+        }
+      }
+      // Check for green confirm button (○) in bottom-right x=70%..92%, y=62%..92%
+      let greenFirst = -1, greenRows = 0;
+      const gx0 = Math.floor(dw * 0.70), gx1 = Math.floor(dw * 0.92), gSpan = Math.max(1, gx1 - gx0);
+      for (let y = Math.floor(dh * 0.62); y < Math.floor(dh * 0.92); y++) {
+        let hits = 0;
+        for (let x = gx0; x < gx1; x += 2) {
+          const k = (y * dw + x) * 4;
+          const r = data[k], g = data[k + 1], b = data[k + 2];
+          if (g > 95 && (g - r) > 25 && (g - b) > 35) hits++;
+        }
+        if ((hits * 2) / gSpan > 0.35) {
+          greenRows++;
+          if (greenFirst === -1) greenFirst = y;
+        }
+      }
+      const isPartyScreen = (creamRows >= 4 && (creamLast - creamFirst) >= dh * 0.07) || (greenRows >= 6 && creamRows >= 2);
+      if (isPartyScreen) {
+        if (creamLast > 0) partyTopCut = Math.min(Math.floor(dh * 0.40), creamLast + Math.floor(dh * 0.045));
+        if (greenFirst > 0) partyBotCut = Math.max(Math.floor(dh * 0.55), greenFirst - Math.floor(dh * 0.018));
+      }
+    }
+
     const rowActivity = new Float32Array(dh);
     for (let y = 0; y < dh; y++) {
       let edgeSum = 0, satSum = 0;
@@ -397,28 +440,29 @@
       rowActivity[y] = (edgeSum + satSum * 0.75) / (dw / 2);
     }
 
-    const isPortrait = aspect >= 1.35;
     const searchTop = Math.floor(dh * (mode === "gacha" ? 0.20 : isPortrait ? 0.12 : 0.06));
     const searchBot = Math.floor(dh * (mode === "gacha" ? 0.82 : isPortrait ? 0.90 : 0.95));
+    const effSearchTop = partyTopCut > 0 ? Math.max(searchTop, partyTopCut) : searchTop;
+    const effSearchBot = partyBotCut > 0 ? Math.min(searchBot, partyBotCut) : searchBot;
 
     let maxAct = 0;
-    for (let y = searchTop; y < searchBot; y++) if (rowActivity[y] > maxAct) maxAct = rowActivity[y];
+    for (let y = effSearchTop; y < effSearchBot; y++) if (rowActivity[y] > maxAct) maxAct = rowActivity[y];
     const actThresh = Math.max(18, maxAct * 0.38);
 
     // Find contiguous vertical segments of active rows; ignore thin UI divider lines (< 40% of 1/5 width)
-    const minSegH = Math.max(10, Math.floor((dw / 5) * 0.45));
+    const minSegH = Math.max(10, Math.floor((dw / 4) * 0.45));
     const segs = [];
     let segStart = -1;
-    for (let y = searchTop; y <= searchBot; y++) {
-      const active = y < searchBot && rowActivity[y] >= actThresh;
+    for (let y = effSearchTop; y <= effSearchBot; y++) {
+      const active = y < effSearchBot && rowActivity[y] >= actThresh;
       if (active && segStart === -1) segStart = y;
       else if (!active && segStart !== -1) {
         if (y - segStart >= minSegH) segs.push([segStart, y - 1]);
         segStart = -1;
       }
     }
-    const bandTop = segs.length ? segs[0][0] : searchTop;
-    const bandBot = segs.length ? segs[segs.length - 1][1] : searchBot;
+    const bandTop = segs.length ? segs[0][0] : effSearchTop;
+    const bandBot = segs.length ? segs[segs.length - 1][1] : effSearchBot;
 
     // Horizontal active bounds inside real icon segments
     const colActivity = new Float32Array(dw);
@@ -443,15 +487,18 @@
     for (let x = dw - 1; x > Math.floor(dw * 0.78); x--) {
       if (colActivity[x] >= colThresh) { rightX = x; break; }
     }
-    const marginX = Math.max(0, Math.min(leftX, dw - 1 - rightX));
+    const rawMarginX = Math.max(0, Math.min(leftX, dw - 1 - rightX));
+    const isBox4 = (isPortrait && mode !== "gacha" && rawMarginX < Math.floor(dw * 0.06));
+    const marginX = isBox4 ? Math.floor(dw * 0.088) : rawMarginX;
+    const rightPadX = isBox4 ? Math.floor(dw * 0.098) : marginX;
 
-    const cols = 5;
+    const cols = 4;
     // Detect exact tile width and pitch from horizontal gaps between columns
-    const spanX = Math.max(40, (dw - marginX * 2));
+    const spanX = Math.max(40, (dw - marginX - rightPadX));
     // First tile starts at marginX, last tile ends at dw - marginX.
     // With 5 tiles and 4 gaps of ~0.10*cell: spanX = 4*cellDw + tileDw = (4 + 0.90)*cellDw
-    const cellDw = spanX / (cols - 0.10);
-    const tileDw = cellDw * 0.90;
+    const cellDw = spanX / (cols - 0.06);
+    const tileDw = cellDw * 0.94;
     const natLeftX = (marginX / dw) * natW;
     const natCellW = (cellDw / dw) * natW;
     const natTile = (tileDw / dw) * natW;
@@ -459,7 +506,7 @@
     // If segments cleanly separated individual rows (gap between rows had low activity), use exact segment tops!
     let rowYs = [];
     const distinctRows = segs.length >= 2 && segs.every(([a, b]) => (b - a) >= tileDw * 0.50 && (b - a) <= tileDw * 1.35);
-    let bestPitch = mode === "gacha" ? 1.18 : 1.08;
+    let bestPitch = mode === "gacha" ? 1.18 : 1.11;
     let natTopY = (bandTop / dh) * natH;
     let natBotY = Math.min(natH, ((bandBot + 2) / dh) * natH);
 
