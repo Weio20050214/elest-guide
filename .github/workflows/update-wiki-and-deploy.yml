@@ -40,10 +40,11 @@ jobs:
         id: sync
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/sync_official_wiki.mjs
-          node scripts/sync_tier_list.mjs --dry-run
+            node scripts/sync_official_wiki.mjs --dry-run
+            node scripts/sync_tier_list.mjs --dry-run
           else
             node scripts/sync_official_wiki.mjs
+            node scripts/sync_tier_list.mjs
           fi
 
       - name: 檢查資料檔是否有變更
@@ -52,6 +53,7 @@ jobs:
           changed=false
           if ! git diff --quiet -- public/assets/db.v9.js; then changed=true; fi
           if [ -n "$(git status --porcelain -- public/assets/official-news.json)" ]; then changed=true; fi
+          if [ -n "$(git status --porcelain -- public/assets/tier-list.json)" ]; then changed=true; fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "資料檔變更：$changed"
 
@@ -62,6 +64,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/db.v9.js
           if [ -f public/assets/official-news.json ]; then git add public/assets/official-news.json; fi
+          if [ -f public/assets/tier-list.json ]; then git add public/assets/tier-list.json; fi
           git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 NEWS／X、note.com/elest_altema、Altema 情報"
           git push origin "HEAD:${{ github.event.repository.default_branch }}"
 
