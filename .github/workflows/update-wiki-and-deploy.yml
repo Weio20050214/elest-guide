@@ -1,9 +1,9 @@
-name: 每週同步官方 Wiki／官方消息並部署
+name: 每 12 小時同步官方 Wiki／官方消息並部署
 
 on:
   schedule:
-    # 每週日 20:00 UTC = 每週一 04:00（台北時間 UTC+8）
-    - cron: "0 20 * * 0"
+    # 每天 10:30 / 22:30 UTC = 每天 06:30 / 18:30（台北時間 UTC+8）
+    - cron: "30 10,22 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

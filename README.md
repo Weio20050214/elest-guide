@@ -2,7 +2,7 @@
 
 網站：https://elest-guide-wei.web.app
 
-這個資料夾裡的 GitHub Actions 會**每週自動**做兩件事，完全免費、不需要 Grok Bot：
+這個資料夾裡的 GitHub Actions 會**每 12 小時自動**做兩件事，完全免費、不需要 Grok Bot：
 
 1. **官方 Wiki 角色／武器更新**  
    到官方 Wiki（https://elementalstory.com/）從資料庫目前最大編號往後檢查，發現新角色、新武器或新的輔助專用角色時，**只新增、不覆寫**到 `public/assets/db.v9.js`。  
@@ -24,15 +24,15 @@
    - 儲存庫接好之後，可以請助理協助產生並設定這組 Secret。
 4. 打開 **Settings → Actions → General**，確認 Actions 已啟用，且 Workflow permissions 允許讀寫（Read and write permissions）。若儲存庫規則禁止 Actions 直接推送到 `main`，需要允許這個 workflow 推送。
 
-## 每週自動更新
+## 每 12 小時自動更新
 
-- 排程：每週日 20:00 UTC，也就是**每週一 04:00（台北時間）**。
+- 排程：每天 10:30 / 22:30 UTC，也就是**每天台北時間 06:30 與 18:30**。
 - 不需要手動操作。可以到儲存庫的 **Actions** 分頁查看每次執行結果與摘要。
 
 ## 新卡池推出時，手動立刻更新
 
 1. 打開 GitHub 儲存庫 → **Actions**。
-2. 左邊選 **每週同步官方 Wiki／官方消息並部署**。
+2. 左邊選 **每 12 小時同步官方 Wiki／官方消息並部署**。
 3. 右邊按 **Run workflow**。
 4. 可選項目：
    - **dry_run**：只檢查並在紀錄中列出結果，不寫入、不提交、不部署。
