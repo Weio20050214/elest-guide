@@ -2,11 +2,11 @@
 /**
  * sync_official_wiki.mjs — エレスト官方 Wiki／官方消息／外部攻略情報每 12 小時自動同步（零依賴，Node.js 20+）
  *
- * 做三件事：
+ * 做四件事：
  *  1. 官方 Wiki（https://elementalstory.com/monster_<ID>/ 與 /weapon_<ID>/）
  *     從資料庫目前最大 ID + 1 往後逐號檢查，找到新角色／武器／輔助專用角色時，
  *     「只新增、不覆寫」地附加到 public/assets/db.v9.js（DB.CH / DB.WE / DB.SUP / DB.NM / DB.AA）。
- *  2. 官方 X（@elementalstory）盡力抓取（免金鑰公開端點），失敗只記錄、不讓流程失敗。
+ *  2. 官方 X（@elementalstory）盡力抓取（免金鑰公開端點，可選用官方 API），失敗只記錄、不讓流程失敗。
  *  3. note.com/elest_altema（RSS，備援公開創作者 API）與 Altema エレスト（https://altema.jp/elesto/）最新更新，
  *     失敗時保留上次成功保存的項目，不讓流程失敗。
  *  4. 官方 NEWS（https://elementalstory.com/feed/ RSS，備援 /category/news-all/）
@@ -618,6 +618,9 @@ async function fetchOfficialNews() {
 
 function extractTweetsFromJson(obj, out) {
   if (!obj || typeof obj !== "object") return;
+  if (obj.legacy?.full_text && obj.core?.user_results?.result) {
+    extractTweetsFromJson({ ...obj.legacy, id_str: obj.rest_id || obj.legacy.id_str, user: obj.core.user_results.result }, out);
+  }
   if (Array.isArray(obj)) {
     for (const x of obj) extractTweetsFromJson(x, out);
     return;
@@ -625,8 +628,8 @@ function extractTweetsFromJson(obj, out) {
   const id = obj.id_str || (typeof obj.id === "string" && /^\d{8,}$/.test(obj.id) ? obj.id : null);
   const text = obj.full_text || obj.text;
   if (id && typeof text === "string" && (obj.created_at || obj.user)) {
-    const screen = obj.user && (obj.user.screen_name || obj.user.username);
-    if (!screen || String(screen).toLowerCase() === "elementalstory") {
+    const screen = obj.user?.screen_name || obj.user?.username || obj.user?.legacy?.screen_name || obj.user?.core?.screen_name;
+    if (screen && /^\d{8,}$/.test(id) && String(screen).toLowerCase() === "elementalstory") {
       const d = obj.created_at ? new Date(obj.created_at) : null;
       out.push({
         source: "official-x",
@@ -642,7 +645,7 @@ function extractTweetsFromJson(obj, out) {
 
 function parseXHtmlTimeline(html) {
   const out = [];
-  const next = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  const next = html.match(/<script[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/);
   if (next) {
     try {
       extractTweetsFromJson(JSON.parse(next[1]), out);
@@ -653,33 +656,50 @@ function parseXHtmlTimeline(html) {
       extractTweetsFromJson(JSON.parse(html), out);
     } catch {}
   }
-  if (!out.length && /<item>/.test(html)) {
-    for (const it of parseRss(html)) {
-      const m = it.url.match(/status\/(\d+)/);
-      out.push({ source: "official-x", title: it.title, text: it.text || it.title, date: it.date, url: m ? "https://x.com/elementalstory/status/" + m[1] : it.url });
-    }
-  }
   const seen = new Set();
   return out.filter((t) => (seen.has(t.url) ? false : (seen.add(t.url), true)));
 }
 
+// 僅接受官方帳號本人發佈的貼文；授權只傳給 api.x.com，不跟隨轉址。
+async function xApiTimeline(token, attempts) {
+  async function get(path) {
+    const endpoint = "https://api.x.com/2/" + path;
+    const res = await fetch(endpoint, {
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+      redirect: "error", signal: AbortSignal.timeout(15000)
+    });
+    attempts.push({ endpoint, status: res.status });
+    if (!res.ok) throw new Error("X API HTTP " + res.status);
+    return (await res.json()).data;
+  }
+  const user = await get("users/by/username/elementalstory");
+  if (!user || !/^\d+$/.test(user.id) || user.username?.toLowerCase() !== "elementalstory") return [];
+  const posts = await get("users/" + user.id + "/tweets?max_results=10&exclude=retweets,replies&tweet.fields=created_at,author_id");
+  if (!Array.isArray(posts)) return [];
+  return posts.filter(p => p.author_id === user.id && /^\d+$/.test(p.id) && p.text && Date.parse(p.created_at))
+    .map(p => ({ source: "official-x", title: p.text.replace(/\s+/g," ").slice(0,80),
+      date: taipeiFromDate(new Date(p.created_at)), url: "https://x.com/elementalstory/status/" + p.id }));
+}
+
 async function fetchOfficialX() {
-  const endpoints = [
-    "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory",
-    "https://rsshub.app/twitter/user/elementalstory",
-    "https://xcancel.com/elementalstory/rss",
-    "https://nitter.net/elementalstory/rss",
-  ];
   const attempts = [];
-  for (const ep of endpoints) {
+  const token = process.env.X_BEARER_TOKEN?.trim();
+  if (token && process.env.ENABLE_X_API === "true") {
     try {
-      const r = await httpGet(ep, { timeoutMs: 15000, retries: 0 });
-      const items = r.status === 200 ? parseXHtmlTimeline(r.body) : [];
-      attempts.push({ endpoint: ep, status: r.status, items: items.length, note: r.status !== 200 ? stripTags(r.body).slice(0, 60) : undefined });
-      if (items.length) return { ok: true, endpoint: ep, items, attempts };
-    } catch (e) {
-      attempts.push({ endpoint: ep, error: String((e && e.message) || e).slice(0, 120) });
+      const items = await xApiTimeline(token, attempts);
+      if (items.length) return { ok: true, endpoint: attempts.at(-1).endpoint, items, attempts };
+    } catch {
+      attempts.push({ endpoint: "https://api.x.com/", error: "官方 API 暫時無法使用，檢查授權、額度及連線" });
     }
+  }
+  const ep = "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory";
+  try {
+    const res = await fetch(ep, { headers: { "user-agent": UA }, redirect: "manual", signal: AbortSignal.timeout(15000) });
+    const items = res.status === 200 ? parseXHtmlTimeline(await res.text()).slice(0,20) : [];
+    attempts.push({ endpoint: ep, status: res.status, items: items.length });
+    if (items.length) return { ok: true, endpoint: ep, items, attempts };
+  } catch {
+    attempts.push({ endpoint: ep, error: "公開時間軸連線失敗" });
   }
   return { ok: false, endpoint: null, items: [], attempts };
 }
@@ -916,7 +936,7 @@ function resolveSource(prev, key, res, legacySource) {
 }
 
 function buildNewsFile(prev, news, x, syncedAt, note = null, altema = null) {
-  const prevItems = prev && Array.isArray(prev.items) ? prev.items : [];
+  const prevItems = [...prevSourceItems(prev, "officialX", "official-x"), ...prevSourceItems(prev, "officialNews", "official-news")];
   const fresh = [...x.items, ...news.items];
   const byUrl = new Map();
   for (const it of fresh) byUrl.set(it.url, it);
@@ -930,9 +950,10 @@ function buildNewsFile(prev, news, x, syncedAt, note = null, altema = null) {
     officialX: {
       ok: x.ok,
       endpoint: x.endpoint,
-      count: x.items.length,
+      count: items.filter(i => i.source === "official-x").length,
+      preserved: !x.ok && items.some(i => i.source === "official-x"),
       attempts: x.attempts,
-      note: x.ok ? "" : "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。",
+      note: x.ok ? "" : "官方 X 本輪未取得新貼文。官方 NEWS 和站內引用分開顯示。",
     },
   };
   if (note) {
@@ -965,6 +986,18 @@ function buildNewsFile(prev, news, x, syncedAt, note = null, altema = null) {
         : "Altema 這次抓取失敗（可能被限流或封鎖）" + (r.preserved ? "，保留上次成功同步的項目。" : "，且沒有先前保存的項目。");
     }
   }
+  // 備援資訊獨立保存，不能將 note 文章或舊的 X 引用當作主站新資料。
+  if (sources.altema && !sources.altema.ok && sources.noteElestAltema?.count) {
+    sources.altema.fallbackSource = "noteElestAltema";
+    sources.altema.fallbackCount = sources.noteElestAltema.count;
+    sources.altema.note = sources.noteElestAltema.preserved
+      ? "主站與 note 本輪未更新，使用先前保存資料。"
+      : "主站本輪未取得文章，可使用 Altema 攻略團隊的 note。";
+  }
+  for (const [key, src] of Object.entries(sources)) {
+    src.lastSuccessAt = src.ok ? syncedAt : prev?.sources?.[key]?.lastSuccessAt ||
+      (prev?.sources?.[key]?.ok ? prev.updatedAt : null);
+  }
   return { updatedAt: syncedAt, sources, items };
 }
 
@@ -974,6 +1007,8 @@ function newsContentKey(obj) {
   const src = obj.sources || {};
   return JSON.stringify({
     items: pick(obj.items),
+    health: ["officialX","officialNews","altema","noteElestAltema"].map(k =>
+      [src[k]?.ok, src[k]?.preserved, src[k]?.fallbackSource, src[k]?.endpoint, src[k]?.count]),
     noteElestAltema: pick(src.noteElestAltema && src.noteElestAltema.items),
     altema: pick(src.altema && src.altema.items),
   });
@@ -1086,15 +1121,17 @@ async function main() {
     const changed = newsContentKey(prev) !== newsContentKey(next) || !prev;
     // 所有來源都失敗時，不用空資料覆蓋既有檔案
     const bothFailed = !news.ok && !x.ok && !note.ok && !altema.ok;
+    const allowWrite = !bothFailed || !!(prev && next.items.length >= (prev.items || []).length &&
+      ["altema","noteElestAltema"].every(k => next.sources[k].items.length >= prevSourceItems(prev,k).length));
     summary.news = {
       officialNews: { ok: news.ok, endpoint: news.endpoint, count: news.items.length, attempts: news.attempts, sample: news.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
       officialX: { ok: x.ok, endpoint: x.endpoint, count: x.items.length, attempts: x.attempts, sample: x.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
       noteElestAltema: { ok: note.ok, endpoint: note.endpoint, count: next.sources.noteElestAltema.count, preserved: next.sources.noteElestAltema.preserved, attempts: note.attempts, sample: next.sources.noteElestAltema.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
-      altema: { ok: altema.ok, endpoint: altema.endpoint, count: next.sources.altema.count, preserved: next.sources.altema.preserved, maintenance: !!altema.maintenance, attempts: altema.attempts, sample: next.sources.altema.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url, category: i.category })) },
+      altema: { ok: altema.ok, endpoint: altema.endpoint, count: next.sources.altema.count, preserved: next.sources.altema.preserved, maintenance: !!altema.maintenance, fallbackCount: next.sources.altema.fallbackCount || 0, attempts: altema.attempts, sample: next.sources.altema.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url, category: i.category })) },
       outputFile: path.relative(ROOT, OPT.newsOut),
-      wouldChange: changed && !bothFailed,
+      wouldChange: changed && allowWrite,
     };
-    if (!OPT.dryRun && changed && !bothFailed) {
+    if (!OPT.dryRun && changed && allowWrite) {
       fs.writeFileSync(OPT.newsOut, JSON.stringify(next, null, 2) + "\n");
       summary.writes.push(path.relative(ROOT, OPT.newsOut));
     }
@@ -1121,7 +1158,8 @@ async function main() {
     }
     if (summary.news.altema) {
       const a = summary.news.altema;
-      md.push("- Altema（altema.jp/elesto）：" + (a.ok ? "成功 " + a.count + " 則" : (a.maintenance ? "網站臨時維護中" : "這次抓不到") + (a.preserved ? "，保留上次 " + a.count + " 則" : "（0 則，不影響流程）")));
+      if(a.fallbackCount) md.push("- Altema 主站未更新，note 備援 " + a.fallbackCount + " 篇");
+      else md.push("- Altema（altema.jp/elesto）：" + (a.ok ? "成功 " + a.count + " 則" : (a.maintenance ? "網站臨時維護中" : "這次抓不到") + (a.preserved ? "，保留上次 " + a.count + " 則" : "（0 則，不影響流程）")));
     }
   }
   md.push("- 寫入檔案：" + (summary.writes.length ? summary.writes.join(", ") : "無"));
