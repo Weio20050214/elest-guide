@@ -126,8 +126,267 @@ footer.ft{max-width:1040px;margin:0 auto;padding:10px 16px 36px;font-size:12px;c
 @media(max-width:640px){.fb-bar{width:100%;margin-left:0;margin-top:4px;justify-content:space-between}.fb-user{max-width:140px}}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a5228'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff8ec' font-family='sans-serif' font-weight='bold'%3Eエ%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/assets/scanner.v1.css"><link rel="stylesheet" href="/assets/custom-cards.v1.css">
 <link rel="stylesheet" href="/assets/pro-theme.v1.css">
-<link rel="stylesheet" href="/assets/tier-list.v1.css"></head><body>
-<header><div class="top"><h1>エレスト 評級與配裝</h1><div class="qwrap"><input id="q" type="search" placeholder="全域搜尋角色、輔助、武器、關卡（日文假名或中文）" aria-label="搜尋" autocomplete="off"><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">📷 截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">✨ 自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
+<link rel="stylesheet" href="/assets/tier-list.v1.css"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:#175748;color:white;border:0;border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;margin-left:7px}</style><style>:root{--bg:#f7f5ef;--ink:#222e39;--mut:#59636b;--card:#fffefa;--line:#deded6;--acc:#146657;--soft:#e2f3eb;--jade:#116958;--deep:#123e38;--pt-head-h:68px}
+body{font-family:system-ui,"PingFang TC","Noto Sans CJK TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.72}
+html{scroll-padding-top:78px;scroll-padding-bottom:82px}
+body>header{background:var(--deep);padding:10px 14px;box-shadow:none;border:none;position:sticky;top:0}
+body>header .top{display:flex;flex-wrap:nowrap;gap:10px;align-items:center}
+header #q{border-radius:12px;background-color:#ffffff16;height:44px;border-color:#ffffff40;font-size:16px}
+header #q::placeholder{color:#edf4ef}
+header #farmQuick{color:#16392f;background:#ffe3a4;border-radius:12px;min-height:44px}
+header #nav,body #pt-dash{display:none}
+header .qwrap{flex:1 1 auto}
+#uxDock{position:fixed;bottom:0;left:0;right:0;z-index:23;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:5px 5px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #182e3109}
+#uxDock button{border:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;width:min(20%,144px);color:var(--mut);background:none;font-size:13px;min-height:54px;line-height:1.25;font-weight:600;border-radius:14px;cursor:pointer}
+#uxDock svg{width:23px;height:23px}
+#uxDock button[aria-current]{background:var(--soft);color:var(--jade);font-weight:750}
+#bk{bottom:calc(79px + env(safe-area-inset-bottom));font-size:14px}
+body .pt-top{bottom:calc(132px + env(safe-area-inset-bottom))}
+#uxMenu{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(94vw,580px);padding:18px;max-height:88dvh;overscroll-behavior:contain}
+#uxMenu::backdrop{background:#142e31a3}
+#uxMenu h3{margin:12px 0 5px;font-size:14px;color:var(--mut)}
+#uxMenu button,.uxTools button,.uxJump button{min-height:42px;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;padding:6px 10px}
+#uxMenu .meta{display:flex;flex-wrap:wrap;font-size:13px;padding:10px 0;gap:5px;color:var(--mut);line-height:1.65}
+#uxMenu .fb-bar{margin:0;flex-wrap:wrap}
+#uxMenu .fb-btn{color:white;background:var(--jade)}
+.uxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#uxMenu .uxGrid button[aria-current]{background:var(--soft);color:var(--jade)}
+.uxTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.uxTools strong{font-size:21px;font-weight:750;margin-right:auto}
+body main#m{max-width:1120px;padding:16px 14px 115px}
+#m details.fd{position:static;margin:0}
+#m details.fd:not([open]).uxFold{display:none}
+.uxBar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px;gap:8px}
+.uxBar strong{font-size:23px;font-weight:800;letter-spacing:.02em}
+.uxBar small{font-size:14px;color:var(--mut);font-weight:500}
+.uxBar button,.uxEls button{font-weight:650;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:40px;cursor:pointer;font-size:14px;padding:5px 10px}
+.uxEls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px;max-width:540px}
+.uxEls button{padding:0;color:var(--el);font-size:15px}
+.uxEls button:before{content:'';display:inline-block;background:var(--el);width:8px;height:8px;border-radius:2px;transform:rotate(45deg);margin-right:6px;vertical-align:2px}
+.uxEls button[aria-pressed=true]{background:var(--el);color:white}
+.uxEls button[aria-pressed=true]:before{background:white}
+.uxBar button[aria-pressed=true],.uxBar button[aria-expanded=true]{background:var(--jade);color:white}
+#m #l details.c{background:var(--card);border:1px solid var(--line);box-shadow:0 2px 4px #352f1c05;border-radius:16px;margin:0 0 12px;overflow:clip}
+#m #l details.c:before{display:none}
+#m #l details.c>summary{padding:14px;grid-template-columns:58px minmax(0,1fr);gap:12px}
+#m #l details.c>summary>.ic{--s:58px;border-radius:13px}
+#m #l .nm,#db .nm{font-size:17px;line-height:1.5;color:var(--ink);font-weight:750}
+#m .sub,#db .sub{font-size:14px;line-height:1.65;color:var(--mut)}
+#m #l .uxRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.5}
+.uxName{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.uxScore{color:var(--jade);font-size:21px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums;flex:none}
+.uxDesc{font-size:15px;line-height:1.65;margin:8px 0 0;color:var(--ink);grid-column:1/-1}
+.uxFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--mut);font-size:13px}
+.uxFoot button.owb{font-size:14px;min-height:36px;color:var(--jade);padding:4px 12px;border-radius:10px;background:var(--soft);border:none;font-weight:650}
+.uxFoot .uxOpen{font-weight:650;color:var(--jade);margin-left:auto}
+.uxOpen:before{content:'看配裝與技能 ﹀'}
+details[open]>summary .uxOpen:before{content:'收合 ︿'}
+#m #l details.c>summary.uxCard{row-gap:6px;align-items:center}
+.uxJump{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.uxJump button{color:var(--jade);background:var(--soft);border:none;font-size:14px}
+#m .bd,#db,.box,.sk{line-height:1.8;font-size:16px;overflow-wrap:anywhere}
+#m .bd h3,#db h3{font-size:18px;margin:20px 0 8px}
+#m .bd li,#db li{margin-bottom:7px}
+#m .bd p,#db p{margin:8px 0 14px}
+#m .bd table,#db table{font-size:14px}
+#m #farm summary{min-height:44px}
+#m #farm{margin-top:0}
+#m #farm .fhero{background:var(--deep)}
+#m .cnt:empty{display:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #3984d9;outline-offset:2px}
+@media(min-width:850px){
+#uxDock{position:sticky;top:64px;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);z-index:8}
+#uxDock button{flex-direction:row;font-size:16px;gap:8px;min-height:42px}
+#l.uxList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}
+#l.uxList>details[open]{grid-column:1/-1}
+html{scroll-padding-top:130px}
+}
+@media(max-width:849px){header .top h1{display:none}body>header{padding:10px 12px}body>header .top .qwrap{min-width:0;flex:1}}
+@media(max-width:359px){.uxBar strong{font-size:19px}.uxBar button{padding:4px 6px}.uxBar{gap:4px}.uxEls button:before{margin-right:3px}}
+:root{--bg:#e6cd9e;--card:#fff7e5;--line:#d6b782;--ink:#372518;--mut:#6d533a;--acc:#864219;--soft:#f3dfb8;--jade:#873e15;--deep:#49311e}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.52' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23734a25' filter='url(%23n)' opacity='.33' d='M0 0h170v170H0z'/%3E%3C/svg%3E");background-blend-mode:multiply}
+body>header{border-bottom:2px solid #b38147}
+header #farmQuick{background:#f7d491;color:#492b11}
+#m #l details.c{border-radius:10px;border-color:#c7a470;box-shadow:0 2px 0 #89532321}
+.uxBar strong,#uxMenu strong,#farm .fhero strong{font-family:"Songti TC","Noto Serif CJK TC",serif;font-weight:900}
+.uxBar small{color:#523619}
+#m #l .uxFoot{border-top:1px dashed #dfc49b;padding-top:8px;margin-top:3px}
+.uxCard .uxRow .sub:last-child{margin-left:auto;font-size:12px}
+.uxCard .uxRow .sub:first-of-type{margin-left:0}
+#m .uxGrid, #m #l {min-width:0}
+#m details.fd.uxFold>summary{display:none}
+#m #l .uxOrigin{display:none}
+#m #l details.c[open] .uxOrigin{display:block}
+#m #l .uxOrigin .owb,#m #l .uxOrigin .nm,#m #l .uxOrigin>div>.sub:last-child{display:none}
+#uxMenu .meta,.uxFoot{font-size:14px}
+#uxMenu .uxGrid button{padding:8px 5px}
+#uxMenu .fb-btn[hidden]{display:none}
+#uxMenu .fb-btn{white-space:normal}
+#uxMenu #uxOps button{color:var(--ink);background:var(--soft)}
+#uxMenu #uxOps{margin-bottom:8px}
+#uxDock button[aria-current]{box-shadow:inset 0 0 0 1px var(--line)}
+#uxDock{background:#fff4de}
+#uxDock button{border-radius:9px}
+#m .uxEmpty{padding:26px 18px;background:var(--card);border-radius:10px}
+#uxMenu[open] ~ *{overscroll-behavior:contain}
+body:has(#uxMenu[open]){overflow:hidden}
+.uxFoot button.owb{margin:0!important}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45 .76' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.26' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.uxDesc{text-wrap:pretty}
+.uxScore{font-variant-numeric:tabular-nums}
+body.slim #m #l .uxDesc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:14px;grid-column:2}
+body.slim #m #l details.c>summary.uxCard{grid-template-columns:49px minmax(0,1fr);padding:12px;gap:3px 10px}
+body.slim #m #l details.c>summary>.ic{--s:49px}
+body.slim #m #l .uxFoot{display:none}
+body.slim #m #l details[open] .uxFoot{display:flex}
+body.slim #m #l details[open] .uxDesc{white-space:normal}
+body.slim #m #l details.c{margin-bottom:7px}
+body.slim #m #l .uxName .nm{font-size:16px}
+body.slim #m #l .uxRow .sub{font-size:13px}
+body.slim #m #l .uxScore{font-size:18px}
+#uxMenu button:hover{border-color:var(--jade)}
+#uxDock{z-index:10}
+#uxMenu #uxOps button{white-space:normal;display:flex;justify-content:center;align-items:center;line-height:1.4}
+#uxMenu #uxOps button:first-child{font-size:14px}
+#uxMenu .fb-bar button[hidden]{display:none!important}
+#uxMenu .fb-bar button{min-height:36px;font-size:13px}
+#uxMenu .fb-bar{gap:5px}
+#uxMenu{max-height:94dvh}
+#uxMenu h3{margin:8px 0 4px}
+#uxMenu .uxGrid button{padding:6px 4px;font-size:14px}
+#uxMenu .meta{margin:0;padding:4px 0}
+#uxMenu .uxGrid{gap:6px}
+#uxDock button{position:relative}
+body #bk.on{position:static;display:block;margin:0 auto 90px}
+body .pt-top{bottom:calc(80px + env(safe-area-inset-bottom))}
+#m #farm article{background:var(--card);border-color:#c7a470;border-radius:10px}
+#m #farm button,#m #farm summary,#m #farm a{color:var(--jade)}
+#m #farm button[aria-pressed=true]{background:var(--deep);color:var(--card)}
+#m #farm button{border-color:#b49064;background:var(--card)}
+#m #farm .fnote{color:#52361d}
+@media(min-width:740px) and (max-width:849px){#l.uxList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}#l.uxList>details[open]{grid-column:1/-1}}
+#m #l details.c>summary.uxCard{grid-template-columns:70px minmax(0,1fr)}
+#m #l details.c>summary.uxCard>.ic{--s:70px}
+body.slim #m #l details.c>summary.uxCard{grid-template-columns:60px minmax(0,1fr)}
+body.slim #m #l details.c>summary.uxCard>.ic{--s:60px}
+.uxBar{flex-wrap:wrap}
+.uxBar #density{min-width:42px;padding:4px 8px}
+@media(max-width:380px){.uxBar strong{font-size:18px}.uxBar button{font-size:13px;padding:4px 6px}.uxBar{gap:4px}}
+#homePane{max-width:940px;margin:auto}
+.homeTitle{background:var(--deep);color:#ffedca;padding:19px;border-radius:13px;font-size:14px;box-shadow:inset 0 0 0 4px var(--deep),inset 0 0 0 5px #bc995d}
+.homeTitle small{color:#eac485;letter-spacing:.12em;font-size:13px}
+#homePane h2{font:900 26px/1.6 "Noto Serif CJK TC",serif;color:#fff4d9;padding:0;margin:3px 0 6px;background:none;border:none}
+#homePane h2:before{display:none}
+#homePane h3{font-size:18px;margin:17px 0 8px}
+#homePane button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:13px 12px;font-size:16px;font-weight:650;cursor:pointer}
+#homePane button:hover{background:var(--soft)}
+#homePane .uxRecents{display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 15px}
+#homePane .uxRecents button{border:0;border-radius:0;border-bottom:1px dashed var(--line);text-align:left;padding:10px 0;font-weight:500}
+#homePane .uxRecents button:last-child{border:none}
+#homePane .uxRecents p{color:var(--mut);font-size:15px}
+.uxBook{margin:14px auto;background:var(--card);padding:18px 16px;border:1px solid var(--line);border-radius:12px;max-width:860px}
+.uxBook>.uxCard{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;align-items:center}
+.uxBook>.uxCard .ic{--s:84px}
+.uxBook .uxOpen{display:none}
+.uxBook .uxFoot{justify-content:flex-start}
+.uxBook .uxName{flex-wrap:wrap}
+.uxBook .uxName .nm{font-size:20px;font-weight:750}
+.uxBook .bd{padding:4px 0}
+.uxBook .uxJump{border-top:1px dashed var(--line);padding-top:14px}
+.uxJump button{font-size:14px;padding:4px 8px}
+#m #l .uxOrigin[hidden]{display:none}
+.uxScore small{font-size:13px;font-weight:800;border:1px solid currentColor;border-radius:5px;padding:1px 4px;vertical-align:3px}
+body.night{--bg:#251b15;--card:#362820;--soft:#533b28;--mut:#dec6a6;--ink:#fff2d9;--jade:#f9c684;--deep:#261a11;--line:#70563d;--acc:#ffcb88;color-scheme:dark}
+body.night #uxDock,body.night #m .box,body.night #m #farm article,body.night #m details.c,body.night #m .sk,body.night #m .bd{background:var(--card);color:var(--ink);border-color:var(--line)}
+body.night #m :is(h2,h3,.uxBar small,.fnote),body.night .uxEls button{color:var(--ink)}
+body.night .uxBar button[aria-pressed=true]{color:var(--deep)}
+body.night #m #farm button[aria-pressed=true]{color:var(--ink)}
+#m .bd,#m .sk,#m .box,#db,#m #farm,#homePane button{font-size:var(--fs)}
+#m .uxDesc{font-size:calc(var(--fs) - 1px)}
+#m #l .nm{font-size:calc(var(--fs) + 1px)}
+#m .sub{font-size:calc(var(--fs) - 2px)}
+#homePane button{display:flex;align-items:center;gap:10px;text-align:left}
+#homePane button svg{width:22px;height:22px;color:var(--jade)}
+#homePane h3{display:flex;align-items:center;gap:10px}
+#homePane h3:after{content:'';height:1px;flex:1;background:var(--line)}
+.book #homePane h3{font-family:"Noto Serif CJK TC",serif;font-weight:900}
+.book #homePane h3:before{content:'';width:11px;height:19px;background:#984820;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+.book #homePane .homeTitle{position:relative;background:linear-gradient(115deg,#462b18,#644326)}
+.book .homeTitle:after{content:'✧';font-size:36px;line-height:62px;text-align:center;width:60px;height:60px;position:absolute;right:22px;top:19px;color:#efc784;border:1px solid #cfa666;outline:1px dashed #cfa666;outline-offset:4px;border-radius:50%}
+.book #homePane .uxGrid button{border-radius:6px;box-shadow:0 2px 1px #69410e22,inset 0 0 0 3px var(--card),inset 0 0 0 4px #b886421f}
+.clean .homeTitle{box-shadow:none;background:none;color:var(--ink);padding:0 0 6px}
+.clean #homePane .homeTitle h2{color:var(--ink);font-family:inherit;font-weight:750}
+.clean #homePane .homeTitle small{display:none}
+.clean #homePane .uxGrid{gap:1px;background:var(--line);overflow:hidden;border-radius:12px}
+.clean #homePane .uxGrid button{border:0;border-radius:0;padding:16px 13px}
+.clean #homePane h3:after{display:none}
+.clean #homePane h3{font-size:16px}
+.rpg #homePane .uxGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rpg #homePane .uxGrid button{flex-direction:column;justify-content:center;gap:5px;padding:10px 0 9px;box-shadow:0 3px #ae7d42;border:1px solid #b98c52;border-radius:13px;font-size:15px}
+.rpg #homePane .uxGrid svg{width:38px;height:38px;padding:7px;color:#fff0c7;background:linear-gradient(#826043,#492d1a);border-radius:12px;border:2px solid #d8b470}
+.rpg #homePane .uxGrid button:nth-child(3n+2) svg{background:linear-gradient(#557565,#234238)}
+.rpg #homePane .uxGrid button:nth-child(3n+3) svg{background:linear-gradient(#aa6042,#743523)}
+.rpg #homePane h3:before{content:'◆';color:var(--jade);font-size:13px}
+.rpg #homePane .homeTitle{background:linear-gradient(122deg,#3b2720,#553931);border-radius:16px;box-shadow:0 2px #a8773e,inset 0 0 0 2px #efc579}
+.rpg #homePane .homeTitle h2{font-family:inherit}
+.rpg .homeTitle small{color:#ffdc98}
+@media(max-width:360px){.book .homeTitle:after{display:none}.uxName{flex-wrap:wrap}}
+@media(max-width:560px){.uxBar{gap:5px}.uxBar strong{font-size:20px}.uxBar button,.uxBar #density{font-size:13px;padding:4px 7px}.uxBar small{font-size:13px}.uxBar span:empty{display:none}.uxBar small{margin-right:auto}}
+@media(max-width:367px){.uxBar strong{font-size:17px}.uxBar small{font-size:12px}.uxBar button,.uxBar #density{padding:4px 5px}.uxBar{gap:3px}}
+@media(max-width:338px){.uxBar small{display:none}}
+#m #l details.c[open] .uxOrigin[hidden]{display:none!important}
+#uxDock svg{flex-shrink:0}
+#m #l.uxList details.c{contain-intrinsic-size:auto 208px}
+body.slim #m #l.uxList details.c{contain-intrinsic-size:auto 106px}
+#homePane .uxScan{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin:12px 0}
+#homePane .uxScan button{display:flex;justify-content:center;padding:10px 4px;gap:6px;line-height:1.45;font-size:clamp(13px,3.75vw,16px);min-height:46px}
+#homePane .uxScan [data-open-scanner]{background:#6f381c;color:#fff5dc;border-color:#663418}
+#homePane .uxScan [data-open-scanner] svg{color:#ffdb97}
+.uxScan button svg{flex:none}
+#uxMenu .uxTools{gap:5px}
+#uxMenu .uxTools>button{font-size:14px;padding:5px 9px}
+#uxMenu #uxPrefs{border-bottom:1px solid var(--line);padding:9px 0}
+#uxMenu #uxPrefs .uxTools{margin-bottom:8px}
+#uxMenu button[aria-pressed=true]{color:var(--card);background:var(--jade)}
+#uxMenu .uxTools strong{font-size:19px}
+.uxName{flex-wrap:wrap}
+#uxMenu .uxTools button{min-height:40px}
+#uxMenu summary{cursor:pointer}
+.uxGrades{color:var(--mut);font-size:14px;line-height:1.7;padding:8px 0}
+#m .uxBook .uxFoot{flex-wrap:wrap}
+#m .uxBook .uxRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#uxMenu [hidden]{display:none!important}
+body.night :is(.flt,.tm,.mem>div,.ow,.ow.on,.oq,#oi,.ow select,.flt input,.flt select,.ch,.xr span,.g,.gsd,.dh,#db,.bd,.fd>summary,.owb,.fb-pill,#m .flt>div>span,#m .flt>div>label,#m .fstop,#m .g,.gg-bd,.gg-tabs,.tl-card,.tl-panel,td,th){background:var(--card);color:var(--ink);border-color:var(--line)}
+body.night :is(.ch.on,.owb.on,.ow.on,.g.o,.flt .ch.on,#m .go,#m .g.o,#db .go,#m .uxJump button,#m .uxFoot button){background:var(--soft);color:var(--ink);border-color:var(--jade)}
+body.night :is(.tl-name,.tl-title,.tl-sub,.tl-meta,.gg-bd p,.gg-bd h3,#m .nm,#m .sub,#m .xr b,#m .xr span,#db .nm,#db h3,#m .cnt,#uxMenu .meta,#m .sk b,#m .box b:not([class]),#m #farm .fnote,#m .flt span){color:var(--ink)}
+body.night #m #farm .fhero{color:#ffefd9}
+body.night #m #farm .fstop,body.night #m #farm .fnote{background:var(--bg);color:var(--ink)}
+body.night #m #farm .fkey,body.night #m #farm dd,body.night #m .xr b{color:var(--jade)}
+body.night #m .uxBar button[aria-expanded=true],body.night #uxMenu .fb-btn{color:var(--bg)}
+body.night #m .uxEls [aria-pressed=true]{outline:2px solid var(--ink);color:white}
+body.night #m .uxEls [aria-pressed=true]:before{background:white}
+body.night #uxMenu .fb-btn{background:var(--jade)}
+body.night .homeTitle{--ink:#fff3de}
+body.night #m #farm button[aria-pressed=true]{background:#f3c28a;color:#301c0d}
+body.night #m .uxBook button.owb{color:var(--ink)}
+body.night #uxMenu #uxOps button{background:var(--soft);color:var(--ink)}
+body.night #m .flt .ch[aria-pressed=true]{background:#efc389;color:#322016}
+body.night .uxBar small{color:var(--ink)}
+#uxDock{z-index:8}
+body>header{z-index:12}
+#homePane .uxGrid button{min-width:0}
+@media(min-width:900px){.rpg #homePane .uxGrid{grid-template-columns:repeat(6,1fr)}#homePane .uxScan{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){#m .uxBook .two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+#homePane #uxSources{width:100%;margin:14px 0 0;padding:12px;justify-content:space-between;gap:5px;font-size:15px;flex-wrap:wrap}
+#uxSources small{font-size:13px;color:var(--mut)}
+#news-feed-panel [data-nf-sync]{white-space:normal}
+#news-feed-panel .nf-tabs button{white-space:normal;text-align:left}
+body.night #news-feed-panel :is(.nf-title,.nf-meta,.nf-empty,.nf-pill,.nf-card){background:var(--card);color:var(--ink)}
+body.night #news-feed-panel .nf-tabs button{color:var(--ink);background:var(--card)}
+body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
+.nf-status{padding:10px 12px;border-left:3px solid var(--jade);background:var(--soft);border-radius:6px;font-size:15px}.nf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}#news-feed-panel .nf-actions a{font-size:15px;color:var(--jade)}#news-feed-panel [data-xtarget]:empty{display:none}</style></head><body class="rpg">
+<header><div class="top"><h1>エレスト 評級與配裝</h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">📷 截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">✨ 自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
@@ -136,7 +395,7 @@ footer.ft{max-width:1040px;margin:0 auto;padding:10px 16px 36px;font-size:12px;c
 const $=s=>document.querySelector(s),AT={1:'火',2:'水',3:'木',4:'光',5:'闇',9:'無'},SX={0:'無性別',1:'男性',2:'女性',3:'不明'},SP={1:'ビースト',2:'スピリット',3:'ドラゴン',4:'デビル',5:'ゴッド',6:'ヒューマン',7:'マシン',9:'巨人'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s・･&()（）「」]/g,'');
-const spr=(P,p,k,n)=>{const v=P[k];if(v===undefined&&window.__elestCustomIcon){const cc=window.__elestCustomIcon(p,k,n);if(cc)return cc}if(v===undefined)return `<span class="ic no" title="${esc(n)}">${p=='I'?'無圖':esc((n||'?').slice(0,2))}</span>`;const q=v%784;return `<span class="ic ${p}${v/784|0}" style="--x:${q%28};--y:${q/28|0}" title="${esc(n)}"${p=='I'||p=='K'?'':` data-z="${p}:${esc(k)}"`} role="img" aria-label="${esc(n)}${p=='I'||p=='K'?'':'，點一下放大'}"></span>`};
+const spr=(P,p,k,n)=>{if(k==="k5081"||k==="5081")return `<img class="ic" src="data:image/webp;base64,UklGRkQVAABXRUJQVlA4IDgVAACQQwCdASpgAGAAPiEMhEIhh1d2BgCBLYATplxu5vVfwu/cj+9fIxTH6J9/v61+2fBQkv7Jf0v93/KX33/6f2D/nL2Bf1P/yP9l/GbuL/uR6gv2M/Yr3hvQ3/c/UG/mv+R6xX9w/YA/ar0xv29+EL+sf7n9v/gR/Yj/qYOtwl+t/i15j/inx79l/ID97P9V8EX8B3leY/9V6A/xr7N/df7f+139x/dT4s/zfgr7+/6D1AvxX+Y/2T8lP7l+5/0N++dl1qH9+/4PqBeu/z//K/4T9v/8p6QWpf4Q/4HuAfyf+bf4382f8f8kf77wdvNfYA/m/9u/7v+W/Lv6Uv5r/tf5D/S/t57Vvz7+//8z/BfvV9An8p/pn+p/vf+U/7f+A////r8j37Zf//3bP3G//5MZwu9gJBWi4I4fYLKrgWJh5J2GhBEdma7dlhsP96/sO7QZaVOAJR9uY4bGcU8E2L+59a2HkzFehmyaQAdwbOU11xrtGHQAzwqYvpFR4NDiaSQiJe9nFZN3DvNQY+YnfP+U2un+XH76pm7BKvl/AyVTm7tXf9ty/A1jcIWilrA8vD79K0g4HXJgJf5mYLxAOoJV9Jg4twYyESaU8QznKxJWdIl//YB5JudWJXPzgZ+Z2cxJcb1I/4IQyBUh448EPs5D1m/9omUE0EuwlPH1sBR+F/OOFP4TlKw6t2OMdlPw0JdA12u1xxFqfnBoCUidydtGhfSMPqAA/v7yxoLVtpifXJG3r/Ke2JQDaHVjh+2r9dhfJqtZb6YqU1ZWXZBk/P/91P+yqLdqi6bfGtYCtsrpD87RvL2/v8cVgppL149A1IRecC1lKxY3VvxZ3dJTSIoS8JGRtUw+jOgxJInNiXEqo2s1hxyNNu21v/6VDt/Oz5+aE0hLkZqDAHJSGCaXrpGx5rat//RvI3Kyst6fGpEMu9nlN/PUvtRcO0lVLT0hraJy9qjOzP7tIewyeRektJegJqe2kPXn1CwEorSQDuG2erlNLxb2frOXITozkjrgx52xQjiXRoWUr8sZ3IxxLJdm3SXrNt79O5MxjBqp8LV19t8b1850KHMpSZmVlxHiqH6C7n/c0mbQsVd3IysDQ9lFiB///KAbof+O7/ED3F3N8LurDESPaHu5G017UmPF+AV+BN0rryGv5scpqVTS3BaGZwa3ZaFN5dzcvDarYd61oYInbYdzLV6Qljv8Deyv8vqFcQD16SXTwdtBWyeDs+qvCDxo8sqoITDKkfDAKBbR3wCY3qNyMPSBllP85QdRqbUA6ocZgwaH7wDy2wngTABnf11J8DDpfaxDsGYgMH5jcYhn0HZLyscHH4bPLm/wgP44shNy+FE5y+7JI4QJ1xogGcbkz00snl2iXb0v1NdbNgjVnjSTt3kk4LHw/2CAGrsB1hhK8oV+W13S17z9sCDJ+AVWHLoE9QQBv0vs9lavh0IpF4mxpk9kid9CU6U2VtPVWaBTysCJKntG/Unl0Hq+rdqNkRcADLnPq9RfLeGQ/SHh3k2jse13apgxIJVGiNcoVFkUkWdHLdnNqy0eqzU8d7dmSOCDO5W6vhM47wuK9w+655PA1iQBlmHFB3csPUbqANgOTtPpejrdIEqHm4R3tUABBXPcs9zNFoYZtEwtDKs8QzzvTH1Oj6JL+IFiuuy8wWz6FfvqZhs00YSlFCeqjY1upDnPGgK2LNvUG698m2Be+Tb6SpxShgCFY3k2wz7EK029EMXqkSBhxHJdWk5zf6Mu4868PAaFObkL4OCsHytd80h7z8v/RXpSl42F9rOvfqkSBAiNRE4LkKK+GlatT7wtyedlMCMwv1dA8nhmDJjHKrpFXDa0+ZsnTAuqYDe9BVdc+HGQIlaxwmwq/t6dO3lBxUZhy6x1Lf9GqZVgUOV7cMhLj+dqZc/ff+I3iqrveNnSz105ruoUdwJkhJa1oz0EOTZkrpXHgqoH9esjwHNoysqswNM3h0UueazUBUfp/NAyoLd66re/kZU126FN4UcnFH8SUzBc1D9fuI4a/+DBusg6MTWbnMgwmQ5hiOmQ+dob7JvCyr4day8EfLQkEDp4YA/MI44+imf35MAtXDNbZz3fNxJYDLl7mfvmlKBa26A9HP++tRRY/V98ObyJLEh3zsJZuM6uERK0wEvZmJ9rxk+Yyvcx09DLgFK6xYpG3Di2OX+aCe2zD0c+7JyxTZhmsvaMdunzwlEHEpXDPk1AQKy5W8guQ6x6sGTErRdE6iAsCRbSipkXKTeAJ4bTlcTn83iZPRtR0lOIT/OW5AiMlx+gl4AfM51liH3Cem6oXMKJm/NwxXkCuY0OPKoqyUaMuYZK6VJX8bRRFWFM+rIJn8wK1IVeII5C+BFiAGH7tiiD8SctvlRjNdf0wWPStqX23f4mLCJsQyjox2iOOjWB2/CjyEbhNEBfzRdjRQ6kx/74+UXEgQo7N4eRypW6BGv1tvOtQZ7nxLVeFjcalJ+nG0zgvdkMfP9g9Pw56wo1K4wolFp83fssAa103drLImyiN5J2EeSMcQGQURPm73XJ8of4HhT3sVD+3ZOWPklXPPpxK4lu/JNeKhz+8yP6ycbTCM9PtuvV7PwcXOS7I+f+ewkmQMt9yAQaAkQQxbRTRWpWN/rBi8wKnfy2i77NMULNTVU6Bfof8fA+jmi6OJVMOJyNvOyWsq2mt/jwBPBV65KFhPeXYxUva+spwjS8OBVn1NXDG5M941zyxuuXItV4OzIm0w5qYVR0jnkR+65p6652J+QHyCMoCdAZO75bXrwwPPmJXZDs5zJYK8VoPlGy5kflMqEOkIFkJycmZ+AyP1dxTK4vqWDnrvvLs08LPsDkPG2qg/Mm0TI8hHzpY0fiz/L5Dc/8gi8RkjHR8OYa/6CUPWP6ThLOyViKhmTpt4EIqqxA4SPlGPGBK4OuWu+E1lZyjEBqib2sutuoUiCaNAc59RquokD8/x8lxGdcPwZ090kTIwS1iNu1P12uHxE1pjbbvIuuFR34pDi1/r/LHJIkYKPQKYHw+72rO5DIEtpcxlqJ8YQtDOlrFvfCRCUhz/GfyilXS20TXA1FssJr7SfcbZrOFUy1zTFjovXSkwGDDMYz96/8e++j0GnGK3K/q5mnlQEhwhBG4+xbxKftM/hUdUR6u9iOyo6wzuKUJL5ta1eBn/l8p5QiKkjiZMez1u2J8Do/GnnNeH1GCHcRJaoewxlgnn4I1+cUOX1dWfQTdl/6jDwHaXI4w4q2xAu3K1blVhOdT19gUZCRrvWgUdtzUTJHEPDcMG/m+Dcfu5FfuvmsGeMWWP0x3Ovn65NOOv6yAFPJdgWhgaJQi1KOubiihEZpOXJaxEogMXnaw0/nzTB+vbXxkSlGW4BuhJq4oX0jqqoQv5W6dHfyxcjF4hDaO9M4ZxBXyUqZuthpSxtKMN2VPS3aVj37pxRzF1rF/MjW7yG6x34wsGKxZl51XmUOa/QIHjris4vmYSnemuwRDIjM4rwu4qarCRWaHspJ7MkSDhd9+5l+CPfjap6r5jGZoGgQz+78S5DMmcoxhv03kr240OmiSjq2XYvJLzc1R+Ubx+jj7TyS2Z7ytiEndMqGJ62s0u3F13W1JPXP87xa2Lt2weFXLdIrZZXTxETi1vXE0P3j2Z2lKIfs8Y0sdc+743ubzx0qVPBua6t9WCAvJ5Qz7GnLjeCt+GuC0UojYRaqXSyp8QTLYnrdnPNHj7FYko370DII5t0l0tj/e7L87vPqsytip+4WWi7l3i1FUR3ULSdmqBGmJKu0oDloplTt/JzcOr7A9EAwIDri0R+YOrRCVgF1A+F72RD2b5Ny3+3L6GjtWnWf/F6gHzQMDiNytpq7LDYobAOL3JEsgPuoCuyZh0NZIVq+RbQd/7tyB8PNbST1U6WBo69Fru/9Uh2wv+h/BHEdXEmJNIfmPRlhvKkeSxvSUlZ2WsdTlkPTRNafcQU4CecwES+MMU1C8e++Jh4fLDfCdBhb1xEFuc1bAme0LQZQdUoSBh1R+tKZFnyDoVdibICe6vcs4njy0/HvQ0GJ65iDykUDDIkJS13lIXx68GJDOUPMqCfJceF6/H+jD+4zCuC3rK2e3anh3M7bh5GTD1Vq8bWEqFCqWRtVWKAl3ZIHjJ13d88ObImFZqJJC+/u/XaP5gSa1DdyyNyUzIGg/pFc1wa1xW6NuWlHzJp84CMKOwEKDmb4eglUy39c8+kh5I1j2cz5/+2jTTRbNXd+yO7vICexeI0bb0J50/qHX1UIq5S3+908FZZ6jn/EITBU+aTJ3H18hfUQbv3573owSBzwtxkWNPK5t7S3k19U49qhDKfIG4btznQ3vZgyppo2+3w3YPMjJn91ml0nVA22F1lBBMxckUAgMgKsKqulFF3vdO0ttw8fClw2KHnk29mW4V8Vg7k4PQWCfGz281cDlat1wnLKtOF1kRWsHu2OGs7kfCKNewQ/wEMMf8R8oh/qlnNgYVEL2H0EFfvOmiCxilokz96qf6Sr160AyITWPkKYV19hu6zlOTY+bdJ+/Zhlgtivn+e0DgmMQIvF1sFE/LAbWaQZyOUaUHA07c/skySAd/BQaDCPbika5FDLp3vpMha/UWNYUey7Fei7Q9PbcZi7F2DQ9V+uiOIA67DS5/wtQPC/XlQ0a68bdT/dh/+HL7vSJpMcnbL3/IXld/IvWt7TzWEgwjaG8NmBwqAh4/yGWeQlAlLJDbb6xB5Ah2boFAi+uEJWblcVaMDBmntsVnCD8YTeB9t6pSI1Qpezx3KMyrrtb+NMrzyrS9eX94cVFyoieK4ll+nz+Ltfnfb1xXjBP5qSWgxOkc06R0IsS325qzJeoxGxK2QTtg3deWmjzJAo+munKEDhEMtOfJYc0UXQ8RUkriaNRVTXF8+b2c9RITV3PrYgBRbm3Selw4v+FDvgZISJM6ZRI8SVRAMOuGvrrO6BfCpM/0pp4JSWf92kl1GvVRZDOUdbW12A35JACOHSn3U1aNMLR3TNUXYuJD5f55VHCCkPIZd9dQDLnkuJdscnEkSybWzBOVJcnQzY28v2o+k9EWHJ7l//WC964W/T6wn/NlvSYfl9aBOhl/PyMlLAU+svl+xACa68Wx0v0pG59trC78zebbsXx7Pnxdv2B0VK6IiYjbE+Oq9IvFgoRbhIopk41ER/EoaD4FX6fcIrvJkQ/stZc1IvoLwfFF5bdf3eY37Nh0gSeYfCWrIfwPshbGl/4iS7mILB17yxyVf6BlAogk8kUH/Jsh28Ee3bycDjQg1QG+zuJLlNZMptPS9p+KD7ISxXm4uV5U9z0A3V3oMTV+TYC3jWJLiGJ/LKCu2viV3mzjk4ebUUnLRuL/TuH6+pVHxks5u/GDQC1KNCAlIfIBqcv31C6hDIB6xxxB6rplSIIJZy5MCrboh+c2cUOy5bQu1z/VYPj6N1P4dAa5Dbb02fJ7j6G74bx5lcCHkfvnteSfxrw+fA3MdtA0kdLQYatP7oTsZDY8ENicUFZPQxQK7Ubu4m3ebaU840X8+vq5N/gZcEu0t4Q4FU4HYBW/ZzPBQanh8xs9BRpteA6gBWcCOxwQ9461MctvJ+OxiNE76PfwPUfY/wRFuXps9lcBeykBgkn7cKN3wx92drnokDeIl9r812aMxazZo6UA68dXG8ziv7cykS1dhW4yx4ntVISeYxmHJkOAPGsA2pDKUAyel9oScGffEX611JSvxUkDDiLApUwjhG/kp7prKAePSNyaaAB19VQNUwf5PfCQi7yK5eqOh2aLzGL7svQhJPE+jVcMAnvoMoKsAsFUU0Id7DELUo8JeJnPLfdDwjcBYy23krV/O6ohRUYR6x21S24NaLz9KC08d7jrzjxLnTvT7zrAgpvjMOKLOXZcSiTFuz67O0l0+2P/OydcSju5WU6JxzPEZLDrnIcsd3y4+pZoQamwLV5kl1r4Tb7QhziRHaK4/zX0cgz5QWobeUM9rbjugDezB/LmrS6qKzxJ5zI44OYGelSBEaZ3UPNOeyCfpjLgR2tUYDkg+ZehG6RJBRUyvX2v/4wyTYSqNUwUUQ4p6Qsc9SYWnLznVrNne0BELCgCDzuZpiYh1ssoUPiwi4uzaNkv57ecITVRtcGvDZ2Xb//j8+/e9VJ5lHryWjruiHWU7uuuSjwfNzdkhszLaKsJuZ2mdFJ3AWsfMm65lLVu0sqnqM0QFHSgj60AhOnOoaEBtq6ZnT3HlhwxlP+gSNjxA6GOirpR5MAfbWmpYjaPdLPFFpkhS4EfITHpgduXPZEklYVOUtTWl9FvY3ZNy7o+yWIdMJHz8z7M+Kma7dXtuonDj9FHbhId/CDeXDSMGN1rNJMabrAH3lxdR03d/mgc+vxEKnxfDW7kNRFiDHAqhdH3y3dQGYcvIR7oZ0zy0HykO4YRjcJtkr8/6S0nZxdvXVYlaYLlXmw4LO9AV9dveMoV497VTeXLnFds94PkGHpnTrqbH8duxHnViMvJnknONNqBnBIsVjrblqIYACUBw/IXdn8OdK5seNG1suzl+ZAsISgv9bohdtQ0NNgLzPBnk9o8ldur47OkriYpBdEe1pYRnc2dHphKhzbGGfbdNyYTfnCBJr/4BAiQ9kC52uGTwBnfBYW/O+2l9fPwBgEMqboox4kpczVqbjLsNLuXaBi+sTf7WwuQPDTJxad248WzE6bj7mHMNCO1MXjhLCXFXublQ0H/Vltgx4i7L+Dwhts8FI2dfmi0wblkMo+F36MZP0b2gPiGdA245IiUcDDKJNZg+sXY3U1PKXLND39bNVwNgYxc80/BABA3ZzQu3sJBUtlDqFewt4iixLb9WCOz4vub0HIvQybeQsDDmNyf942ClJBYLukZZDTXjrDEUvSo71WcA1m57sk9LhH0gDBUrAG14pqI7f83IRb7dn3VyMvyvJ+ih2KvGStUFf/+FNlw8+hM44iqhLSLuqcee8nsSSKCZiesM4FJJdFXSsJHQIZc7SvlFgLr/d/ED0gvKr5D/J924GuziTHC0OiT/DT2unYZj1Xps/r8+WixS9OxJV4Jbc5s12Dsz26wXPLxDXxIBSrY6DV/ZkDi+u2ijoGVJSbkaS4a1YlguBOWo5WGL9g7v3No/lDWx6sGYnXSJugOvPnoiHhVfpeIFU5oI8W+MTWDPHVMxFegY9jJ1yoxoNv4B+wRjDG2RSn020RI54KuL8V1K4ItIFivSOwZHr/DV6YPBL5bWFcwVp18T8gnPp7J/Hm5oHrAAAAA==" title="${esc(n)}" alt="${esc(n)}" style="object-fit:cover;border-radius:6px">`;const v=P[k];if(v===undefined&&window.__elestCustomIcon){const cc=window.__elestCustomIcon(p,k,n);if(cc)return cc}if(v===undefined)return `<span class="ic no" title="${esc(n)}">${p=='I'?'無圖':esc((n||'?').slice(0,2))}</span>`;const q=v%784;return `<span class="ic ${p}${v/784|0}" style="--x:${q%28};--y:${q/28|0}" title="${esc(n)}"${p=='I'||p=='K'?'':` data-z="${p}:${esc(k)}"`} role="img" aria-label="${esc(n)}${p=='I'||p=='K'?'':'，點一下放大'}"></span>`};
 const hv=i=>{const c=CM[i];if(!c||!c.o)return 0;const a=c.i.map(String);return a.indexOf(String(c.o))>=a.indexOf(String(i))?2:1},hvT=i=>['沒有','只有低階型態：'+(CM[i]?esc(N(CM[i].o||i)):''),'<b>你有</b>'][hv(i)],hvS=i=>['','outline:3px dashed #c08a2e;border-radius:10px;display:inline-block','outline:3px solid #3a8f4d;border-radius:10px;display:inline-block'][hv(i)];
 const N=i=>DB.NM[i]||'?',mi=i=>spr(DB.mp,'M',i,N(i)),W={},CM={};DB.WE.forEach(w=>W[w.i]=w);DB.CH.forEach(c=>c.i.forEach(i=>CM[i]=c));
 const wi=i=>spr(DB.wp,'W',i,W[i]?.n),T=t=>`<span class="t t${t}">${t}</span>`,at=a=>`<b class="a${a}">${AT[a]||'?'}</b>`;
@@ -195,8 +454,8 @@ const mSt=(j,t)=>{const w=mW(j,t);if(w){const x=DB.WE.find(q=>q.i==j);return x&&
 const mTag=(j,t)=>({1:' <span class="g o">持有</span>',0:' <span class="g w">缺</span>','-1':' <span class="g">清單沒記，自己看盒子</span>'})[mSt(j,t)];
 const mats=e=>e.m.map(([j,t])=>`<li>${mW(j,t)?wl(j)+esc(t.slice(W[j].n.length)):CM[j]?go(0,'#'+j)+esc(t)+'</button>':`<a href="https://elementalstory.com/monster_${j}/" target="_blank" rel="noopener">${esc(t)}</a>`}${mTag(j,t)}</li>`).join('')+e.x.map(x=>{const n=x.split(' x')[0],q=/オーブ$/.test(n)?'虹色オーブ':/宝珠$/.test(n)?'の宝珠':/石版$/.test(n)?'獄炎':n;return `<li>${DB.MT.some(m=>nz(m.n).includes(nz(q)))?go(5,q)+esc(x)+'</button>':esc(x)+' <span class="g w">出處查無</span>'}</li>`}).join('');
 const xs=c=>[...c.xr].sort((a,b)=>(b[0]==N(c.b))-(a[0]==N(c.b)));
-function chBody(c){let h='';const big=c.sk;if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
- h+='<h3>論壇與榜單評價</h3>'+(c.xr?`<ul>${xs(c).map(x=>`<li>${esc(x[1])}：<b>${esc(x[2])}</b>${c.f.length>1?`（${esc(x[0])}）`:''}${x[3]?` <span class="sub">${esc(x[3])}</span>`:''} ${x[4]?src([x[4]]):''}</li>`).join('')}</ul>`:'<p class="sub">沒有找到外部評分，上面的分數是我依能力推估的。</p>');
+function chBody(c){let h='<div class="uxJump">'+['強點','怎麼拿',c.iw?'理想武器與輔助':'',c.tm?'實戰配隊':'',c.sk?'技能':''].filter(Boolean).map(v=>'<button data-jump="'+v+'">'+v+'</button>').join('')+'</div>';const big=c.sk;if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
+ h+='<details class="uxGrades"><summary>各型態分數與站內評級</summary>'+c.f.map(([i,n,v,t,k])=>esc(n)+'　'+(!v&&!k?'未評分':uxGrade(v)+' · '+v+' 分'+(k?'':'（推估）'))).join('<br>')+'</details>';h+='<h3>日文榜單與論壇評價</h3>'+(c.xr?`<ul>${xs(c).map(x=>`<li>${esc(x[1])}：<b>${esc(x[2])}</b>${c.f.length>1?`（${esc(x[0])}）`:''}${x[3]?` <span class="sub">${esc(x[3])}</span>`:''} ${x[4]?src([x[4]]):''}</li>`).join('')}</ul>`:'<p class="sub">沒有找到外部評分，上面的分數是我依能力推估的。</p>');
  h+=`<h3>強點</h3><ul>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>沒有突出的功能</li>'}</ul>`;
  h+=`<h3>怎麼拿</h3><p>${aq(c.q)}</p>`;
  if(c.aw)h+=`<h3>オート</h3><p>${['不太適合','普通','適合'][c.au]}${c.aw.length?'：'+esc(c.aw.join('、')):''}（依能力文字推估）</p>`;
@@ -272,6 +531,49 @@ return h+`<h2>老玩家的速刷公式</h2><p>${X('官方 Discord 的先制玩�
 <li><b>究極エスペランサ</b>：天上界ゴッド 30 過關後的グランバトル，也不用抽。</li></ul>
 ${spdHtml()}<h2>去哪刷等級</h2><p>${X('アルテマ','https://altema.jp/elesto/lankkouritu')}（搜尋摘要）：單場經驗最高是深層，但能快速重複刷的話，天上界的時間效率最好。${X('ランクニャンの試練','https://altema.jp/elesto/worldstage_1096')}的敵人不攻擊，適合帶滿經驗角色。</p>
 <h2>自動重複刷</h2><p>通關過一次的關卡，<b>長按挑戰畫面的「ひとりで」</b>，遊戲會用オート 一直重複打，直到體力或次數用完。要停就按戰鬥畫面右上的按鈕。天上界 II 和部分關卡不支援。${X('官方公告','https://elementalstory.com/updver1010-2/')}</p><h2>注意</h2><ul><li>${X('グランバトル 不吃「多拿報酬」','https://altema.jp/elesto/gurabatosyukai')}（搜尋摘要），刷グランバトル 只看傷害。</li><li>帶兩隻以上「多拿報酬」會不會疊加，沒查到。</li><li>バイソクン 要花 10pt 解鎖加速，只有部分關卡、オート 時有效。</li></ul>`}
+function farmPage(){return "<style>\n#farm{color:#352d24;max-width:930px;margin:16px auto 60px;font:16px/1.68 system-ui,sans-serif;overflow-wrap:anywhere}\n#farm *{box-sizing:border-box}#farm .fhero{position:static;display:block;background:#174a42;color:#fff9ea;border-radius:18px;padding:22px;box-shadow:none}\n#farm .fhero strong{display:block;font-size:27px;letter-spacing:.04em;color:inherit}#farm small{color:#ffe3a4;letter-spacing:.08em}\n#farm .fbar{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}\n#farm button,.fjump{font:inherit;color:#24564a;background:#fffcf3;border:1px solid #abc2b6;padding:7px 13px;border-radius:22px;cursor:pointer}\n#farm button[aria-pressed=true]{background:#174a42;color:white}\n#farm article{background:#fffdf7;border:1px solid #e5d9c5;border-radius:15px;padding:17px;margin:12px 0}\n#farm h3{margin:4px 0 6px;font-size:20px;color:#302b23}#farm .fkey{font-size:14px;color:#935214;font-weight:bold}#farm summary{color:#175748;font-weight:650;cursor:pointer;padding:10px 0;display:list-item}\n#farm dl{margin:8px 0 14px}#farm dl div{border-bottom:1px solid #eee4d4;display:flex;justify-content:space-between;gap:10px;padding:6px 0}#farm dd{margin:0;text-align:right;color:#175748;font-weight:bold}#farm .fstop{background:#f2eee1;padding:10px;border-radius:9px;margin:10px 0}#farm a{font-size:14px;color:#226356;text-decoration:underline}#farm .fnote{font-size:14px;color:#6e5d48}\n</style><section id=\"farm\"><div class=\"fhero\"><small>エレスト　/　2026.12.26</small><strong>常駐周回建議</strong>有深層次數又缺融合素材，先打深層。想長時間掛機，從天上界開始。</div><div class=\"fbar\"><button data-farm-speed>用我的角色配速刷隊 →</button><button data-tab=\"8\">關卡攻略</button></div><div class=\"fbar\"><button data-goal=\"\" aria-pressed=\"true\">全部</button><button data-goal=\"Rank\" aria-pressed=\"false\">Rank 經驗</button><button data-goal=\"マナ\" aria-pressed=\"false\">マナ</button><button data-goal=\"素材\" aria-pressed=\"false\">素材</button><button data-goal=\"武器\" aria-pressed=\"false\">武器</button><button data-goal=\"GB\" aria-pressed=\"false\">GB</button><button data-goal=\"Soul\" aria-pressed=\"false\">Soul</button></div><details><summary>先制速刷怎麼配？看 X 與 Discord 實例</summary>原站整理的 Discord 玩家配法是「開場攻擊＋天氣強化＋感電＋自由位」。天氣要在戰鬥開始時生效。若想刷常設 GB，可先試ジェダル・オリジン搭アルタリア・オリジン，先確認能穩定過關。<p><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://discord.com/channels/1135516105234993152/1222861383008391188/1471131759792881820\">Discord 配隊討論 ↗</a>　<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://discord.com/channels/1135516105234993152/1222861383008391188/1511686478315524137\">常設 GB 討論 ↗</a></p><button data-tab=\"7\">看特殊隊伍與 X 速刷實例 →</button><p class=\"fnote\">實例僅供參考配隊，關卡以本頁常駐清單為準。</p></details><div class=\"fnote\">不含期間活動與聯動。一般試練另標開放限制。點開各項可查日文來源。</div><article data-goals=\"Rank マナ\"><div class=\"fkey\">01　長時間自動</div><h3>天上界 I</h3>先試「妖精の大樹」25。想同時賺マナ和玩家經驗，就選隊伍能穩定自動通關的區域。<details><summary>刷法與停刷時機</summary>依主力種族選區。下列是推薦關號，並非通關順序。<dl><div><dt>妖精の大樹｜精靈</dt><dd>25、26、29</dd></div><div><dt>英知の書庫｜人類</dt><dd>1、3、29</dd></div><div><dt>碧翠の巨獣岩｜獸</dt><dd>3、13、28、29</dd></div><div><dt>逆天の妖魔城｜惡魔</dt><dd>1、25、28</dd></div><div><dt>煌影の竜宮殿｜龍</dt><dd>4、10、13、29</dd></div><div><dt>微睡の鋼星｜機械</dt><dd>2、27</dd></div><div><dt>激情の狭神像｜神</dt><dd>5</dd></div></dl>精靈 25 可參考 フォボス、炎機装ロゼッタ、ランカ、タカミムスビ，指定タカミムスビ。遇到マンドレイク可能拖長戰鬥。若有チームサポート，查看該關可否開倍速或增加報酬格。<div class=\"fstop\"><b>何時停？</b> 連跑 5 場，記下總時間與所得。會翻車就換同區另一關，穩定後再比每分鐘收益。</div><a href=\"https://altema.jp/elesto/tenjoukaisyuukai\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・天上界 ↗</a>　<a href=\"https://altema.jp/elesto/lankkouritu\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・Rank ↗</a>　<a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"Rank\"><div class=\"fkey\">02　前期替代</div><h3>夕闇の大陸 40</h3>天上界還沒開，或自動容易翻車時，先打闇大陸第 40 關練玩家 Rank。<details><summary>刷法與停刷時機</summary>有ジークフリート可先試用，攻略範例不要求究極融合。隊伍有空位再放ランク経験値アップ角色，別犧牲通關率。<div class=\"fstop\"><b>何時停？</b> 能穩刷天上界後，比較同樣時間的 Rank 經驗，再決定是否換關。</div><a href=\"https://altema.jp/elesto/lankkouritu\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・Rank ↗</a></details></article><article data-goals=\"素材 Soul\"><div class=\"fkey\">03　每日有限次</div><h3>各屬性深層 1 → 10</h3>想做モルス或補真究極融合素材，先打缺素材的屬性。每天先看剩餘次數。<details><summary>刷法與停刷時機</summary>攻略列出的條件是 Rank 100 且通過對應大陸 41。每次最多行動 7 回合，傷害可累積。第 10 關可取得龍，整輪打完從第 1 關再來。<div class=\"fstop\"><b>何時停？</b> 先滿足モルス的融合需求。需要真究極素材時，再把指定龍刷到 Soul 99。</div><a href=\"https://altema.jp/elesto/sinsouitiran\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・深層 ↗</a>　<a href=\"https://altema.jp/elesto/mitablog11\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・育成目標 ↗</a></details></article><article data-goals=\"素材 武器\"><div class=\"fkey\">04　可自動挑戰</div><h3>時空の狭間・未来の世界</h3>做未來與崩壞世界武器時，刷中央的「未来の世界」，順便收對應屬性スフィア。<details><summary>刷法與停刷時機</summary><dl><div><dt>火／火炎</dt><dd>01、06</dd></div><div><dt>水／水凍</dt><dd>02、07</dd></div><div><dt>木／森林</dt><dd>03、08</dd></div><div><dt>光／光明</dt><dd>04、09</dd></div><div><dt>闇／夕闇</dt><dd>05、10</dd></div></dl>同屬性兩關先挑通關快的。缺特定スフィア也能先看「スフィア・幻晶交換所」。<div class=\"fstop\"><b>何時停？</b> ロストエナジー 累積 9,999 個後，前往崩壊的「マナの泉」取得ロストエレメンタル。</div><a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"素材 武器\"><div class=\"fkey\">05　按缺口刷</div><h3>五屬性大陸 30、35</h3>缺武器材料時直接對照日文名稱。每種材料都有兩關可選。<details><summary>刷法與停刷時機</summary><dl><div><dt>火炎の大陸</dt><dd>何かの骨</dd></div><div><dt>水凍の大陸</dt><dd>永久凍土</dd></div><div><dt>森林の大陸</dt><dd>マテリアルマッシュ</dd></div><div><dt>光明の大陸</dt><dd>柔らかい糸</dd></div><div><dt>夕闇の大陸</dt><dd>ドロドロした液体</dd></div></dl><div class=\"fstop\"><b>何時停？</b> 先扣掉庫存，刷夠目前這把武器的製作或強化量就換關。</div><a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"GB 素材\"><div class=\"fkey\">06　封塔角色</div><h3>常設 GB ★1</h3>打算拿イノセンス時，從常設グランバトル的 ★1 BOSS 開始收集封塔角色碎片。<details><summary>刷法與停刷時機</summary>先核對報酬預覽。封塔五人是フォティア、ヴェイパー、ソイル、スヴェート、スキア。已取得的角色先確認還缺多少養成素材。<div class=\"fstop\"><b>何時停？</b> 集齊並育成五人後，確認イノセンス的取得條件。若只要特定角色，湊齊該角色即可。</div><a href=\"https://elementalstory.com/新コンテンツ「グランバトル」について/\" rel=\"noopener noreferrer\" target=\"_blank\">官方・常設 GB ↗</a></details></article><article data-goals=\"GB 武器\"><div class=\"fkey\">07　交換所</div><h3>常設 GB ★5</h3>先看目標武器或オーブ要哪種貨幣，再選對應的常設 BOSS。略過活動、合作與突發場。<details><summary>刷法與停刷時機</summary>攻略列出的武器價格是討伐証 4,000 張。部分虹色オーブ可用銀色オーブのかけら 60 枚交換。兩種貨幣分開計算，交換價格與剩餘次數以遊戲為準。<div class=\"fstop\"><b>何時停？</b> 目標已換完或達到交換上限就停，別為了已滿的項目繼續刷。</div><a href=\"https://elementalstory.com/新コンテンツ「グランバトル」について/\" rel=\"noopener noreferrer\" target=\"_blank\">官方・常設 GB ↗</a>　<a href=\"https://altema.jp/elesto/koukanaitemuguranbatoru\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・GB 交換所 ↗</a></details></article><article data-goals=\"Soul\"><div class=\"fkey\">08　補充｜需確認開放</div><h3>一般試練・Soul 99</h3>一般試練可能輪替或需開放券。只選遊戲內可開放的普通版本，排除活動與聯動。<details><summary>刷法與停刷時機</summary>第一次刷 Soul 99 可以試難度較低的ベリアル。缺究極融合素材可先看スレイプニル。重複打同一試練能提升對應角色的 Soul。<div class=\"fstop\"><b>何時停？</b> 當素材用就刷到配方所需數量。想增加報酬再以 Soul 99 為目標。</div><a href=\"https://altema.jp/elesto/shirenosusume\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・試練 ↗</a>　<a href=\"https://altema.jp/elesto/qa-item/104\" rel=\"noopener noreferrer\" target=\"_blank\">玩家問答・開放方式 ↗</a></details></article></section>"}
+document.addEventListener('click',function(e){
+const b=e.target.closest('#farm button[data-goal]');
+if(b){
+document.querySelectorAll('#farm [data-goal]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+document.querySelectorAll('#farm article').forEach(x=>x.hidden=!!b.dataset.goal&&!x.dataset.goals.split(' ').includes(b.dataset.goal));
+}
+});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-farm-speed]')){
+ if(AQ.run)return;AQ.all=0;setTab(6,'');document.querySelector('[data-aq="m,2"]')?.click();
+ }
+});
+
+function uxHead(c){
+ const f=c.f.reduce((a,b)=>a[2]>=b[2]?a:b), val=f[2]||f[4]?f[2]:'—'
+ return mi(c.b)+'<div><div class="uxName"><span class="nm">'+esc(N(c.b))+'</span><span class="uxScore"><small>'+uxGrade(val)+'</small> '+val+'</span></div><div class="uxRow">'+at(c.a)+'<span class="sub">★'+c.r+' '+(SP[c.sp]||'')+'</span><span class="sub">'+(val==='—'?'未評分':(c.f.length>1?'最高':'')+(f[4]?'評分':'推估'))+'</span></div></div><div class="uxDesc">'+esc(c.s.slice(0,2).join('；').replace(/([0-9]) 億/g,'$1\u00a0億')||'展開查看角色資料')+'</div><div class="uxFoot"><button type="button" class="owb'+(c.o?' on':'')+'" data-tog="c,'+esc(c.b)+'">'+(c.o?'✓ 已持有':'＋ 持有')+'</button>'+(c.buff?'實機上修':c.q.k==='collab'?'目前無法取得':c.au===2?'適合自動':'')+'<span class="uxOpen"></span></div>'
+}
+try{document.body.classList.toggle('slim',localStorage.getItem('elest-density')==='slim')}catch{}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#density'))return
+ const slim=document.body.classList.toggle('slim')
+ document.querySelector('#density').textContent=slim?'閱讀版':'速查版'
+ try{localStorage.setItem('elest-density',slim?'slim':'full')}catch{}
+})
+function uxFilters(){
+ const group=sel[0],held=group[6]?.includes(0),n=Object.values(group).flat().length
+ return '<div class="uxBar"><strong>角色圖鑑</strong><small>'+list.length.toLocaleString('en-US')+' 筆</small><span style="flex:1"></span><button id="density" title="切換顯示方式">'+(document.body.classList.contains('slim')?'閱讀版':'速查版')+'</button><button data-f="6,0" aria-pressed="'+!!held+'">已持有</button><button id="uxFilter" aria-expanded="'+fo+'">篩選'+(n?' '+n:'')+' ☰</button></div><div class="uxEls">'+[1,2,3,4,5,9].map((a,i)=>'<button data-f="1,'+i+'" aria-pressed="'+!!group[1]?.includes(i)+'" style="--el:'+['#b73b29','#226795','#377136','#93600c','#754787','#5b5856'][i]+'">'+AT[a]+'</button>').join('')+'</div>'
+}
+function uxRecent(){
+ try{return JSON.parse(localStorage.getItem('elestRecent')||'[]').filter(i=>[8,9,11,12,14,7].includes(i))}catch{return []}
+}
+function uxHome(){
+ const recent=uxRecent(), symbols={15:'M4 20v-7h5v7H4Z M9 20V4h6v16H9Z M15 20V9h5v11Z',9:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M19 2v5 M16.5 4.5h5',0:'M12 3a4 4 0 1 0 .01 0 M4 21a8 7 0 0 1 16 0Z',6:'M8 4a3 3 0 1 0 .01 0 M2 20a6 6 0 0 1 12 0Z M15 4a3 3 0 0 1 0 6 M17 14q5 0 5 6h-5',14:'M4 11a8 8 0 0 1 14-4l2 2 M20 4v5h-5 M20 13a8 8 0 0 1-14 4l-2-2 M4 20v-5h5',8:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',3:'M5 3l4 1 10 11-4 4L4 8Z M12 21l9-9 M17 17l5 5',4:'M4 5h16v16H4Z M9 5V2h6v3 M8 13l3 3 5-6',1:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',2:'M3 21l5-5 M4 12l8 8 M7 14L17 4l5-2-2 6-10 9',5:'M12 2l10 6-10 14L2 8Z M2 8h20 M12 2L8 8l4 14 4-14Z',10:'M5 2h14v20H5Z M12 7l4 5-4 5-4-5Z'},link=(i,label)=>'<button data-route="'+i+'">'+(label&&i!==15?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>')+(label||TABS[i].n)+'</button>'
+ return '<section id="homePane"><div class="homeTitle"><small>エレスト　／　攻略手冊</small><h2>我的攻略首頁</h2><div>已持有　'+DB.CH.filter(c=>c.o).length+' 角色　·　'+DB.MYS.length+' 輔助　·　'+DB.WE.filter(w=>w.o).length+' 武器</div></div><div class="uxScan"><button data-open-scanner="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>截圖辨識／批量標記</button><button data-open-custom="new">＋ 自訂新卡</button></div><h3>常用功能</h3><div class="uxGrid">'+[0,6,14,8,3,4].map(i=>link(i)).join('')+'</div><button id="uxSources" data-route="13" type="button"><span>官方 Wiki 與攻略情報</span><small>資料庫・自動更新 ›</small></button><h3>最近看過的攻略</h3><div class="uxRecents">'+(recent.map(i=>link(i,TABS[i].n+'　›')).join('')||'<p>讀過的攻略會留在這裡，方便下次接著看。</p>')+'</div><h3>圖鑑與養成</h3><div class="uxGrid">'+[1,2,5,10,15,9].map(i=>link(i,i===15?'評價榜':'')).join('')+'</div></section>'
+}
+function uxDetail(){
+ const c=CB[window.uxId]
+ if(!c)return uxHome()
+ return '<div class="uxTools"><button onclick="back()">← 返回上一頁</button></div><article class="uxBook"><div class="uxCard">'+uxHead(c)+'</div><div class="bd">'+chBody(c)+'</div></article>'
+}
+function uxGrade(n){return n==='—'?'':n>=98?'SSS':n>=95?'SS':n>=90?'S':n>=85?'A':n>=80?'B':n>=70?'C':'D'}
+
 const TABS=[
 {n:'角色',L:DB.CH,k:c=>c.i.join(' #')+' '+c.f.map(f=>f[1]).join(' ')+c.s.join(' ')+(c.sk?c.sk.map(s=>s.slice(1).flat(2).join(' ')).join(' '):'')+c.tg.join(' ')+c.q.t,id:c=>c.i,r:c=>[chHead(c),()=>chBody(c)],
  F:[['等級',[5,4,3,2,1],(c,v)=>tierOf(c)==v],['屬性',[1,2,3,4,5,9],(c,v)=>c.a==v,v=>AT[v]],['定位',ALLT,(c,v)=>c.tg.includes(v)],['種族',[1,2,3,4,5,6,7,9],(c,v)=>c.sp==v,v=>SP[v]],['性別',[2,1,3,0],(c,v)=>c.x===v,v=>SX[v]],['取得',['now','free','trial','event','gacha','season','collab','unk'],(c,v)=>c.q.k==v,v=>KN[v]],['其他',['持有','適合オート','有實戰隊','競技場榜','有評價'],(c,v)=>({持有:!!c.o,適合オート:c.au==2,有實戰隊:!!c.tm,競技場榜:!!c.ar,有評價:c.f.some(f=>f[4])}[v]),0,1]]},
@@ -283,7 +585,7 @@ const TABS=[
 {n:'我的配裝',page:mine},
 {n:'持有清單',page:own},
 {n:'素材',L:DB.MT,k:x=>x.n+x.u+x.s+x.f,id:()=>[],r:mat,F:[['分類',[...new Set(DB.MT.map(x=>x.c))],(x,v)=>x.c==v],['狀態',['ok','event','lock','hard','none'],(x,v)=>x.st==v,v=>ST_[v]]],pre:()=>`<p>標「查無」的是真的找不到出處，不是漏寫。圖片都是道具本身的圖；進化石版、かけら、能力卡 有很多種，各放一張當例子。標「圖依外觀比對」的是我看圖認的，不是官方標名。找不到圖的就只寫文字。</p>`},
-{n:'自動配隊',page:auto},{n:'特殊隊伍',page:spq},{n:'關卡攻略',page:stg},{n:'抽卡推薦',page:gcPage},{n:'能力卡',page:cdPage},{n:'配隊教學',page:teach},{n:'評分邏輯與傷害公式',page:()=>fold(logic())},{n:'資料庫',page:dbPage}];
+{n:'自動配隊',page:auto},{n:'特殊隊伍',page:spq},{n:'關卡攻略',page:stg},{n:'抽卡推薦',page:gcPage},{n:'能力卡',page:cdPage},{n:'配隊教學',page:teach},{n:'評分邏輯與傷害公式',page:()=>fold(logic())},{n:'資料庫',page:dbPage},{n:'周回建議',page:farmPage},{n:'首頁',page:uxHome},{n:'角色詳情',page:uxDetail}];
 const ALL_SUP=(()=>{const M=new Map();DB.SUP.forEach(s=>M.set(String(s.i),{i:String(s.i),n:s.n,a:s.a||0,r:s.r||0,t:s.t||1,z:s.z||'',j:s.j||'',o:s.o?1:0,inSup:1}));DB.MYS.forEach(s=>{const k=String(s.i);if(M.has(k)){M.get(k).o=1}else{const c=CM[k];M.set(k,{i:k,n:s.n,a:c?c.a:0,r:c?c.r:(k=='k5081'?3:0),t:s.t||1,z:s.z||'',j:s.j||'',o:1,inSup:0})}});return [...M.values()].sort((a,b)=>(b.o-a.o)||(b.t-a.t)||a.n.localeCompare(b.n,'ja'))})();
 const OB={c:{},w:{},s:{}};DB.CH.forEach(c=>{if(c.o)OB.c[c.b]=c.o});DB.WE.forEach(w=>{if(w.o)OB.w[w.i]=w.o});ALL_SUP.forEach(s=>{if(s.o)OB.s[s.i]=1});
 let OD={c:{},w:{},s:{},forms:{}},oOK=true;try{const sv=JSON.parse(localStorage.getItem('elest_own'));if(sv)OD={c:sv.c||{},w:sv.w||{},s:sv.s||{},forms:sv.forms||{}}}catch(e){oOK=false}
@@ -1315,8 +1617,19 @@ const TJ2=[['十二士の楽園','円卓の騎士','モルゲン → アヴァ�
 function tj2Html(){return `<details class="c"><summary style="display:block"><b>天上界 II：6 區，看「系列」不看種族</b><div class="sub">打完天上界 I 才會開</div></summary><div class="bd"><p><b>進場條件</b>：天上界 I 的 NORMAL 要<b>全部</b>通關；HARD 要天上界 I 的 HARD 全通，加上那一區的 NORMAL。<a href="https://elementalstory.com/updver1010-2/" target="_blank" rel="noopener">官方公告</a></p><p><b>規則</b>：主角色要是指定系列，円卓區寫明非円卓系列會被降能力。這裡不支援「自動挑戦」。</p><p class="sub">BOSS 機制來自アルテマ 搜尋摘要，沒能讀到完整文章。角色屬於哪個系列，看遊戲內怪獸頁的分類；我手上的資料沒有這一欄，所以沒幫你配這幾區的隊。</p>${TJ2.map(([n,k,b,x,c,u])=>`<div class="box">${bLn(b+(b=='查無'?'スペクトル':''),`<b>${k}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
 function tjHtml(){return `<details class="c"><summary style="display:block"><b>天上界：8 區各要不同種族</b><div class="sub">種族限制最明顯的關卡</div></summary><div class="bd"><p><b>規則</b>：指定種族 HP、攻擊力 +20%。其他種族在 Normal 減 50%，在 <b>HARD 減 100%</b>，所以 HARD 的主攻一定要是指定種族；Normal 可以混一兩隻別族。進場要 3,000 個トロフィー（巨人區 10,000）。輔助怪獸的種族會不會被扣，沒查到。</p><p class="sub">來源：<a href="https://altema.jp/elesto/tenjokai" target="_blank" rel="noopener">アルテマ 天上界一覽</a>、<a href="https://altema.jp/elesto/kyojin8" target="_blank" rel="noopener">HARD 規則</a>。都是搜尋摘要，部分文章是 3～4 年前的，角色推薦可能過時。</p>${TJ.map(([k,n,b,x,c,u])=>`<div class="box">${bLn(b,`<b>${SP[k]}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-sg="0" data-sb="${c}" data-sr="${k}" data-sk="${ndC(x)}">用我的角色配${SP[k]}隊</button> <a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
 function gb6Html(){return `<details class="c"><summary style="display:block"><b>★5、★6 グランバトル：BOSS 開場能力</b><div class="sub">14 隻，讀自玩家貼的遊戲截圖</div></summary><div class="bd">${GB6.map(([n,u,L])=>`<h3>${n}</h3>${n.includes('祖竜')?'<p><b>解法：</b>「前 8 下全擋」用「解除敵人補助效果」就能拿掉，例如火屬性武器 古の宝杖。「要消滿 6 顆才有傷害」要「解除幾乎所有補助效果」才拿得掉，不然就把那個顏色的珠消滿 6 顆。</p><p><b>火力夠就不用看屬性：</b>有玩家說同一支全光隊能一擊打倒五隻祖竜。成員是 ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン、真夏のライブラ，四隻都是 Lv99。其中 <b>真夏のライブラ 你現在已經有了</b>（12/26 新入手），ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン 還沒有。能力卡放光屬性攻擊力、攻擊力、光珠出現率上升、火水木珠出現率下降。<a href="https://discord.com/channels/1135516105234993152/1135521361016668231/1546827357761962086" target="_blank" rel="noopener">Discord 玩家</a>（2026/9/8）</p>':''}${L.map(([b,a,t,x,c])=>{const i=nmI(b);return `<div class="box"><div class="it" style="align-items:flex-start">${i?mi(i):''}<div><b>${at(a)} ${b}</b><p>${x}</p>${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-sg="${t}" data-sb="${c}" data-sk="${ndC(x)}">用我的角色配${AT[t]}隊</button></div></div></div>`}).join('')}<p class="sub"><a href="${u}" target="_blank" rel="noopener">來源：玩家部落格，2026 年 3 月</a></p>`).join('')}<p class="sub">建議屬性是照剋制和它要求的珠色選的。即死、百分比傷害幾乎每隻都無效，火傷和蓄積毒也大多無效。ゲンブ 和 コウリュウ 作者沒貼能力圖。</p></div></details>`}
+const guideParts={starHtml,g7Html,tjHtml,tj2Html,gb6Html,twHtml};
+function uxFoldGuide(key){
+ const h=guideParts[key](),i=h.indexOf('</summary>')
+ return i<0?h:h.slice(0,i+10).replace('<details ','<details data-uxguide="'+key+'" ')+'</details>'
+}
+function uxGuideOpen(d){
+ const key=d.dataset.uxguide
+ if(!Object.hasOwn(guideParts,key)||d.querySelector('.bd'))return
+ const h=guideParts[key]()
+ d.insertAdjacentHTML('beforeend',h.slice(h.indexOf('</summary>')+10,h.lastIndexOf('</details>')))
+}
 function stg(){const gs=[...new Set(DB.SG.map(x=>x.g))],o=['★7・次元・災厄・深淵 グランバトル','蜃気楼の塔、最後の試練、天上儀','試練','ゲリラグランバトル','活動 グランバトル、聯動','其他'];gs.sort((a,b)=>o.indexOf(a)-o.indexOf(b));
-return `<h2>關卡攻略</h2><p>整理自 X #エレスト編成投稿 的 ${DB.SG.reduce((a,x)=>a+x.n,0)} 支過關隊。有查到 BOSS 機制的關卡，按「用我的角色配」會自動勾好對應的 BOSS 效果。</p><div class="box"><b>蜃気楼の塔 第 4 層以上：四隻都放剋制屬性</b><p>隊裡只要混到別的屬性，敵人第 1 回合就會放必殺（<a href="https://discord.com/channels/1135516105234993152/1222861383008391188/1379781733129650176" target="_blank" rel="noopener">Discord 玩家，2025/6</a>）。例如闇塔放四隻光。第 6 層有少數隊伍沒照做也過關，要自己撐得住那一下。<b>先制直接打掉第一階段，可以跳過這個第 1 回合必殺</b>（同一則 Discord 討論，KIRBY 2025/6/4）。</p></div><div class="box"><b>蜃気楼の塔 第 6 層哪天開</b><p>週一闇、週二火、週三水、週四木、週五光，週六日隨機一種屬性。沒輪到的屬性只能打到第 5 層。活動期間可能整週全開。</p><p class="sub">來源：Discord 玩家 <a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1280059550535385231" target="_blank" rel="noopener">2024/9</a>，<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1527863363609165835" target="_blank" rel="noopener">2026/7</a> 的說法也對得上。官方公告沒查到，以遊戲內為準。</p></div>${LVB()}${starHtml()}${g7Html()}${tjHtml()}${tj2Html()}${gb6Html()}${twHtml()}${gs.map(g=>`<h2>${g}</h2>${DB.SG.filter(x=>x.g==g).map(sCard).join('')}`).join('')}`}
+return `<h2>關卡攻略</h2><button class="ch" data-tab="14">常駐周回建議 →</button><p>整理自 X #エレスト編成投稿 的 ${DB.SG.reduce((a,x)=>a+x.n,0)} 支過關隊。有查到 BOSS 機制的關卡，按「用我的角色配」會自動勾好對應的 BOSS 效果。</p><div class="box"><b>蜃気楼の塔 第 4 層以上：四隻都放剋制屬性</b><p>隊裡只要混到別的屬性，敵人第 1 回合就會放必殺（<a href="https://discord.com/channels/1135516105234993152/1222861383008391188/1379781733129650176" target="_blank" rel="noopener">Discord 玩家，2025/6</a>）。例如闇塔放四隻光。第 6 層有少數隊伍沒照做也過關，要自己撐得住那一下。<b>先制直接打掉第一階段，可以跳過這個第 1 回合必殺</b>（同一則 Discord 討論，KIRBY 2025/6/4）。</p></div><div class="box"><b>蜃気楼の塔 第 6 層哪天開</b><p>週一闇、週二火、週三水、週四木、週五光，週六日隨機一種屬性。沒輪到的屬性只能打到第 5 層。活動期間可能整週全開。</p><p class="sub">來源：Discord 玩家 <a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1280059550535385231" target="_blank" rel="noopener">2024/9</a>，<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1527863363609165835" target="_blank" rel="noopener">2026/7</a> 的說法也對得上。官方公告沒查到，以遊戲內為準。</p></div>${LVB()}${uxFoldGuide('starHtml')}${uxFoldGuide('g7Html')}${uxFoldGuide('tjHtml')}${uxFoldGuide('tj2Html')}${uxFoldGuide('gb6Html')}${uxFoldGuide('twHtml')}${gs.map(g=>`<h2>${g}</h2>${DB.SG.filter(x=>x.g==g).map(sCard).join('')}`).join('')}`}
 // Discord 玩家貼的過關隊（逐張看圖核對名字）：[說明,連結,[角色],[武器],[輔助],[能力卡:等級],最大傷害,時間]
 const DTT={'決戦蒼氷神王ミラクロアモルス':{h:'<b>火力不用高，重點是撐住。</b>最高單發 2.8 億的隊也過了，照公式估算，你的木隊遠遠超過這個數字。打最久的三支隊，帶的四張卡完全一樣：グレイシャルタワーブレイカー、バインド耐性、HPアップ、スピリットガード。後兩支快攻隊沒帶塔卡。',
  y:'<b>你可以怎麼試：</b>先按「用我的角色配木屬性隊」，用火力速戰。下面的耐久隊你現在組不出來：大魔法使いオズ 有，カミムスビ 還沒究極融合，ムサシ 和アスタルテ 還沒做成真究極，メジロ 沒有。要做的話先做究極カミムスビ，要神の供物 5 個，加イワナガヒメ、オオニュウドウ、タマモノマエ、ニニギ 各 SOUL15；真究極還要ラピス，每隻要 4～5 隻★5 素材滿魂。<br><b>レジーナグレイシス 是水屬性蜃気楼の塔第 6 層首次過關的獎勵</b>（自身 HP 與攻擊 +120% 的武器，做真究極的素材），做真究極 會用到（<a href="https://discord.com/channels/1135516105234993152/1222861383008391188/1520572924556214392" target="_blank" rel="noopener">玩家回答</a>）。',
@@ -1352,9 +1665,10 @@ const DTT={'決戦蒼氷神王ミラクロアモルス':{h:'<b>火力不用高�
  t:[['水隊，2026/11','https://ameblo.jp/12alex345/entry-12985292951.html',[5943,5309,5792,5932],['星界の瞳孔 V＋エクレシアランチャー III','ヴァンデミエール III','カエルレウス III＋仮初のシャトル I','精霊剣バトラム V＋バイソクン I'],['','','','二百人将アザゼル'],[[43,36],[29,3],[19,29],[67,50]],'沒寫','時間沒寫']]}};
 function dtS(s){const k=Object.keys(DTT).find(k=>s.replace(/ /g,'').includes(k));if(!k)return'';const d=DTT[k];return `<h3>${d.w||(d.t.length?'Discord 玩家的過關隊':'玩家怎麼打這關')}</h3><p>${d.h}</p><p>${d.y}</p>${d.t.map(([n,u,m,w,a,c,x,z])=>`<div class="tm"><b>${n}</b> <span class="sub">最大傷害 ${x}，${z}。<a href="${/^http/.test(u)?u:'https://discord.com/channels/1135516105234993152/'+u}" target="_blank" rel="noopener">原文</a></span><div class="mem">${m.map((i,j)=>`<div>${mi(i)}<br>${cl(i)}<div class="sub">${hvT(i)}${w[j]?'<br>'+esc(w[j]):''}${a[j]?'<br>輔助 '+esc(a[j]):''}</div></div>`).join('')}</div>${c.length?cRow(c.map(([i,l])=>[i,'他的 Lv'+l])):''}</div>`).join('')}`}
 const samA=x=>/蜃気楼の塔 第[4-7]層/.test(x.s)?1:gim(x.s)?.[7]??(!gim(x.s)?.[2]&&x.e[1]>=5&&x.e[0]/x.e[1]>=.8?1:0);
-function sCard(x){const T=DB.T.map((t,k)=>[t,k]).filter(([t])=>t.s==x.s).slice(0,3),a=x.at[0]?x.at[0][0]:0,ct=x.c&&x.n<5&&!gim(x.s)?.[5]?x.c:0,ba=gim(x.s)?.[5]||(ct?ct[1]:a);return `<details class="c"><summary style="display:block"><div class="${x.b?'ln':''}">${x.b?`<span class="bos">${mi(x.b)}</span>`:''}<div><b>${esc(x.s)}</b><div class="sub">${x.n} 隊過關，${x.z&&x.z==x.n?'全部是先制秒殺（一顆珠子都沒轉），多數用'+(AT[a]||'?')+'隊':x.z?'其中 '+x.z+' 隊是先制秒殺；正常打的多數用'+(AT[a]||'?')+'隊':'多數用'+(AT[a]||'?')+'隊'}${x.d?`，最高 ${x.d>=1e12?(x.d/1e12).toFixed(1)+' 兆':x.d>=1e8?(x.d/1e8).toFixed(0)+' 億':(x.d/1e4).toFixed(0)+' 萬'}`:''}</div><div class="us" title="過關隊最常帶的角色">${x.u.slice(0,5).map(([i])=>mi(i)).join('')}</div></div></div></summary><div class="bd">${lvS(x.s)?`<p><span class="g w">等級限制 Lv${lvS(x.s)}</span> 角色低於這個等級，傷害幾乎全部不見。</p>`:''}${(g=>g?`<h3>BOSS 會做什麼</h3>${sent(g[1])}<p class="sub">來源：${!g[3]?'你傳過的遊戲截圖':g[3].startsWith('http')?`<a href="${g[3]}" target="_blank" rel="noopener">${g[3].includes('ameblo')?'玩家部落格':g[3].includes('x.com')?'X 過關投稿':'官方 Discord 玩家回答'}</a>`:`<a href="https://altema.jp/elesto/${g[3]}" target="_blank" rel="noopener">アルテマ</a><span class="sub">（搜尋摘要，沒逐頁核對）</span>`}</p>`:`<p class="sub">BOSS 的招式還沒查到，先看過關隊怎麼配。傳 BOSS 能力的截圖給我，就能補上對策。</p>`)(gim(x.s))}${ct?`<p>BOSS 本人是${AT[ct[0]]}屬性，過關隊又太少（${x.n} 隊），所以下面的按鈕照剋制關係用<b>${AT[ct[1]]}隊</b>。5 隊以上的關卡拿來對過，這個規則都符合。</p>`:''}${x.e[1]>=5?`<p>過關隊統計：四隻都認得出來的 ${x.e[1]} 隊裡，${x.e[0]} 隊是四隻同屬性。最大傷害中間值 ${yi(Math.round(x.e[3]/1e8))}，最低的一隊 ${yi(Math.round(x.e[2]/1e8))}。</p>`:''}${stC(x.s,gim(x.s)?.[1])}${dtS(x.s)}<h3>大家最常帶誰</h3><div class="mem" style="flex-wrap:wrap">${x.u.map(([i,c])=>`<div>${mi(i)}<br>${cl(i)}<div class="sub">${c} 隊${CM[i]&&CM[i].o?'，你有':''}</div></div>`).join('')}</div>
+function sCard(x){const a=x.at[0]?x.at[0][0]:0;return `<details class="c" data-stage="${DB.SG.indexOf(x)}"><summary style="display:block"><div class="${x.b?'ln':''}">${x.b?`<span class="bos">${mi(x.b)}</span>`:''}<div><b>${esc(x.s)}</b><div class="sub">${x.n} 隊過關，${x.z&&x.z==x.n?'全部是先制秒殺（一顆珠子都沒轉），多數用'+(AT[a]||'?')+'隊':x.z?'其中 '+x.z+' 隊是先制秒殺；正常打的多數用'+(AT[a]||'?')+'隊':'多數用'+(AT[a]||'?')+'隊'}${x.d?`，最高 ${x.d>=1e12?(x.d/1e12).toFixed(1)+' 兆':x.d>=1e8?(x.d/1e8).toFixed(0)+' 億':(x.d/1e4).toFixed(0)+' 萬'}`:''}</div><div class="us" title="過關隊最常帶的角色">${x.u.slice(0,5).map(([i])=>mi(i)).join('')}</div></div></div></summary></details>`}
+function uxStageBody(x){const T=DB.T.map((t,k)=>[t,k]).filter(([t])=>t.s==x.s).slice(0,3),a=x.at[0]?x.at[0][0]:0,ct=x.c&&x.n<5&&!gim(x.s)?.[5]?x.c:0,ba=gim(x.s)?.[5]||(ct?ct[1]:a);return `<div class="bd">${lvS(x.s)?`<p><span class="g w">等級限制 Lv${lvS(x.s)}</span> 角色低於這個等級，傷害幾乎全部不見。</p>`:''}${(g=>g?`<h3>BOSS 會做什麼</h3>${sent(g[1])}<p class="sub">來源：${!g[3]?'你傳過的遊戲截圖':g[3].startsWith('http')?`<a href="${g[3]}" target="_blank" rel="noopener">${g[3].includes('ameblo')?'玩家部落格':g[3].includes('x.com')?'X 過關投稿':'官方 Discord 玩家回答'}</a>`:`<a href="https://altema.jp/elesto/${g[3]}" target="_blank" rel="noopener">アルテマ</a><span class="sub">（搜尋摘要，沒逐頁核對）</span>`}</p>`:`<p class="sub">BOSS 的招式還沒查到，先看過關隊怎麼配。傳 BOSS 能力的截圖給我，就能補上對策。</p>`)(gim(x.s))}${ct?`<p>BOSS 本人是${AT[ct[0]]}屬性，過關隊又太少（${x.n} 隊），所以下面的按鈕照剋制關係用<b>${AT[ct[1]]}隊</b>。5 隊以上的關卡拿來對過，這個規則都符合。</p>`:''}${x.e[1]>=5?`<p>過關隊統計：四隻都認得出來的 ${x.e[1]} 隊裡，${x.e[0]} 隊是四隻同屬性。最大傷害中間值 ${yi(Math.round(x.e[3]/1e8))}，最低的一隊 ${yi(Math.round(x.e[2]/1e8))}。</p>`:''}${stC(x.s,gim(x.s)?.[1])}${dtS(x.s)}<h3>大家最常帶誰</h3><div class="mem" style="flex-wrap:wrap">${x.u.map(([i,c])=>`<div>${mi(i)}<br>${cl(i)}<div class="sub">${c} 隊${CM[i]&&CM[i].o?'，你有':''}</div></div>`).join('')}</div>
 ${x.n>=4?`<p>保命配置：有補血 ${x.v[0]} 隊、有減傷 ${x.v[1]} 隊、有撐住 ${x.v[2]} 隊（共 ${x.n} 隊）。</p>`:'<p class="sub">只有少數隊伍投稿，當作例子參考。</p>'}
-<p><button class="go" data-sg="${ba>5&&!(gim(x.s)?.[7])?0:ba}" data-sb="${gim(x.s)?.[2]||''}" data-sl="${lvS(x.s)}" data-sx="${gim(x.s)?.[6]||''}" data-sp="${samA(x)}" data-si="${(gim(x.s)?.[8]||[]).filter(i=>hv(i)==2)}" data-sk="${ndC(gim(x.s)?.[1])}">用我的角色配${AT[ba]&&(ba<6||gim(x.s)?.[7])?AT[ba]+'屬性隊':'隊'}</button>${gim(x.s)?.[2]?'':'<br><span class="sub">這關沒有可套用的 BOSS 條件，配隊只看屬性、火力和保命。</span>'}</p>${T.length?'<h3>過關隊</h3>'+T.map(([t,k])=>team(k)).join(''):''}</div></details>`}
+<p><button class="go" data-sg="${ba>5&&!(gim(x.s)?.[7])?0:ba}" data-sb="${gim(x.s)?.[2]||''}" data-sl="${lvS(x.s)}" data-sx="${gim(x.s)?.[6]||''}" data-sp="${samA(x)}" data-si="${(gim(x.s)?.[8]||[]).filter(i=>hv(i)==2)}" data-sk="${ndC(gim(x.s)?.[1])}">用我的角色配${AT[ba]&&(ba<6||gim(x.s)?.[7])?AT[ba]+'屬性隊':'隊'}</button>${gim(x.s)?.[2]?'':'<br><span class="sub">這關沒有可套用的 BOSS 條件，配隊只看屬性、火力和保命。</span>'}</p>${T.length?'<h3>過關隊</h3>'+T.map(([t,k])=>team(k)).join(''):''}</div>`}
 const NEED=[['強化','強化攻擊',100],['生珠','補珠',100],['上限','提高傷害上限',98],['增幅','讓敵人受傷增加',97],['回血','回血',89],['解異常','解除異常',72]];
 function lackHtml(m){const h=new Set(m.flatMap(i=>CM[i]?CM[i].tg:[])),L=NEED.filter(x=>!h.has(x[0]));return `<p class="sub">和 10 兆以上的強隊比：${L.length?'四隻角色都沒有「'+L.map(x=>`${x[1]}（強隊 ${x[2]}% 有）`).join('」「')+'」，可以靠輔助或武器補。':'該有的六種能力都有。'}</p>`}
 // 目標隊伍：真實過關隊裡，離持有清單最近的
@@ -1437,21 +1751,24 @@ function logic(){const X=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">$
 <p class="sub">還沒驗證的：キラー與グレード的「傷害提升」是否同一類、感電與刻印的確切算法、クエスト時「效果減少」的數值。</p>`}
 document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z&&!z.closest('button,summary,.zs')){e.preventDefault();zoom(z.dataset.z)}});
 oApply();
-var fo=innerWidth>760;let cur=0,sel=TABS.map(()=>({})),shown=60,list=[];
+var fo=false;let cur=0,sel=TABS.map(()=>({})),shown=60,list=[];
 // ---- 返回：HS 存每一步的完整狀態，瀏覽器返回鍵與畫面按鈕共用
 let HS=[],hi=0,stk=[],hOK=true;
 const base=s=>JSON.stringify([s.cur,s.q,s.sel]);
 function fold(h){const d=document.createElement('div');d.innerHTML=h;let o='',c=null;[...d.childNodes].forEach(n=>{const x=n.outerHTML??esc(n.textContent);if(n.tagName=='H2'){if(c)o+=c+'</div></details>';c=`<details class="c"${o?'':' open'}><summary style="display:block"><b>${n.innerHTML}</b></summary><div class="bd">`}else if(c)c+=x;else o+=x});return o+(c?c+'</div></details>':'')}
-function snap(){const h=document.querySelector('header').offsetHeight,a=[...document.querySelectorAll('#l>details')].find(d=>d.getBoundingClientRect().bottom>h);return{cur,q:$('#q').value,sel:JSON.parse(JSON.stringify(sel)),shown,y:scrollY,op:[...document.querySelectorAll('#m details[open]')].map(d=>[...document.querySelectorAll('#m details')].indexOf(d)),an:a&&scrollY>5?[a.dataset.n,a.getBoundingClientRect().top]:null,stk:stk.map(x=>[...x]),dy:$('#db').scrollTop}}
+function snap(){const h=document.querySelector('header').offsetHeight,a=[...document.querySelectorAll('#l>details')].find(d=>d.getBoundingClientRect().bottom>h);return{cur,uxId:window.uxId,q:$('#q').value,sel:JSON.parse(JSON.stringify(sel)),shown,y:scrollY,op:[...document.querySelectorAll('#m details[open]')].map(d=>[...document.querySelectorAll('#m details')].indexOf(d)),an:a&&scrollY>5?[a.dataset.n,a.getBoundingClientRect().top]:null,stk:stk.map(x=>[...x]),dy:$('#db').scrollTop}}
 function save(){HS[hi]=snap()}
 function push(){hi++;HS.length=hi;HS[hi]=snap();if(hOK)try{history.pushState({i:hi},'')}catch(e){hOK=false}btn()}
 function btn(){$('#bk').classList.toggle('on',hi>0&&!stk.length)}
 function restore(i){const s=HS[i];if(!s)return;const same=base(s)==base(snap());hi=i;stk=s.stk.map(x=>[...x]);
- if(!same){cur=s.cur;sel=JSON.parse(JSON.stringify(s.sel));shown=s.shown;$('#q').value=s.q;render();const D=[...document.querySelectorAll('#m details')];
+ if(!same){cur=s.cur;if(cur===16)window.uxId=s.uxId;sel=JSON.parse(JSON.stringify(s.sel));shown=s.shown;$('#q').value=s.q;render();const D=[...document.querySelectorAll('#m details')];
   // 由後往前開，前面的索引才不會被後面插入的內容影響
   [...s.op].sort((a,b)=>b-a).forEach(k=>{if(D[k]){D[k].open=true;body(D[k])}});
   scrollTo(0,s.y);if(s.an){const a=document.querySelector(`#l>details[data-n="${s.an[0]}"]`);if(a)for(let k=0;k<3;k++)scrollBy(0,a.getBoundingClientRect().top-s.an[1])}}
- draw();$('#db').scrollTop=s.dy||0;btn()}
+ if(s.an&&!same){const [ix,top]=s.an;const item=document.querySelector('#l>details[data-n="'+ix+'"]');if(item){
+const align=()=>{if(hi!==i||!item.isConnected)return;const dy=item.getBoundingClientRect().top-top;if(Math.abs(dy)>1)scrollBy(0,dy)}
+requestAnimationFrame(()=>{align();requestAnimationFrame(align)})}}
+draw();$('#db').scrollTop=s.dy||0;btn()}
 function back(n=1){if(hi-n<0)n=hi;if(!n)return;save();if(hOK)history.go(-n);else restore(hi-n)}
 addEventListener('popstate',e=>{const i=e.state?.i??0;if(i<hi)save();restore(i)});
 const find=(k,q)=>{const t=TABS[k];if(!t.L)return null;if(/^#\w+$/.test(q))return t.L.find(x=>t.id(x).map(String).includes(q.slice(1)));return t.L.find(x=>nz(x.n)==nz(q))||t.L.find(x=>nz(x.n).includes(nz(q)))};
@@ -1464,19 +1781,21 @@ function show(k,q){const x=find(k,q);if(!x){save();cur=k;shown=60;sel[k]={};$('#
 function draw(){const on=stk.length>0;$('#dw').classList.toggle('on',on);document.body.style.overflow=on?'hidden':'';if(!on){$('#db').innerHTML='';return}const e=stk[stk.length-1],r=e[0]=='z'?null:TABS[e[0]].r(find(...e));$('#db').innerHTML=r?`<div class="dt">${r[0]}</div>${r[1]()}`:zpage(e[1]);const p=stk.length>1?nmOf(stk[stk.length-2]):TABS[cur].n;$('#dbk').textContent='← 返回'+(p?'「'+p+'」':'');$('#dc').textContent=stk.length>1?`第 ${stk.length} 層`:''}
 $('#dbk').onclick=()=>back();$('#dx').onclick=()=>back(stk.length);$('#dw').onclick=e=>{if(e.target.id=='dw')back(stk.length)};$('#bk').onclick=()=>back();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&stk.length){e.preventDefault();back()}});
-function setTab(k,q){save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;sel[k]={}}render();scrollTo(0,0);push()}
-function render(){$('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
- if(t.page&&!raw){const cacheable=![4,6].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
+function setTab(k,q){clearTimeout(tq);save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;sel[k]={}}render();scrollTo(0,0);push()}
+function render(){
+ if([8,9,11,12,14,7].includes(cur))try{localStorage.setItem('elestRecent',JSON.stringify([cur,...uxRecent().filter(i=>i!==cur)].slice(0,4)))}catch{}
+$('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
+ if(t.page&&!raw){const cacheable=![4,6,15,16].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
  if(t.page){const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw).length]:null).filter(Boolean);$('#m').innerHTML=`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+t.page();return}
  list=flt(t,sel[cur],raw);
  const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw).length]:null).filter(x=>x&&x[1]):[];
- $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+`<details class="fd"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${list.length} 筆${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div><div id="l"></div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
- if(list.length==1||(raw[0]=='#'&&list.length)){const d=$('#l details');if(d)d.open=true}}
+ $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div><div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
+ if((cur!==0||!window.pageDetail)&&(list.length==1||(raw[0]=='#'&&list.length))){const d=$('#l details');if(d)d.open=true}}
 function flt(t,s,raw){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
- if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>nz(x.n||x.f?.map(f=>f[1]).join(' ')||'');L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));L=[...L].sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
-function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary>${t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
-function body(d){if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
-document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open)body(e.target)},true);
+ if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));L=[...L].sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
+function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary class="${cur===0?'uxCard':''}">${cur===0?uxHead(x):t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
+function body(d){if(d.dataset?.uxguide){uxGuideOpen(d);return}if(d.dataset?.stage!==undefined&&!d.querySelector('.bd')){d.insertAdjacentHTML('beforeend',uxStageBody(DB.SG[+d.dataset.stage]));pics(d.querySelector('.bd'));return}if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${cur===0?'<div hidden class="uxOrigin">'+chHead(list[d.dataset.n]).replace(mi(list[d.dataset.n].b),'')+'</div>':''}${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open){body(e.target);if(cur===8&&e.target.dataset.stage===undefined)pics(e.target)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.go!==undefined){show(+s.go,s.q)}else if(s.tab!==undefined){if($('#q').value[0]=='#')$('#q').value='';setTab(+s.tab)}else if(s.f){const[a,c]=s.f.split(',').map(Number),o=sel[cur];o[a]=o[a]||[];o[a]=o[a].includes(c)?o[a].filter(x=>x!=c):[...o[a],c];if(!o[a].length)delete o[a];shown=60;render()}else if('clr' in s){sel[cur]={};$('#q').value='';render()}else if(b.id=='more'){const f=shown;shown+=60;fill(f)}});
 let STG_IDX=null;
 function buildStgIdx(){if(STG_IDX)return STG_IDX;const M=[];
@@ -1485,11 +1804,16 @@ G7.forEach(g=>M.push({s:g[0]+'（★7）',t:g[0]+' '+g[3].join(' ')}));
 Object.entries(DTT).forEach(([k,v])=>M.push({s:k,t:k+' '+(v.h||'')+' '+(v.t||[]).map(x=>x[0]+' '+(x[2]||[]).map(i=>N(i)).join(' ')+' '+(x[4]||[]).join(' ')).join(' ')}));
 STG_IDX=M.map(x=>({s:x.s,k:nz(x.t)}));return STG_IDX}
 function stgMentions(names){const idx=buildStgIdx(),ks=names.map(n=>nz(n)).filter(k=>k.length>=3);if(!ks.length)return[];const hit=[];for(const x of idx){if(ks.some(k=>x.k.includes(k))){hit.push(x.s);if(hit.length>=3)break}}return hit}
+const uxKeys=new WeakMap()
+function uxKey(x,make){
+ let k=uxKeys.get(x);if(!k){k=nz(make(x));uxKeys.set(x,k)}return k
+}
+const keyCh=c=>c.f.map(f=>f[1]).join(' ')+' '+c.i.join(' '),keySup=s=>s.n+' '+s.i+' '+s.z,keyWe=w=>w.n+' '+w.i
 function gsRender(raw){const box=$('#gsd');if(!box)return;raw=(raw||'').trim();if(!raw||raw[0]=='#'){box.classList.remove('on');box.innerHTML='';return}
 const q=nz(raw);if(!q){box.classList.remove('on');box.innerHTML='';return}
-const chs=DB.CH.filter(c=>nz(c.f.map(f=>f[1]).join(' ')+' '+c.i.join(' ')).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
-const sups=ALL_SUP.filter(s=>nz(s.n+' '+s.i+' '+s.z).includes(q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
-const weps=DB.WE.filter(w=>nz(w.n+' '+w.i).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.t5-a.t5)).slice(0,4);
+const chs=DB.CH.filter(c=>uxKey(c,keyCh).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
+const sups=ALL_SUP.filter(s=>uxKey(s,keySup).includes(q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
+const weps=DB.WE.filter(w=>uxKey(w,keyWe).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.t5-a.t5)).slice(0,4);
 const stgs=buildStgIdx().filter(x=>x.k.includes(q)).slice(0,4);
 let h='';
 if(chs.length){h+='<div class="gh">角色（點選查看詳情）</div>'+chs.map(c=>{const top=c.f[0],sc=top[2]===0&&!top[4]?'未評分':`${top[2]}分${top[4]?'':'推估'}`,wRec=(c.mw?.[0]?.[0]||c.iw?.[0]?.[0]),aRec=(c.ma?.[0]||c.ia?.[0]?.[0]),mStg=stgMentions(c.f.map(f=>f[1]));const parts=[c.tg?.slice(0,3).join('・'),wRec?'推武:'+W[wRec]?.n:'',aRec?'推輔:'+N(aRec):'',mStg.length?'攻略:'+mStg.join('、'):''].filter(Boolean).join(' ｜ ');return `<button type="button" class="gi" data-gs="c,${esc(c.b)}">${mi(c.b)}<div><div class="gt"><span>${esc(N(c.b))}</span>${at(c.a)}<span class="sub">${sc}</span>${c.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}${c.buff?'<span class="g bf">實機上修</span>':''}</div><div class="gs">${esc(parts||c.s.slice(0,2).join('；'))}</div></div></button>`}).join('')}
@@ -1497,10 +1821,10 @@ if(sups.length){h+='<div class="gh">輔助</div>'+sups.map(s=>`<button type="but
 if(weps.length){h+='<div class="gh">武器</div>'+weps.map(w=>`<button type="button" class="gi" data-gs="w,${esc(w.i)}">${wi(w.i)}<div><div class="gt"><span>${esc(w.n)}</span>${at(w.a)}${w.o?`<span class="g o">持有 ${RK[w.o-1]||''}</span>`:'<span class="g">未持有</span>'}</div><div class="gs">${esc((w.s||[]).slice(0,3).join('；'))}</div></div></button>`).join('')}
 if(stgs.length){h+='<div class="gh">關卡攻略</div>'+stgs.map(x=>`<button type="button" class="gi" data-gs="g,${esc(x.s)}"><div><div class="gt"><span>${esc(x.s)}</span><span class="g">關卡攻略</span></div></div></button>`).join('')}
 box.innerHTML=h||`<div class="gempty">找不到「${esc(raw)}」，按 Enter 可搜技能全文。</div>`;box.classList.add('on')}
-document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){const dt=hs.closest('details');if(dt)dt.open=true;hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
+document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c'&&window.pageDetail&&cur!==16&&CM[p[1]]&&!document.querySelector('#tl-root')){window.uxId=CM[p[1]].b;setTab(16,'')}else if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{if(cur!==8)return;document.querySelectorAll('#m details[data-uxguide]').forEach(uxGuideOpen);const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){let dt=hs.closest('details');while(dt){dt.open=true;dt=dt.parentElement?.closest('details')}hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
 $('#q').addEventListener('focus',()=>{if($('#q').value.trim())gsRender($('#q').value)});
 $('#q').addEventListener('keydown',e=>{if(e.key=='Escape')$('#gsd')?.classList.remove('on');else if(e.key=='Enter'){$('#gsd')?.classList.remove('on');shown=60;render()}});
-let tq;$('#q').addEventListener('input',()=>{gsRender($('#q').value);clearTimeout(tq);tq=setTimeout(()=>{shown=60;render()},180)});try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();render();HS[0]=snap();
+let tq;$('#q').addEventListener('input',()=>{gsRender($('#q').value);clearTimeout(tq);tq=setTimeout(()=>{shown=60;render()},180)});try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();if(new URLSearchParams(location.search).get('page')==='farm')cur=14;else if(new URLSearchParams(location.search).get('page')==='news')cur=13;else cur=15;render();HS[0]=snap();
 
 let _fbRemoteApplying=false;
 function _fbNotifySave(reason){if(_fbRemoteApplying)return;if(typeof window.__elestCloudSave==='function')window.__elestCloudSave(reason)}
@@ -1598,7 +1922,98 @@ window.__elestScannerBridge={
 };
 </script>
 <script type="module" src="/assets/firebase-sync.v2.js"></script>
-<script src="/assets/scanner.v1.js"></script><script src="/assets/custom-cards.v1.js"></script><script src="/assets/news-feed.v1.js"></script><script src="/assets/tier-list.v1.js"></script>
+<script src="/assets/scanner.v1.js"></script><script src="/assets/custom-cards.v1.js"></script><script src="/assets/news-feed.v2.js"></script><script src="/assets/tier-list.v1.js"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
-</body></html>
+<script>(()=>{
+ const by=s=>document.querySelector(s), menu=document.createElement('dialog'), dock=document.createElement('div')
+ const labels=['角色','配隊','關卡','持有','全部'], pages=[0,6,8,4,-1]
+ const paths=['M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2Z','M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M2 20v-2a6 5 0 0 1 12 0v2H2 M15 4a3 3 0 0 1 0 6 M17 13q5 1 5 7h-5','M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16','M4 5h16v16H4Z M8 5V2h8v3 M8 13l3 3 5-6','M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z']
+ dock.id='uxDock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label','常用功能')
+ dock.innerHTML=labels.map((n,i)=>'<button data-route="'+pages[i]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'+n+'</button>').join('')
+ by('header').after(dock)
+ menu.id='uxMenu';menu.setAttribute('aria-label','全部功能')
+ menu.innerHTML='<div class="uxTools"><strong>全部功能</strong><button data-route="home">首頁</button><button id="uxClose">關閉</button></div>'+[['圖鑑與評價',0,1,2,5,10,15],['配裝與養成',3,4,6,7],['攻略與資料',8,14,9,11,12,13]].map(([n,...ids])=>'<h3>'+n+'</h3><div class="uxGrid">'+ids.map(i=>'<button data-route="'+i+'">'+(i===15?'評價榜':i===14?'周回推薦':TABS[i].n)+'</button>').join('')+'</div>').join('')+'<h3>我的工具</h3><div class="uxGrid" id="uxOps"></div>'
+ document.body.append(menu)
+ by('header [data-open-scanner]').textContent='截圖辨識與批量標記';by('header [data-open-custom]').textContent='自訂新卡';by('#uxOps').append(...document.querySelectorAll('header .sc-open-btn'))
+ menu.append(by('header .meta'))
+ function refresh(){
+ const active=by('#nav [data-tl-tab].on')?15:cur===16?0:cur===15?-1:cur
+ document.querySelectorAll('[data-route]').forEach(b=>{const i=+b.dataset.route;if(i===active||i===-1&&!pages.includes(active))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+ }
+ new MutationObserver(refresh).observe(by('#nav'),{childList:true,attributes:true,subtree:true,attributeFilter:['class']})
+ refresh()
+ const route=i=>{
+ if(i===-1){by('#gsd').classList.remove('on');menu.showModal();menu.scrollTop=0;return}
+ menu.close();by('#gsd').classList.remove('on');by('#q').value=''
+ const n=by(i===15?'#nav [data-tl-tab]':'#nav [data-tab="'+i+'"]');if(n)n.click()
+ }
+ by('#farmQuick').onclick=()=>route(14)
+ document.addEventListener('click',e=>{
+ const summary=e.target.closest('summary.uxCard')
+ if(summary&&window.pageDetail&& !e.target.closest('button,[data-z]')){
+ e.preventDefault();window.uxId=list[summary.parentElement.dataset.n].b;setTab(16,'');return}
+ const b=e.target.closest('button');if(!b)return
+ if(b.closest('#uxOps')||b.id==='uxClose')menu.close()
+ if(b.dataset.route==='home'){menu.close();by('#q').value='';by('#nav [data-tab="15"]').click();return}
+ if(b.dataset.route!==undefined)route(+b.dataset.route)
+ if(b.id==='uxSources')requestAnimationFrame(()=>{if(cur===13)by('#news-feed-panel')?.scrollIntoView({block:'start',behavior:'instant'})})
+ if(b.id==='uxFilter'){const fd=by('#m details.fd');fd.open=!fd.open;b.setAttribute('aria-expanded',fd.open)}
+ if(b.dataset.jump){const h=Array.from(b.parentElement.parentElement.querySelectorAll('h3')).find(x=>x.textContent.startsWith(b.dataset.jump));h?.scrollIntoView({block:'start'})}
+ },true)
+ document.addEventListener('toggle',e=>{if(e.target.matches('details.fd')&&by('#uxFilter'))by('#uxFilter').setAttribute('aria-expanded',e.target.open)},true)
+})()
+;(()=>{
+ const menu=document.querySelector('#uxMenu')
+ menu.insertAdjacentHTML('beforeend','<h3>閱讀設定</h3><div class="uxTools"><button id="uxNight">夜間模式</button><button id="fDown">字級 −</button><output id="fontVal"></output><button id="fUp">字級 ＋</button></div>')
+ let size=16,night=false
+ try{size=Number(localStorage.getItem('elSize'))||16;night=localStorage.getItem('elNight')==='1'}catch{}
+ function update(){
+ size=Math.min(21,Math.max(14,size));document.body.classList.toggle('night',night)
+ document.body.style.setProperty('--fs',size+'px');document.querySelector('#fontVal').textContent=size
+ document.querySelector('#uxNight').textContent=night?'日間模式':'夜間模式'
+ try{localStorage.setItem('elSize',size);localStorage.setItem('elNight',night?1:0)}catch{}
+ }
+ document.querySelector('#uxNight').onclick=()=>{night=!night;update()}
+ document.querySelector('#fDown').onclick=()=>{size--;update()}
+ document.querySelector('#fUp').onclick=()=>{size++;update()}
+ update()
+})()
+;(()=>{
+ const menu=document.querySelector('#uxMenu')
+ const prefs=document.createElement('section')
+ prefs.id='uxPrefs';prefs.hidden=true
+ prefs.innerHTML='<h3>從圖鑑開啟角色詳情</h3><div class="uxTools"><button data-detail="page">獨立頁</button><button data-detail="inline">原地展開</button></div>'
+ const read=menu.querySelector('#uxNight').parentElement
+ prefs.append(read.previousElementSibling,read)
+ prefs.insertAdjacentHTML('beforeend','<details class="uxGrades"><summary>站內評級怎麼算？</summary>取角色各型態最高分換算。SSS ≥ 98、SS ≥ 95、S ≥ 90、A ≥ 85、B ≥ 80、C ≥ 70，低於 70 為 D。未評分的角色不分級。日文榜單另列於角色詳情與評價榜。</details>')
+ const top=menu.querySelector('.uxTools')
+ top.insertAdjacentHTML('beforeend','<button id="uxSettings" aria-controls="uxPrefs" aria-expanded="false">設定</button>')
+ top.append(document.querySelector('#uxClose'))
+ top.after(prefs)
+ const settings=document.querySelector('#uxSettings')
+ settings.onclick=()=>{prefs.hidden=!prefs.hidden;settings.setAttribute('aria-expanded',!prefs.hidden);menu.scrollTop=0}
+ function mode(v){
+ window.pageDetail=v!=='inline'
+ prefs.querySelectorAll('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.detail==='page')===window.pageDetail)))
+ }
+ let initial='page';try{initial=localStorage.getItem('elestDetailMode')||initial}catch{}
+ mode(initial)
+ prefs.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{mode(b.dataset.detail);try{localStorage.setItem('elestDetailMode',b.dataset.detail)}catch{}})
+})()
+</script><script>
+(()=>{
+ let pos=0;
+ const queue=TABS.filter(t=>t.L&&t.k).flatMap(t=>t.L.map(x=>[t,x]));
+ const schedule=window.requestIdleCallback?f=>requestIdleCallback(f):f=>setTimeout(()=>f({timeRemaining:()=>4}),100);
+ function warm(deadline){
+ const start=performance.now()
+ while(pos<queue.length && deadline.timeRemaining()>1 && performance.now()-start<4){
+ const [t,x]=queue[pos++]
+ if(!x._k)x._k=nz(t.k(x))
+ }
+ if(pos<queue.length)schedule(warm);else queue.length=0
+ }
+ schedule(warm)
+})()
+</script></body></html>
