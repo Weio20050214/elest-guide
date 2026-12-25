@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * sync_official_wiki.mjs — エレスト官方 Wiki 每週自動同步（零依賴，Node.js 20+）
+ * sync_official_wiki.mjs — エレスト官方 Wiki／官方消息／外部攻略情報每 12 小時自動同步（零依賴，Node.js 20+）
  *
  * 做三件事：
  *  1. 官方 Wiki（https://elementalstory.com/monster_<ID>/ 與 /weapon_<ID>/）
  *     從資料庫目前最大 ID + 1 往後逐號檢查，找到新角色／武器／輔助專用角色時，
  *     「只新增、不覆寫」地附加到 public/assets/db.v9.js（DB.CH / DB.WE / DB.SUP / DB.NM / DB.AA）。
  *  2. 官方 X（@elementalstory）盡力抓取（免金鑰公開端點），失敗只記錄、不讓流程失敗。
- *  3. 官方 NEWS（https://elementalstory.com/feed/ RSS，備援 /category/news-all/）
+ *  3. note.com/elest_altema（RSS，備援公開創作者 API）與 Altema エレスト（https://altema.jp/elesto/）最新更新，
+ *     失敗時保留上次成功保存的項目，不讓流程失敗。
+ *  4. 官方 NEWS（https://elementalstory.com/feed/ RSS，備援 /category/news-all/）
  *     與 X 的最新消息一起寫入 public/assets/official-news.json。
  *
  * 用法：
@@ -446,6 +448,118 @@ function buildWeaponEntry(p, syncedAt) {
   };
 }
 
+// ---------------------------------------------------------------- 縮圖（只用來源 RSS／HTML 裡實際出現的 https 圖片網址，不自行推測）
+const IMG_PLACEHOLDER = /1x1|trans\.gif|blank\.(?:gif|png)|spacer|pixel\.(?:gif|png)|\/emoji\/|wp-smiley|lazy(?:load)?[-_]?(?:placeholder|spinner)|loading\.(?:gif|svg)|noimage|no[-_]image/i;
+
+function unwrapCdata(s) {
+  return String(s ?? "").replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "");
+}
+
+function htmlAttr(tag, name) {
+  const m = String(tag).match(new RegExp("\\s" + name.replace(/[-]/g, "\\-") + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
+  if (!m) return "";
+  return decodeEntities(m[1] ?? m[2] ?? m[3] ?? "").trim();
+}
+
+// 轉成絕對 https 網址；不是 http(s) 的（data:、javascript: 等）一律丟棄
+function toHttpsImage(raw, base) {
+  let u = decodeEntities(unwrapCdata(raw)).trim();
+  if (!u || /^(?:data|javascript|blob|about):/i.test(u)) return null;
+  try {
+    const abs = new URL(u, base || undefined);
+    if (abs.protocol === "http:") abs.protocol = "https:";
+    if (abs.protocol !== "https:") return null;
+    if (IMG_PLACEHOLDER.test(abs.href)) return null;
+    return abs.href;
+  } catch {
+    return null;
+  }
+}
+
+// 從一段 HTML 找第一張真正的圖片：延遲載入屬性優先（Altema 的 src 常是 1x1 透明佔位圖）
+function imageFromHtml(html, base) {
+  const h = unwrapCdata(html);
+  for (const m of h.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (/wp-smiley/i.test(tag)) continue;
+    for (const name of ["data-lazy-src", "data-src", "data-original", "data-lazy", "src"]) {
+      const u = toHttpsImage(htmlAttr(tag, name), base);
+      if (u) return u;
+    }
+    const srcset = htmlAttr(tag, "data-lazy-srcset") || htmlAttr(tag, "data-srcset") || htmlAttr(tag, "srcset");
+    if (srcset) {
+      const first = srcset.split(",")[0].trim().split(/\s+/)[0];
+      const u = toHttpsImage(first, base);
+      if (u) return u;
+    }
+  }
+  return null;
+}
+
+// RSS <item> 內的縮圖：media:thumbnail → media:content → enclosure → content:encoded／description 內的 <img>
+function imageFromRssItem(it, base) {
+  const thumb = it.match(/<media:thumbnail\b([^>]*?)(?:\/>|>([\s\S]*?)<\/media:thumbnail>)/i);
+  if (thumb) {
+    const u = toHttpsImage(htmlAttr(thumb[1] || "", "url") || unwrapCdata(thumb[2] || "").trim(), base);
+    if (u) return u;
+  }
+  for (const m of it.matchAll(/<media:content\b([^>]*)>/gi)) {
+    const type = htmlAttr(m[1], "type");
+    const medium = htmlAttr(m[1], "medium");
+    if ((type && !/^image\//i.test(type)) || (medium && medium !== "image")) continue;
+    const u = toHttpsImage(htmlAttr(m[1], "url"), base);
+    if (u) return u;
+  }
+  for (const m of it.matchAll(/<enclosure\b([^>]*)>/gi)) {
+    const type = htmlAttr(m[1], "type");
+    const url = htmlAttr(m[1], "url");
+    if (type ? !/^image\//i.test(type) : !/\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(url)) continue;
+    const u = toHttpsImage(url, base);
+    if (u) return u;
+  }
+  const content = (it.match(/<content:encoded>([\s\S]*?)<\/content:encoded>/i) || [])[1] || "";
+  const desc = (it.match(/<description>([\s\S]*?)<\/description>/i) || [])[1] || "";
+  return imageFromHtml(content, base) || imageFromHtml(desc, base);
+}
+
+function ogImageFromHtml(html, base) {
+  for (const m of String(html).matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    const prop = (htmlAttr(tag, "property") || htmlAttr(tag, "name")).toLowerCase();
+    if (prop !== "og:image" && prop !== "og:image:url" && prop !== "og:image:secure_url") continue;
+    const u = toHttpsImage(htmlAttr(tag, "content"), base);
+    if (u) return u;
+  }
+  return null;
+}
+
+// 官方 NEWS：RSS 內沒有圖片時，才讀文章頁的 og:image（最多 10 篇、同時最多 3 個、每次 8 秒逾時，不重試）
+async function fillOfficialNewsImages(items, prevItems) {
+  const prevImg = new Map((Array.isArray(prevItems) ? prevItems : []).filter((i) => i && typeof i.image === "string" && /^https:\/\//.test(i.image)).map((i) => [i.url, i.image]));
+  const todo = items.filter((i) => !i.image && /^https:\/\//.test(i.url || "")).slice(0, 10);
+  let idx = 0;
+  async function worker() {
+    while (idx < todo.length) {
+      const it = todo[idx++];
+      try {
+        const res = await fetch(it.url, { redirect: "follow", headers: { "user-agent": UA, accept: "text/html,*/*;q=0.8" }, signal: AbortSignal.timeout(8000) });
+        if (res.status === 200) it.image = ogImageFromHtml(await res.text(), it.url);
+        else it._imgFetchFailed = true;
+      } catch {
+        it._imgFetchFailed = true;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
+  for (const it of items) {
+    // 文章頁暫時讀不到時，沿用上次保存的縮圖，避免縮圖忽有忽無造成無意義的變更
+    if (!it.image && it._imgFetchFailed && prevImg.has(it.url)) it.image = prevImg.get(it.url);
+    delete it._imgFetchFailed;
+    if (it.image === undefined) it.image = null;
+  }
+  return items;
+}
+
 // ---------------------------------------------------------------- News (official RSS + X)
 function parseRss(xml) {
   const items = [];
@@ -462,7 +576,7 @@ function parseRss(xml) {
     const desc = stripTags(pick("description")).replace(/\s*\[…\]\s*$/, "…");
     const cats = [...it.matchAll(/<category>([\s\S]*?)<\/category>/g)].map((c) => stripTags(c[1].replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "")));
     const d = pub ? new Date(pub) : null;
-    items.push({ source: "official-news", title, text: desc, date: taipeiFromDate(d), url: link, categories: cats });
+    items.push({ source: "official-news", title, text: desc, date: taipeiFromDate(d), url: link, categories: cats, image: imageFromRssItem(it, link || SITE + "/") });
   }
   return items;
 }
@@ -472,7 +586,7 @@ function parseNewsListHtml(html) {
   for (const m of html.matchAll(/<dl>\s*<a href="([^"]+)">\s*<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)) {
     const dm = stripTags(m[2]).match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/);
     const date = dm ? dm[1] + "-" + dm[2].padStart(2, "0") + "-" + dm[3].padStart(2, "0") : null;
-    items.push({ source: "official-news", title: stripTags(m[3]), text: "", date, url: decodeEntities(m[1]), categories: [] });
+    items.push({ source: "official-news", title: stripTags(m[3]), text: "", date, url: decodeEntities(m[1]), categories: [], image: imageFromHtml(m[0], SITE + "/") });
   }
   return items;
 }
@@ -570,6 +684,215 @@ async function fetchOfficialX() {
   return { ok: false, endpoint: null, items: [], attempts };
 }
 
+// ---------------------------------------------------------------- note.com（elest_altema）＋ Altema（altema.jp/elesto）
+const NOTE_RSS = "https://note.com/elest_altema/rss";
+const NOTE_API = "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=";
+const ALTEMA_PAGES = [
+  { url: "https://altema.jp/elesto/", category: "首頁最新更新" },
+  { url: "https://altema.jp/elesto/shinmonster", category: "新モンスター" },
+  { url: "https://altema.jp/elesto/saikyou", category: "最強ランキング" },
+];
+const NOTE_LIMIT = 15;
+const ALTEMA_LIMIT = 20;
+
+function cleanSummary(html, max = 140) {
+  let t = stripTags(String(html ?? "").replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, ""));
+  t = t.replace(/続きをみる\s*$/, "").trim();
+  return t.length > max ? t.slice(0, max) + "…" : t;
+}
+
+function parseNoteRss(xml) {
+  const items = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const it = m[1];
+    const pick = (tag) => {
+      const r = it.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">"));
+      if (!r) return "";
+      return r[1].replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "");
+    };
+    const title = stripTags(pick("title"));
+    const url = decodeEntities(pick("link") || pick("guid")).trim();
+    const pub = pick("pubDate").trim();
+    if (!title || !/^https:\/\/note\.com\//.test(url)) continue;
+    items.push({ source: "note-elest-altema", date: pub ? taipeiFromDate(new Date(pub)) : null, title, url, summary: cleanSummary(pick("description")), image: imageFromRssItem(it, url) });
+  }
+  return items;
+}
+
+function parseNoteApi(jsonText) {
+  const j = JSON.parse(jsonText);
+  const contents = j && j.data && Array.isArray(j.data.contents) ? j.data.contents : [];
+  const items = [];
+  for (const c of contents) {
+    const url = typeof c.noteUrl === "string" ? c.noteUrl : "";
+    const title = typeof c.name === "string" ? c.name.trim() : "";
+    if (!title || !/^https:\/\/note\.com\//.test(url)) continue;
+    const d = c.publishAt ? new Date(c.publishAt) : null;
+    items.push({ source: "note-elest-altema", date: taipeiFromDate(d), title, url, summary: cleanSummary(c.description || c.body || ""), image: toHttpsImage(typeof c.eyecatch === "string" ? c.eyecatch : "", url) });
+  }
+  return { items, isLastPage: !!(j && j.data && j.data.isLastPage) };
+}
+
+function dedupeByUrl(items) {
+  const seen = new Map();
+  const out = [];
+  for (const it of items) {
+    const prev = seen.get(it.url);
+    if (prev) {
+      if (!prev.image && it.image) prev.image = it.image;
+      continue;
+    }
+    seen.set(it.url, it);
+    out.push(it);
+  }
+  return out;
+}
+
+async function fetchNoteElestAltema() {
+  const attempts = [];
+  try {
+    const r = await httpGet(NOTE_RSS, { accept: "application/rss+xml,application/xml;q=0.9,*/*;q=0.8", retries: 1 });
+    const items = r.status === 200 ? dedupeByUrl(parseNoteRss(r.body)) : [];
+    attempts.push({ endpoint: NOTE_RSS, status: r.status, items: items.length });
+    if (items.length) return { ok: true, endpoint: NOTE_RSS, items: items.slice(0, NOTE_LIMIT), attempts };
+  } catch (e) {
+    attempts.push({ endpoint: NOTE_RSS, error: String((e && e.message) || e).slice(0, 160) });
+  }
+  // 備援：note 公開創作者 API（每頁 6 篇，最多讀 3 頁）
+  try {
+    let all = [];
+    for (let page = 1; page <= 3; page++) {
+      const ep = NOTE_API + page;
+      const r = await httpGet(ep, { accept: "application/json", retries: 1 });
+      if (r.status !== 200) {
+        attempts.push({ endpoint: ep, status: r.status });
+        break;
+      }
+      const { items, isLastPage } = parseNoteApi(r.body);
+      attempts.push({ endpoint: ep, status: r.status, items: items.length });
+      all = all.concat(items);
+      if (isLastPage || all.length >= NOTE_LIMIT) break;
+    }
+    all = dedupeByUrl(all);
+    if (all.length) return { ok: true, endpoint: NOTE_API + "1", items: all.slice(0, NOTE_LIMIT), attempts };
+  } catch (e) {
+    attempts.push({ endpoint: NOTE_API + "1", error: String((e && e.message) || e).slice(0, 160) });
+  }
+  return { ok: false, endpoint: null, items: [], attempts };
+}
+
+function isMaintenancePage(body) {
+  return /臨時メンテナンスのお知らせ/.test(body) || /ただいま、システムの安定運用のための臨時メンテナンス/.test(body);
+}
+
+function normalizeAltemaUrl(href) {
+  let u = decodeEntities(href).trim();
+  if (u.startsWith("//")) u = "https:" + u;
+  else if (u.startsWith("/")) u = "https://altema.jp" + u;
+  u = u.replace(/^http:\/\//, "https://").replace(/^https:\/\/www\.altema\.jp\//, "https://altema.jp/");
+  u = u.split("#")[0];
+  return /^https:\/\/altema\.jp\/elesto(\/|$)/.test(u) ? u : "";
+}
+
+function dateFromText(text, fallbackYear) {
+  let m = text.match(/(20\d{2})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})/);
+  if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  m = text.match(/(?:^|[^\d\/.])(\d{1,2})\/(\d{1,2})(?:[^\d\/]|$)/);
+  if (m && fallbackYear && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return fallbackYear + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0");
+  return null;
+}
+
+// 從 Altema 頁面擷取「最新更新」清單：只收錄頁面上實際存在的 altema.jp/elesto 連結與文字，不推測。
+function parseAltemaPage(html, pageCategory) {
+  const items = [];
+  // 優先只看「更新／新着／最新」相關區塊；找不到時退回掃描整頁連結。
+  const blocks = [];
+  for (const m of html.matchAll(/<(section|div|ul|dl)[^>]*(?:class|id)="[^"]*(?:update|koushin|news|new-?arrival|newarticle|new_article|latest|history)[^"]*"[^>]*>([\s\S]*?)<\/\1>/gi)) blocks.push(m[2]);
+  const scopes = blocks.length ? blocks : [html];
+  for (const scope of scopes) {
+    for (const m of scope.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const url = normalizeAltemaUrl(m[1]);
+      const title = stripTags(m[2]);
+      if (!url || !title || title.length < 2) continue;
+      if (/^(もっと見る|一覧|続きを読む|TOP|トップ|戻る)$/.test(title)) continue;
+      // 日期：同一列（li/dd/tr/p）內、連結前後的文字
+      const start = Math.max(0, m.index - 220);
+      const before = scope.slice(start, m.index);
+      const rowStart = Math.max(before.lastIndexOf("<li"), before.lastIndexOf("<dd"), before.lastIndexOf("<tr"), before.lastIndexOf("<p"));
+      const after = scope.slice(m.index + m[0].length, m.index + m[0].length + 160);
+      const rowEnd = after.search(/<\/li>|<\/dd>|<\/tr>|<\/p>/);
+      const ctx = stripTags((rowStart >= 0 ? before.slice(rowStart) : before.slice(-80)) + " " + (rowEnd >= 0 ? after.slice(0, rowEnd) : after.slice(0, 40)));
+      const yearM = ctx.match(/20\d{2}/);
+      const date = dateFromText(ctx, yearM ? yearM[0] : null);
+      // 縮圖：優先用連結內的 <img>（Altema 卡片的真實圖在 data-lazy-src），其次同一列（li/dd/tr）內的 <img>
+      const rowHtml = (rowStart >= 0 ? before.slice(rowStart) : "") + m[0] + (rowEnd >= 0 ? after.slice(0, rowEnd) : "");
+      const image = imageFromHtml(m[2], "https://altema.jp/") || imageFromHtml(rowHtml, "https://altema.jp/");
+      items.push({ source: "altema", date, title, url, category: pageCategory, image });
+    }
+  }
+  return dedupeByUrl(items);
+}
+
+async function fetchAltemaElest() {
+  const attempts = [];
+  const collected = [];
+  let endpoint = null;
+  let maintenance = false;
+  for (const pg of ALTEMA_PAGES) {
+    try {
+      const r = await httpGet(pg.url, { timeoutMs: 20000, retries: 1 });
+      const maint = isMaintenancePage(r.body);
+      if (maint) maintenance = true;
+      const items = r.status === 200 && !maint ? parseAltemaPage(r.body, pg.category) : [];
+      const note = r.status !== 200 ? (maint ? "臨時メンテナンス中（HTTP " + r.status + "）" : stripTags(r.body).slice(0, 60)) : maint ? "臨時メンテナンス中" : undefined;
+      attempts.push({ endpoint: pg.url, status: r.status, items: items.length, note });
+      if (items.length && !endpoint) endpoint = pg.url;
+      collected.push(...items);
+    } catch (e) {
+      attempts.push({ endpoint: pg.url, error: String((e && e.message) || e).slice(0, 160) });
+    }
+  }
+  // 頁面全部失敗時，再看 Altema 的 RSS（/elesto/feed）是否可用；若是維護頁，記錄維護狀態
+  if (!collected.length) {
+    const ep = "https://altema.jp/elesto/feed";
+    try {
+      // 直接讀取（503 維護頁也要看內容，不走 httpGet 的 5xx 重試）
+      const res = await fetch(ep, { redirect: "manual", headers: { "user-agent": UA, accept: "application/rss+xml,application/xml;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(20000) });
+      const r = { status: res.status, body: await res.text() };
+      const maint = isMaintenancePage(r.body);
+      if (maint) maintenance = true;
+      const items = [];
+      if (r.status === 200 && !maint && /<item>/.test(r.body)) {
+        for (const m of r.body.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+          const it = m[1];
+          const pick = (tag) => {
+            const q = it.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">"));
+            return q ? q[1].replace(/^\s*<!\[CDATA\[/, "").replace(/\]\]>\s*$/, "") : "";
+          };
+          const url = normalizeAltemaUrl(pick("link") || pick("guid"));
+          const title = stripTags(pick("title"));
+          const pub = pick("pubDate").trim();
+          if (url && title) items.push({ source: "altema", date: pub ? taipeiFromDate(new Date(pub)) : null, title, url, category: "RSS", image: imageFromRssItem(it, url) });
+        }
+      }
+      attempts.push({ endpoint: ep, status: r.status, items: items.length, note: maint ? "臨時メンテナンス中（HTTP " + r.status + "）" : r.status !== 200 ? stripTags(r.body).slice(0, 60) : undefined });
+      if (items.length) {
+        endpoint = ep;
+        collected.push(...items);
+      }
+    } catch (e) {
+      attempts.push({ endpoint: ep, error: String((e && e.message) || e).slice(0, 160) });
+    }
+  }
+  // 合併：同一網址只留一次；有日期者依日期新到舊，沒日期者維持頁面出現順序
+  const merged = dedupeByUrl(collected);
+  const dated = merged.filter((i) => i.date).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const undated = merged.filter((i) => !i.date);
+  const items = [...dated, ...undated].slice(0, ALTEMA_LIMIT);
+  if (items.length) return { ok: true, endpoint, items, attempts, maintenance };
+  return { ok: false, endpoint: null, items: [], attempts, maintenance };
+}
+
 function readJsonIfExists(file) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -578,33 +901,82 @@ function readJsonIfExists(file) {
   }
 }
 
-function buildNewsFile(prev, news, x, syncedAt) {
+function prevSourceItems(prev, key, legacySource) {
+  const src = prev && prev.sources && prev.sources[key];
+  if (src && Array.isArray(src.items)) return src.items;
+  if (legacySource && prev && Array.isArray(prev.items)) return prev.items.filter((i) => i.source === legacySource);
+  return [];
+}
+
+// 來源失敗時保留上次成功存下的項目，不清空
+function resolveSource(prev, key, res, legacySource) {
+  const prevItems = prevSourceItems(prev, key, legacySource);
+  if (res.ok && res.items.length) return { items: res.items, preserved: false, prevItems };
+  return { items: prevItems, preserved: prevItems.length > 0, prevItems };
+}
+
+function buildNewsFile(prev, news, x, syncedAt, note = null, altema = null) {
   const prevItems = prev && Array.isArray(prev.items) ? prev.items : [];
   const fresh = [...x.items, ...news.items];
   const byUrl = new Map();
   for (const it of fresh) byUrl.set(it.url, it);
   // 保留先前抓到、但這次來源沒回傳的舊 X 貼文（X 常常抓不到），最多保留 60 則
   for (const it of prevItems) if (!byUrl.has(it.url) && it.source === "official-x" && !x.ok) byUrl.set(it.url, it);
+  // 官方 NEWS 這次失敗時，保留上次存下的官方 NEWS
+  for (const it of prevItems) if (!byUrl.has(it.url) && it.source === "official-news" && !news.ok) byUrl.set(it.url, it);
   const items = [...byUrl.values()].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 60);
-  return {
-    updatedAt: syncedAt,
-    sources: {
-      officialNews: { ok: news.ok, endpoint: news.endpoint, count: news.items.length, attempts: news.attempts },
-      officialX: {
-        ok: x.ok,
-        endpoint: x.endpoint,
-        count: x.items.length,
-        attempts: x.attempts,
-        note: x.ok ? "" : "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。",
-      },
+  const sources = {
+    officialNews: { ok: news.ok, endpoint: news.endpoint, count: news.items.length, attempts: news.attempts },
+    officialX: {
+      ok: x.ok,
+      endpoint: x.endpoint,
+      count: x.items.length,
+      attempts: x.attempts,
+      note: x.ok ? "" : "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。",
     },
-    items,
   };
+  if (note) {
+    const r = resolveSource(prev, "noteElestAltema", note);
+    sources.noteElestAltema = {
+      ok: note.ok,
+      endpoint: note.endpoint,
+      homepage: "https://note.com/elest_altema",
+      count: r.items.length,
+      preserved: r.preserved,
+      attempts: note.attempts,
+      items: r.items,
+    };
+    if (!note.ok) sources.noteElestAltema.note = r.preserved ? "note.com/elest_altema 這次抓取失敗，保留上次成功同步的文章。" : "note.com/elest_altema 這次抓取失敗，且沒有先前保存的文章。";
+  }
+  if (altema) {
+    const r = resolveSource(prev, "altema", altema);
+    sources.altema = {
+      ok: altema.ok,
+      endpoint: altema.endpoint,
+      homepage: "https://altema.jp/elesto/",
+      count: r.items.length,
+      preserved: r.preserved,
+      attempts: altema.attempts,
+      items: r.items,
+    };
+    if (!altema.ok) {
+      sources.altema.note = altema.maintenance
+        ? "Altema（altema.jp）目前顯示「臨時メンテナンスのお知らせ」（系統臨時維護中），這次無法取得最新更新" + (r.preserved ? "，保留上次成功同步的項目。" : "。")
+        : "Altema 這次抓取失敗（可能被限流或封鎖）" + (r.preserved ? "，保留上次成功同步的項目。" : "，且沒有先前保存的項目。");
+    }
+  }
+  return { updatedAt: syncedAt, sources, items };
 }
 
 function newsContentKey(obj) {
   if (!obj) return "";
-  return JSON.stringify((obj.items || []).map((i) => [i.source, i.url, i.title, i.date]));
+  const pick = (arr) => (Array.isArray(arr) ? arr : []).map((i) => [i.source || "", i.url || "", i.title || "", i.date || "", i.summary || "", i.category || "", i.image || ""]);
+  const src = obj.sources || {};
+  return JSON.stringify({
+    items: pick(obj.items),
+    noteElestAltema: pick(src.noteElestAltema && src.noteElestAltema.items),
+    altema: pick(src.altema && src.altema.items),
+  });
 }
 
 // ---------------------------------------------------------------- main
@@ -699,15 +1071,26 @@ async function main() {
   }
 
   if (!OPT.skipNews) {
-    const [news, x] = await Promise.all([fetchOfficialNews(), fetchOfficialX().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String(e) }] }))]);
+    const [news, x, note, altema] = await Promise.all([
+      fetchOfficialNews(),
+      fetchOfficialX().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String(e) }] })),
+      fetchNoteElestAltema().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String((e && e.message) || e) }] })),
+      fetchAltemaElest().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String((e && e.message) || e) }], maintenance: false })),
+    ]);
     const prev = readJsonIfExists(OPT.newsOut);
-    const next = buildNewsFile(prev, news, x, syncedAt);
+    if (news.ok && news.items.length) await fillOfficialNewsImages(news.items, prevSourceItems(prev, "officialNews", "official-news"));
+    for (const it of news.items) if (it.image === undefined) it.image = null;
+    for (const it of note.items || []) if (it.image === undefined) it.image = null;
+    for (const it of altema.items || []) if (it.image === undefined) it.image = null;
+    const next = buildNewsFile(prev, news, x, syncedAt, note, altema);
     const changed = newsContentKey(prev) !== newsContentKey(next) || !prev;
-    // 兩個來源都失敗時，不用空資料覆蓋既有檔案
-    const bothFailed = !news.ok && !x.ok;
+    // 所有來源都失敗時，不用空資料覆蓋既有檔案
+    const bothFailed = !news.ok && !x.ok && !note.ok && !altema.ok;
     summary.news = {
       officialNews: { ok: news.ok, endpoint: news.endpoint, count: news.items.length, attempts: news.attempts, sample: news.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
       officialX: { ok: x.ok, endpoint: x.endpoint, count: x.items.length, attempts: x.attempts, sample: x.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
+      noteElestAltema: { ok: note.ok, endpoint: note.endpoint, count: next.sources.noteElestAltema.count, preserved: next.sources.noteElestAltema.preserved, attempts: note.attempts, sample: next.sources.noteElestAltema.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url })) },
+      altema: { ok: altema.ok, endpoint: altema.endpoint, count: next.sources.altema.count, preserved: next.sources.altema.preserved, maintenance: !!altema.maintenance, attempts: altema.attempts, sample: next.sources.altema.items.slice(0, 5).map((i) => ({ date: i.date, title: i.title, url: i.url, category: i.category })) },
       outputFile: path.relative(ROOT, OPT.newsOut),
       wouldChange: changed && !bothFailed,
     };
@@ -732,6 +1115,14 @@ async function main() {
   if (summary.news) {
     md.push("- 官方 NEWS：" + (summary.news.officialNews.ok ? "成功 " + summary.news.officialNews.count + " 則" : "失敗"));
     md.push("- 官方 X：" + (summary.news.officialX.ok ? "成功 " + summary.news.officialX.count + " 則" : "目前抓不到（已略過，不影響流程）"));
+    if (summary.news.noteElestAltema) {
+      const n = summary.news.noteElestAltema;
+      md.push("- note.com/elest_altema：" + (n.ok ? "成功 " + n.count + " 篇" : n.preserved ? "這次抓不到，保留上次 " + n.count + " 篇" : "這次抓不到（0 篇）"));
+    }
+    if (summary.news.altema) {
+      const a = summary.news.altema;
+      md.push("- Altema（altema.jp/elesto）：" + (a.ok ? "成功 " + a.count + " 則" : (a.maintenance ? "網站臨時維護中" : "這次抓不到") + (a.preserved ? "，保留上次 " + a.count + " 則" : "（0 則，不影響流程）")));
+    }
   }
   md.push("- 寫入檔案：" + (summary.writes.length ? summary.writes.join(", ") : "無"));
   console.log("\n" + md.join("\n"));

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T04:09:44+08:00",
+  "updatedAt": "2026-12-26T04:50:36+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -41,6 +41,169 @@
         }
       ],
       "note": "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。"
+    },
+    "noteElestAltema": {
+      "ok": true,
+      "endpoint": "https://note.com/elest_altema/rss",
+      "homepage": "https://note.com/elest_altema",
+      "count": 14,
+      "preserved": false,
+      "attempts": [
+        {
+          "endpoint": "https://note.com/elest_altema/rss",
+          "status": 200,
+          "items": 14
+        }
+      ],
+      "items": [
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-25T16:57:44+08:00",
+          "title": "【エレスト】ディアフレンド美東美織(グランバトル)攻略とおすすめパーティ｜青春ブタ野郎コラボ",
+          "url": "https://note.com/elest_altema/n/n15683e3df92f",
+          "summary": "エレスト(エレメンタルストーリー)のディアフレンド美東美織の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/355344261/rectangle_large_type_2_27dde02b720c4a8f1f5dc80c81f44186.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-25T16:29:13+08:00",
+          "title": "究極聖夜のイーディスの評価と使い道",
+          "url": "https://note.com/elest_altema/n/ndac0466ddeab",
+          "summary": "エレストの究極聖夜のイーディスの評価とスキル倍率を記載。究極聖夜のイーディスのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のイーディス育成の参考にしてください。究極聖夜のイーディスの評価",
+          "image": "https://assets.st-note.com/production/uploads/images/354941646/rectangle_large_type_2_7dde91b06c4a9e1d26acc1e9793eeac8.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-25T16:28:26+08:00",
+          "title": "究極聖夜のロリーナの評価と使い道",
+          "url": "https://note.com/elest_altema/n/n1eabd575ee96",
+          "summary": "エレストの究極聖夜のロリーナの評価とスキル倍率を記載。究極聖夜のロリーナのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のロリーナ育成の参考にしてください。究極聖夜のロリーナの評価",
+          "image": "https://assets.st-note.com/production/uploads/images/354948029/rectangle_large_type_2_5092eae4b21de8cc707852a677456740.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T17:53:30+08:00",
+          "title": "サンタクロース 岩見沢寧々の評価",
+          "url": "https://note.com/elest_altema/n/n29485da0ed4d",
+          "summary": "エレストのサンタクロース 岩見沢寧々の評価とスキル倍率を記載。サンタクロース 岩見沢寧々のアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーでサンタクロース 岩見沢寧々育成の参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/354923948/rectangle_large_type_2_1622933f56740ab76832f7f85d58dba2.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T17:49:30+08:00",
+          "title": "【エレスト】木の蜃気楼の塔7層(真究極ヴェルハインド攻略",
+          "url": "https://note.com/elest_altema/n/n81985f3c0746",
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層真究極ヴェルハインドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354296878/rectangle_large_type_2_d091dd9d8166bfc80b44a48940c15715.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T17:46:40+08:00",
+          "title": "【エレスト】光の蜃気楼の塔7層(真究極レイザヴォール攻略",
+          "url": "https://note.com/elest_altema/n/naee629601000",
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層「真究極レイザヴォール」の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354415605/rectangle_large_type_2_84f1b818c0d355e413c7909ae8f166b6.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T17:42:43+08:00",
+          "title": "【エレスト】青春ブタ野郎コラボガチャ当たりランキング",
+          "url": "https://note.com/elest_altema/n/n5a0f38590885",
+          "summary": "エレスト(エレメンタルストーリー)の青春ブタ野郎コラボガチャの当たりキャラランキングを紹介します。青ブタコラボガチャの当たり理由や強さ考察なども記載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354831924/rectangle_large_type_2_a637afa2c6b793f7977b48c32e3d8cda.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T15:14:37+08:00",
+          "title": "合言葉一覧と報酬まとめ",
+          "url": "https://note.com/elest_altema/n/nec8fd9b429a1",
+          "summary": "最新の生放送プレゼント",
+          "image": "https://assets.st-note.com/production/uploads/images/354763320/rectangle_large_type_2_7d1df5e446cd66a5317bc3e192a8b3ce.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T14:54:19+08:00",
+          "title": "【エレスト】闇の蜃気楼の塔7層(真究極ディザルクス)攻略",
+          "url": "https://note.com/elest_altema/n/nb122955733e8",
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層(真究極ディザルクス)の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。ステージ概要",
+          "image": "https://assets.st-note.com/production/uploads/images/354322012/rectangle_large_type_2_a3a80a8ecaae1ece3e1e0dc880c49e4f.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T09:44:26+08:00",
+          "title": "【エレスト】蜃気楼の塔攻略一覧",
+          "url": "https://note.com/elest_altema/n/n1043f8356150",
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔の攻略を一覧形式で紹介します。各塔ごとに対策が必要なギミックをまとめたので、エレストの蜃気楼の塔に挑戦する参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/353843329/rectangle_large_type_2_d326481c15ccd85b89ea5ec1e732aa67.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T09:44:01+08:00",
+          "title": "【エレスト】アリーナ最強パーティランキング",
+          "url": "https://note.com/elest_altema/n/n67097f124bc3",
+          "summary": "エレスト(エレメンタルストーリー)のアリーナ最強パーティについて紹介します。アリーナで活躍している最強パーティの基準やランキングなどを記載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/353758971/rectangle_large_type_2_a1ef97af7ffcfb13e76f6cc477fec5b4.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T09:43:39+08:00",
+          "title": "【エレスト】巨人天上界ステージ8攻略",
+          "url": "https://note.com/elest_altema/n/n134a4774b940",
+          "summary": "エレスト(エレメンタルストーリー)の次元の扇動者マリエスペンテ(ハード・ノーマル)攻略を掲載しています。おすすめキャラやパーティ、エスペランサの行動パターン、ドロップ情報を掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354198341/rectangle_large_type_2_78d00c227f4ac09e8ce7745ac2a5fd3a.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T09:43:11+08:00",
+          "title": "【エレスト】リセマラ当たりランキング",
+          "url": "https://note.com/elest_altema/n/nfe7dd94ea368",
+          "summary": "エレスト(エレメンタルストーリー)のリセマラ当たりランキングを紹介。リセマラ当たり理由は勿論、属性別ランキングや終了基準、リセマラのやり方も記載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/353743089/rectangle_large_type_2_ce1adf554d17cc6f83c69b22fea44d29.jpeg?width=800"
+        },
+        {
+          "source": "note-elest-altema",
+          "date": "2026-12-24T09:42:15+08:00",
+          "title": "【エレスト】最強キャラランキング",
+          "url": "https://note.com/elest_altema/n/n4c19a19a39a0",
+          "summary": "エレスト(エレメンタルストーリー)の最強キャラをランキング形式で紹介。クエストや試練での活躍を考慮して属性別に選出しています。エレストの攻略や最強キャラ育成の参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
+        }
+      ]
+    },
+    "altema": {
+      "ok": false,
+      "endpoint": null,
+      "homepage": "https://altema.jp/elesto/",
+      "count": 0,
+      "preserved": false,
+      "attempts": [
+        {
+          "endpoint": "https://altema.jp/elesto/",
+          "status": 403,
+          "items": 0,
+          "note": "Access Denied Access Denied You don't have permission to acc"
+        },
+        {
+          "endpoint": "https://altema.jp/elesto/shinmonster",
+          "status": 403,
+          "items": 0,
+          "note": "Access Denied Access Denied You don't have permission to acc"
+        },
+        {
+          "endpoint": "https://altema.jp/elesto/saikyou",
+          "status": 403,
+          "items": 0,
+          "note": "Access Denied Access Denied You don't have permission to acc"
+        },
+        {
+          "endpoint": "https://altema.jp/elesto/feed",
+          "status": 503,
+          "items": 0,
+          "note": "臨時メンテナンス中（HTTP 503）"
+        }
+      ],
+      "items": [],
+      "note": "Altema（altema.jp）目前顯示「臨時メンテナンスのお知らせ」（系統臨時維護中），這次無法取得最新更新。"
     }
   },
   "items": [
@@ -56,7 +219,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261225/header.jpg"
     },
     {
       "source": "official-news",
@@ -70,7 +234,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261223/header.jpg"
     },
     {
       "source": "official-news",
@@ -84,7 +249,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261221/header.png"
     },
     {
       "source": "official-news",
@@ -98,7 +264,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261215/header.jpg?v=1"
     },
     {
       "source": "official-news",
@@ -112,7 +279,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20260615/header.png"
     },
     {
       "source": "official-news",
@@ -126,7 +294,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261204/header.png"
     },
     {
       "source": "official-news",
@@ -140,7 +309,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20240930/info_1.jpg"
     },
     {
       "source": "official-news",
@@ -154,7 +324,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20250731/info_1.png"
     },
     {
       "source": "official-news",
@@ -168,7 +339,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20250731/info_1.png"
     },
     {
       "source": "official-news",
@@ -182,7 +354,8 @@
         "WEBストア",
         "お知らせ",
         "公式サイト"
-      ]
+      ],
+      "image": "https://elementalstory.com/resource/official/img/info/webstore/20261120/header.jpg"
     }
   ]
 }

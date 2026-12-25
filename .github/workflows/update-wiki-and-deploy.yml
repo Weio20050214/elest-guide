@@ -1,4 +1,4 @@
-name: 每 12 小時同步官方 Wiki／官方消息並部署
+name: 每 12 小時同步官方 Wiki／官方消息／Altema／note.com 並部署
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "只檢查官方 Wiki 與官方消息，不寫入、不提交、不部署"
+        description: "只檢查官方 Wiki、官方消息、Altema 與 note.com，不寫入、不提交、不部署"
         type: boolean
         default: false
       force_deploy:
@@ -36,11 +36,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 同步官方 Wiki 角色／武器，並抓取官方 X 與官方 NEWS
+      - name: 同步官方 Wiki 角色／武器，並抓取官方 X、官方 NEWS、note.com/elest_altema 與 Altema
         id: sync
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/sync_official_wiki.mjs --dry-run
+            node scripts/sync_official_wiki.mjs
+          node scripts/sync_tier_list.mjs --dry-run
           else
             node scripts/sync_official_wiki.mjs
           fi
@@ -61,7 +62,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/db.v9.js
           if [ -f public/assets/official-news.json ]; then git add public/assets/official-news.json; fi
-          git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 X／NEWS 消息"
+          git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 NEWS／X、note.com/elest_altema、Altema 情報"
           git push origin "HEAD:${{ github.event.repository.default_branch }}"
 
       - name: 部署到 Firebase Hosting（elest-guide-wei）
@@ -75,4 +76,4 @@ jobs:
 
       - name: 沒有變更時的說明
         if: steps.diff.outputs.changed != 'true' && inputs.force_deploy != true
-        run: echo "官方 Wiki 沒有新角色／武器，官方消息也沒有變化，因此不提交、不部署。"
+        run: echo "官方 Wiki 沒有新角色／武器，官方消息與 Altema／note.com 情報也沒有變化，因此不提交、不部署。"
