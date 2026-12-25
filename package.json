@@ -1,0 +1,12 @@
+{
+  "name": "elest-guide-wei",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync:wiki": "node scripts/sync_official_wiki.mjs",
+    "sync:wiki:dry": "node scripts/sync_official_wiki.mjs --dry-run"
+  }
+}

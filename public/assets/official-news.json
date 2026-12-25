@@ -1,0 +1,188 @@
+{
+  "updatedAt": "2026-12-26T04:09:44+08:00",
+  "sources": {
+    "officialNews": {
+      "ok": true,
+      "endpoint": "https://elementalstory.com/feed/",
+      "count": 10,
+      "attempts": [
+        {
+          "endpoint": "https://elementalstory.com/feed/",
+          "status": 200
+        }
+      ]
+    },
+    "officialX": {
+      "ok": false,
+      "endpoint": null,
+      "count": 0,
+      "attempts": [
+        {
+          "endpoint": "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory",
+          "error": "HTTP 429 https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory"
+        },
+        {
+          "endpoint": "https://rsshub.app/twitter/user/elementalstory",
+          "status": 302,
+          "items": 0,
+          "note": "302 Found 302 Found cloudflare"
+        },
+        {
+          "endpoint": "https://xcancel.com/elementalstory/rss",
+          "status": 451,
+          "items": 0,
+          "note": "XCancel service is suspended. :root { color-scheme: light da"
+        },
+        {
+          "endpoint": "https://nitter.net/elementalstory/rss",
+          "status": 410,
+          "items": 0,
+          "note": ""
+        }
+      ],
+      "note": "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。"
+    }
+  },
+  "items": [
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にGET！「クリスマスホリデーパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/25(金)18:00にWEBスト…",
+      "date": "2026-12-25T16:50:45+08:00",
+      "url": "https://elementalstory.com/webstore20261225/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にGET！「コラボ限定キャラ＆武器パック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/23(水)18:00にWEBスト…",
+      "date": "2026-12-23T16:50:43+08:00",
+      "url": "https://elementalstory.com/webstore20261223/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にクリスタルGET！「新モンスター登場記念パック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/21(月)18:00にWEBスト…",
+      "date": "2026-12-21T16:50:59+08:00",
+      "url": "https://elementalstory.com/webstore20261221/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にクリスタルGET！「コラボ限定キャラパック」や「前夜祭記念！超大感謝祭パック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/15(火)18:00にWEBスト…",
+      "date": "2026-12-15T16:50:52+08:00",
+      "url": "https://elementalstory.com/webstore20261215/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にGET！「スペシャルクリスタルパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/9(水)18:00にWEBストア…",
+      "date": "2026-12-09T16:50:07+08:00",
+      "url": "https://elementalstory.com/webstore20261209/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にクリスタルGET！「新モンスター登場記念パック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/4(金)18:00にWEBストア…",
+      "date": "2026-12-04T16:50:46+08:00",
+      "url": "https://elementalstory.com/webstore20261204/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にクリスタルGET！「毎日1回限定クリスタルパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/2(水)18:00にWEBストア…",
+      "date": "2026-12-02T16:50:54+08:00",
+      "url": "https://elementalstory.com/webstore20261202/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストア限定でよりお得なパックも登場！「期間限定クリスタルパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 11/30(月)18:00にWEBスト…",
+      "date": "2026-11-30T16:50:09+08:00",
+      "url": "https://elementalstory.com/webstore20261130/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にGET！「WEBストア限定クリスタルパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 11/26(木)18:00にWEBスト…",
+      "date": "2026-11-26T16:50:29+08:00",
+      "url": "https://elementalstory.com/webstore20261126/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    },
+    {
+      "source": "official-news",
+      "title": "WEBストアでお得にGET！「ブラックフライデーパック」追加！",
+      "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 11/20(金)18:00にWEBスト…",
+      "date": "2026-11-20T16:50:35+08:00",
+      "url": "https://elementalstory.com/webstore20261120/",
+      "categories": [
+        "info",
+        "TOP NEWS",
+        "WEBストア",
+        "お知らせ",
+        "公式サイト"
+      ]
+    }
+  ]
+}

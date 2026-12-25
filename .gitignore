@@ -1,0 +1,14 @@
+# Firebase 部署快取
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# 相依套件與系統檔
+node_modules/
+.DS_Store
+*.log
+
+# 同步腳本暫存
+scripts/.cache/
+*.tmp-*

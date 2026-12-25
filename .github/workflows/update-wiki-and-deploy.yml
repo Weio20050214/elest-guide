@@ -1,0 +1,78 @@
+name: 每週同步官方 Wiki／官方消息並部署
+
+on:
+  schedule:
+    # 每週日 20:00 UTC = 每週一 04:00（台北時間 UTC+8）
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只檢查官方 Wiki 與官方消息，不寫入、不提交、不部署"
+        type: boolean
+        default: false
+      force_deploy:
+        description: "即使沒有新資料，也重新部署到 Firebase Hosting"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出程式碼
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: 設定 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 同步官方 Wiki 角色／武器，並抓取官方 X 與官方 NEWS
+        id: sync
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/sync_official_wiki.mjs --dry-run
+          else
+            node scripts/sync_official_wiki.mjs
+          fi
+
+      - name: 檢查資料檔是否有變更
+        id: diff
+        run: |
+          changed=false
+          if ! git diff --quiet -- public/assets/db.v9.js; then changed=true; fi
+          if [ -n "$(git status --porcelain -- public/assets/official-news.json)" ]; then changed=true; fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "資料檔變更：$changed"
+
+      - name: 提交官方 Wiki 與官方消息更新
+        if: steps.diff.outputs.changed == 'true' && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/db.v9.js
+          if [ -f public/assets/official-news.json ]; then git add public/assets/official-news.json; fi
+          git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 X／NEWS 消息"
+          git push origin "HEAD:${{ github.event.repository.default_branch }}"
+
+      - name: 部署到 Firebase Hosting（elest-guide-wei）
+        if: inputs.dry_run != true && (steps.diff.outputs.changed == 'true' || inputs.force_deploy == true)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
+
+      - name: 沒有變更時的說明
+        if: steps.diff.outputs.changed != 'true' && inputs.force_deploy != true
+        run: echo "官方 Wiki 沒有新角色／武器，官方消息也沒有變化，因此不提交、不部署。"
