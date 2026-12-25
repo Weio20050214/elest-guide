@@ -9,7 +9,7 @@
    已經人工查證過的評級、倍率、取得方式都不會被改動。新資料的評分一律標「待評級」，官方沒寫數字的倍率一律標「公式未標」，不會自己猜倍率。新角色在補上自動配隊用的戰鬥資料前，會先出現在角色／武器清單，但不會被自動配隊選入。
 2. **官方消息更新（官方 X + 官方 NEWS）**  
    抓官方 NEWS（https://elementalstory.com/feed/，失敗時改讀 https://elementalstory.com/category/news-all/），並盡力抓官方 X `@elementalstory` 的最新貼文。結果存成 `public/assets/official-news.json`。  
-   官方 X 目前沒有穩定的免登入公開來源（2026-12-26 實測：syndication 被限流 429、RSSHub 轉址、XCancel 已停用、Nitter 回 410）。抓不到時只會記錄原因，**不會讓整個流程失敗**，官方 NEWS 仍會照常更新。
+   X 公開時間軸可能回傳 429。只保留可辨識為官方帳號的貼文，失敗時保留先前成功資料。站內引用的原文與即時同步分開標示。Altema 主站無法使用時，情報面板顯示同一團隊的 note，並標明出處。
 
 有任何資料變更時，Actions 會自動 commit 回儲存庫，並部署到 Firebase Hosting 的 `elest-guide-wei`。沒有變更時不會產生 commit，也不會重新部署。
 
@@ -77,3 +77,15 @@ node scripts/sync_official_wiki.mjs
 ## 瀏覽器快取設定
 
 `firebase.json` 已設定 `db.v9.js` 與 `official-news.json` 快取 5 分鐘（`max-age=300, must-revalidate`），精靈圖 `/assets/sprites/**` 維持一年快取，確保每次自動更新後重新整理就能看到最新資料。
+
+## 官方 X API（選用，預設關閉）
+
+若要啟用，先查看 [X 開發者平台](https://console.x.com/) 的讀取權限、費用和額度。只有下列兩項皆設定，排程才會呼叫官方 API。
+
+1. 在 GitHub 專案 Settings → Secrets and variables → Actions → Secrets 新增 `X_BEARER_TOKEN`，使用 X 開發者平台的應用程式 Bearer Token。不要放進公開網頁、程式碼、日誌或聊天。
+2. 在同一頁 Variables 新增 `ENABLE_X_API`，值為 `true`。設回 `false` 即停用。手動 dry-run 同樣會讀取資料，可能消耗 API 額度。
+3. Actions 內執行一次同步，確認摘要中的官方 X 抓取結果。未啟用 API 或 API 失敗時會讀取公開時間軸。公開來源也失敗時只顯示已保存的貼文或站內引用。
+
+[Altema 分頁](https://elest-guide-wei.web.app/?page=news&source=altema) · [官方 X 分頁](https://elest-guide-wei.web.app/?page=news&source=officialX)
+
+本機只檢查情報可用 `node scripts/sync_official_wiki.mjs --skip-wiki --dry-run`。前端情報面板使用 `public/assets/news-feed.v2.js`。
