@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T04:50:36+08:00",
+  "updatedAt": "2026-12-26T06:48:35+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -10,37 +10,23 @@
           "endpoint": "https://elementalstory.com/feed/",
           "status": 200
         }
-      ]
+      ],
+      "lastSuccessAt": "2026-12-26T06:48:35+08:00"
     },
     "officialX": {
       "ok": false,
       "endpoint": null,
       "count": 0,
+      "preserved": false,
       "attempts": [
         {
           "endpoint": "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory",
-          "error": "HTTP 429 https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory"
-        },
-        {
-          "endpoint": "https://rsshub.app/twitter/user/elementalstory",
-          "status": 302,
-          "items": 0,
-          "note": "302 Found 302 Found cloudflare"
-        },
-        {
-          "endpoint": "https://xcancel.com/elementalstory/rss",
-          "status": 451,
-          "items": 0,
-          "note": "XCancel service is suspended. :root { color-scheme: light da"
-        },
-        {
-          "endpoint": "https://nitter.net/elementalstory/rss",
-          "status": 410,
-          "items": 0,
-          "note": ""
+          "status": 429,
+          "items": 0
         }
       ],
-      "note": "官方 X 目前沒有可用的免登入公開端點（被限流或封鎖），改以官方 NEWS 作為替代來源。"
+      "note": "官方 X 本輪未取得新貼文。官方 NEWS 和站內引用分開顯示。",
+      "lastSuccessAt": null
     },
     "noteElestAltema": {
       "ok": true,
@@ -168,7 +154,8 @@
           "summary": "エレスト(エレメンタルストーリー)の最強キャラをランキング形式で紹介。クエストや試練での活躍を考慮して属性別に選出しています。エレストの攻略や最強キャラ育成の参考にしてください。",
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
         }
-      ]
+      ],
+      "lastSuccessAt": "2026-12-26T06:48:35+08:00"
     },
     "altema": {
       "ok": false,
@@ -203,7 +190,10 @@
         }
       ],
       "items": [],
-      "note": "Altema（altema.jp）目前顯示「臨時メンテナンスのお知らせ」（系統臨時維護中），這次無法取得最新更新。"
+      "note": "主站本輪未取得文章，可使用 Altema 攻略團隊的 note。",
+      "fallbackSource": "noteElestAltema",
+      "fallbackCount": 14,
+      "lastSuccessAt": null
     }
   },
   "items": [
