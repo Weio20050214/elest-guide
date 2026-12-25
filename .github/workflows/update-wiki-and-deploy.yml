@@ -38,6 +38,9 @@ jobs:
 
       - name: 同步官方 Wiki 角色／武器，並抓取官方 X、官方 NEWS、note.com/elest_altema 與 Altema
         id: sync
+        env:
+          ENABLE_X_API: ${{ vars.ENABLE_X_API }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             node scripts/sync_official_wiki.mjs --dry-run
