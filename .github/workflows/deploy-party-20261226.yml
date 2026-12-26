@@ -1,0 +1,23 @@
+name: 部署編隊下方列表辨識
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-party-20261226.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  hosting:
+    if: github.event.before == '406e80294b434b6dcdd6f970b89a2ff0826f38c3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
