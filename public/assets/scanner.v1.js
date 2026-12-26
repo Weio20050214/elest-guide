@@ -631,38 +631,59 @@
     const chain = getModelChain(selectedModel);
     let lastErr = null;
     for (const model of chain) {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      let res;
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 35000);
+      let res, json;
       try {
         res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", signal: ctrl.signal,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify(bodyObj),
         });
-      } catch (netErr) {
-        lastErr = new Error("網路連線失敗：" + netErr.message);
-        continue;
-      }
-      if (res.ok) {
-        const json = await res.json();
-        return { model, json };
-      }
-      const errText = await res.text().catch(() => "");
-      lastErr = new Error("HTTP " + res.status + " (" + model + "): " + errText.slice(0, 180));
-      if (res.status === 404 || res.status === 503 || res.status === 429) {
-        continue;
-      }
-      throw lastErr;
+        if (res.ok) json = await res.json();
+      } catch (e) {
+        throw new Error(ctrl.signal.aborted ? "連線逾時，請稍後重試。" : res ? "回應格式異常，請重試。" : "無法連線至 Gemini，請檢查網路。");
+      } finally { clearTimeout(timer); }
+      if (res.ok) return { model, json };
+      const reasons = {400:"請檢查 API Key 或圖片格式",401:"請重新設定 API Key",403:"請檢查 API Key 權限",404:"模型無法使用",429:"已達用量或頻率限制，請稍後再試",500:"服務異常",503:"服務忙碌"};
+      const error = new Error("Gemini HTTP " + res.status + " " + (reasons[res.status] || "請稍後重試"));
+      if (![404,429,500,503].includes(res.status)) throw error;
+      if (!lastErr || res.status !== 404) lastErr = error;
     }
     throw lastErr || new Error("所有備援模型皆無法回應");
   }
 
+  function readAnswer(json) {
+    const candidate = json?.candidates?.[0];
+    if (json?.promptFeedback?.blockReason || candidate?.finishReason === "SAFETY")
+      throw new Error("Gemini 未接受這張圖片，請裁切至遊戲畫面再試。");
+    if (candidate?.finishReason === "MAX_TOKENS") throw new Error("回覆遭截斷，請將截圖分成較小區塊。");
+    const text = candidate?.content?.parts?.filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("").trim();
+    if (!text) throw new Error("Gemini 沒有回傳辨識內容，請重試。");
+    return text;
+  }
+
+  function readItems(json) {
+    const text = readAnswer(json).replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error("無法解析 Gemini 回覆，請重新辨識。"); }
+    const rows = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [data];
+    return rows.filter(x => x && typeof x === "object").map(x => {
+      const name = x.jp_name || x.jpName || x.name || "";
+      return {...x, jp_name: typeof name === "string" ? name.trim() : "",
+        monster_no: String(x.monster_no ?? x.monsterNo ?? "").normalize("NFKC").replace(/^\s*(?:no\.?|#)?\s*0*(\d+)\s*$/i,"$1")};
+    }).filter(x => x.jp_name || /^\d+$/.test(x.monster_no));
+  }
+  window.__elestGemini = { request: callGeminiWithFallback, readItems };
+
   async function testGeminiKey(apiKey, selectedModel) {
     const { model, json } = await callGeminiWithFallback(apiKey, selectedModel, {
       contents: [{ parts: [{ text: "Reply with OK only." }] }],
-      generationConfig: { maxOutputTokens: 16, temperature: 0 },
+      generationConfig: { temperature: 0 },
     });
-    const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const txt = readAnswer(json);
     return { model, reply: txt.trim() };
   }
 
@@ -670,7 +691,7 @@
     const { DB, CM, ASM, ALL_SUP, W, N, nz, formLabel } = B();
     const kindHint = item.kind || "";
     const rawName = String(item.jp_name || "").trim();
-    const noStr = item.monster_no != null ? String(item.monster_no).replace(/\D/g, "") : "";
+    const noStr = /^\d+$/.test(item.monster_no) ? String(item.monster_no) : "";
     let stageNum = item.weapon_stage ? Math.max(1, Math.min(5, +item.weapon_stage)) : null;
 
     let cleanName = rawName;
@@ -699,18 +720,19 @@
     }
 
     if (noStr) {
-      if (kindHint === "weapon" && W[noStr]) {
+      if (kindHint === "weapon" && W[noStr] && (!rawName || nz(W[noStr].n) === qNorm)) {
         return [{ kind: "weapon", id: noStr, baseId: noStr, formId: null, name: W[noStr].n, weaponStage: stageNum || 1, conf: 98, isAi: true }];
       }
-      if (CM[noStr]) {
+      if ((!kindHint || kindHint === "character") && CM[noStr] && (!rawName || nz(N(noStr)) === qFullNorm)) {
         const c = CM[noStr];
         return [{ kind: "character", id: noStr, baseId: String(c.b), formId: pickFormId(c, noStr), name: N(noStr), conf: 98, isAi: true }];
       }
-      if (ASM[noStr]) {
+      if ((!kindHint || kindHint === "assist") && ASM[noStr] && (!rawName || nz(ASM[noStr].n) === qFullNorm)) {
         return [{ kind: "assist", id: noStr, baseId: noStr, formId: null, name: ASM[noStr].n, conf: 98, isAi: true }];
       }
     }
 
+    if (!qNorm) return [];
     const scored = [];
     if (kindHint !== "weapon") {
       for (const c of DB.CH) {
@@ -730,7 +752,7 @@
           }
         }
         if (bestSc >= 70) {
-          const fid = bestSc >= 96 ? pickFormId(c, bestSc === 100 ? bestFid : null) : bestFid;
+          const fid = formHint && bestSc >= 96 && c.i.some(id => formLabel(c,id) === formHint) ? pickFormId(c, null) : bestSc >= 96 ? pickFormId(c, bestSc === 100 ? bestFid : null) : bestFid;
           scored.push({ kind: "character", id: fid, baseId: String(c.b), formId: fid, name: N(fid), conf: bestSc, isAi: true });
         }
       }
@@ -861,6 +883,7 @@
       '        <div class="sc-prog-bar"><div class="sc-prog-fill" id="sc-prog-fill"></div></div>',
       '      </div>',
       '      <div id="sc-imgs" class="sc-imgs"></div>',
+      '      <div id="sc-status" class="sc-card" role="status" style="white-space:pre-line;overflow-wrap:anywhere" hidden></div>',
       '      <div id="sc-rev-wrap"></div>',
       '    </div>',
       '    <div class="sc-pane" id="sc-pane-batch">',
@@ -915,17 +938,31 @@
     f.style.width = Math.max(0, Math.min(100, pct)) + "%";
   }
 
+  let scanning = false;
+  function report(text) {
+    const status = document.getElementById("sc-status");
+    status.textContent = text;
+    status.hidden = !text;
+    if (text) requestAnimationFrame(() => {
+      if (status.getClientRects().length) status.scrollIntoView({block:"nearest"});
+    });
+  }
   function updateScanButtons() {
-    const has = ST.images.length > 0;
+    document.querySelectorAll("#sc-ov .sc-img-rm,#sc-file").forEach(el => el.disabled = scanning);
+    const has = !scanning && ST.images.length > 0;
     const bFree = document.getElementById("sc-run-free");
     const bAi = document.getElementById("sc-run-ai");
     const bClr = document.getElementById("sc-clear-imgs");
     if (bFree) bFree.disabled = !has;
     if (bAi) bAi.disabled = !has;
     if (bClr) bClr.disabled = !has;
+    document.getElementById("sc-rev-wrap").inert = scanning;
+    document.getElementById("sc-ft-acts").inert = scanning;
   }
 
   async function addFiles(fileList) {
+    if (scanning) return;
+    report("");
     const files = [...fileList].filter((f) => f && f.type && f.type.startsWith("image/"));
     if (!files.length) return;
     for (const f of files) {
@@ -993,8 +1030,9 @@
 
   async function runFreeSpriteMatch() {
     if (!ST.images.length) return;
-    const bFree = document.getElementById("sc-run-free");
-    if (bFree) bFree.disabled = true;
+    if (scanning) return;
+    scanning = true; report(""); updateScanButtons();
+    if (!ST.results.length) document.getElementById("sc-rev-wrap").textContent = "";
     try {
       const index = await ensureSpriteIndex((pct, txt) => setProgress(pct * 0.65, txt));
       const rawResults = [];
@@ -1050,13 +1088,14 @@
         }
       }
       ST.results = dedup;
+      if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
       setProgress(null);
       renderReviewList();
     } catch (err) {
       setProgress(null);
       alert("比對過程發生錯誤：" + err.message);
     } finally {
-      updateScanButtons();
+      scanning = false; updateScanButtons();
     }
   }
 
@@ -1071,46 +1110,44 @@
       return;
     }
     const selModel = document.getElementById("sc-gem-model")?.value || "auto";
-    const bAi = document.getElementById("sc-run-ai");
-    if (bAi) bAi.disabled = true;
-
-    const prompt = [
-      "You are an expert on the Japanese mobile game Elemental Story (エレメンタルストーリー / エレスト).",
-      "Analyze this game screenshot (Monster BOX/Book grid, 10-pull gacha result, or single character/assist/weapon detail screen).",
-      "List every visible character, assist, or weapon.",
-      "Return STRICT JSON only in this exact schema:",
-      '{"items":[{"kind":"character"|"assist"|"weapon","jp_name":"exact Japanese name as shown","form_stage":"一般"|"究極"|"真究極"|null,"weapon_stage":1|2|3|4|5|null,"monster_no":1234|null}]}',
-      "Rules:",
-      "- For weapon breakthrough stages I/II/III/IV/V (or Ⅰ/Ⅱ/Ⅲ/Ⅳ/Ⅴ), set weapon_stage to integer 1..5.",
-      "- For ultimate forms, set form_stage to 究極 or 真究極 (or 一般 for base form).",
-      "- If a monster number (No.xxxx) is visible, include integer monster_no.",
-      "- Do not invent items not visible in the screenshot.",
-    ].join("\n");
-
+    if (scanning) return;
+    scanning = true; report(""); updateScanButtons();
+    if (!ST.results.length) document.getElementById("sc-rev-wrap").textContent = "";
+    const prompt = "Read the Elemental Story (エレスト) screenshot. Transcribe Japanese names exactly, including 究極 or 真究極. Read No. only when printed, never infer it from level or stats. Return items for visible characters, assists and weapons. Include form_stage when explicit and weapon_stage for Roman I–V. Omit unknown fields. Never guess from portraits alone.";
+    const responseSchema = { type:"OBJECT", required:["items"], properties:{
+      items:{type:"ARRAY",items:{type:"OBJECT",required:["kind"],properties:{
+        kind:{type:"STRING",enum:["character","assist","weapon"]}, jp_name:{type:"STRING"},
+        form_stage:{type:"STRING",enum:["一般","究極","真究極"]},
+        weapon_stage:{type:"INTEGER"}, monster_no:{type:"INTEGER"}
+      }}}
+    }};
     try {
-      const collected = [];
-      let usedModel = "";
-      for (let i = 0; i < ST.images.length; i++) {
-        const im = ST.images[i];
-        setProgress(Math.round((i / ST.images.length) * 90) + 5, "Gemini AI 辨識中（第 " + (i + 1) + "/" + ST.images.length + " 張）…");
-        const b64 = resizeImageToBase64(im.img, 1400);
-        const { model, json } = await callGeminiWithFallback(apiKey, selModel, {
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
-        });
-        usedModel = model;
-        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        let parsed;
+      const collected = [], notes = [];
+      const images = ST.images.slice();
+      for (const [i, im] of images.entries()) {
+        const label = "第 " + (i+1) + " 張　";
+        setProgress(Math.round(i / images.length * 90) + 5, "Gemini AI 辨識中（" + (i+1) + "/" + images.length + "）…");
+        let items;
         try {
-          const cleaned = txt.replace(/^\x60\x60\x60json\s*/i, "").replace(/\x60\x60\x60\s*$/i, "").trim();
-          parsed = JSON.parse(cleaned);
+          const b64 = resizeImageToBase64(im.img, 2048);
+          const { json } = await callGeminiWithFallback(apiKey, selModel, {
+            contents:[{parts:[{text:prompt},{inlineData:{mimeType:"image/jpeg",data:b64}}]}],
+            generationConfig:{responseMimeType:"application/json",responseSchema,temperature:0.1}
+          });
+          items = readItems(json);
         } catch (e) {
-          parsed = { items: [] };
+          notes.push(label + e.message);
+          if (/HTTP (400|401|403|429)/.test(e.message)) {
+            if (i+1 < images.length) notes.push("其餘圖片尚未送出。");
+            break;
+          }
+          continue;
         }
-        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        if (!items.length) notes.push(label + "沒讀到名稱或編號。只有頭像的 BOX 請按「免費圖示比對」，或改傳有日文名稱的詳細頁。");
+        const missing = [];
         for (const it of items) {
           const cands = matchAiItemToDb(it);
-          if (!cands.length) continue;
+          if (!cands.length) { missing.push((it.jp_name || "No." + it.monster_no).slice(0,60)); continue; }
           const top = cands[0];
           const owned = isItemCurrentlyOwned(top);
           collected.push({
@@ -1120,24 +1157,24 @@
             cropUrl: im.url,
             candidates: cands,
             pickIdx: 0,
-            checked: !owned || (top.kind === "character" && !!it.form_stage) || (top.kind === "weapon" && !!it.weapon_stage),
+            checked: !owned && top.conf >= 98 && !cands.some((c,i) => i && c.conf >= 98) && (!it.kind || it.kind === top.kind) && (!it.monster_no || it.monster_no === String(top.id)),
             formId: top.formId || top.baseId,
             weaponStage: top.weaponStage || (top.kind === "weapon" ? 1 : null),
             isAi: true,
             aiRawName: it.jp_name || "",
           });
         }
+        if (missing.length) notes.push(label + "圖鑑查無相符資料：" + missing.slice(0,8).join("、") + (missing.length > 8 ? "…" : ""));
       }
       ST.results = collected;
-      setProgress(null);
-      const msg = document.getElementById("sc-gem-msg");
-      if (msg && usedModel) msg.innerHTML = '<span style="color:#1e6b34;font-weight:700">✓ 已透過模型 ' + usedModel + ' 完成辨識，共比對出 ' + collected.length + ' 筆項目。</span>';
+      report(["Gemini 比對到 " + collected.length + " 筆" + (collected.length ? "，請確認候選與勾選項目。" : "。"), ...notes].join("\n"));
       renderReviewList();
     } catch (err) {
-      setProgress(null);
-      alert("Gemini AI 辨識失敗：" + err.message);
+      report("Gemini 辨識失敗：" + err.message);
     } finally {
-      updateScanButtons();
+      setProgress(null);
+
+      scanning = false; updateScanButtons();
     }
   }
 
@@ -1146,7 +1183,7 @@
     if (!wrap) return;
     const { CB, W, esc, formLabel } = B();
     if (!ST.results.length) {
-      wrap.innerHTML = ST.images.length ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "";
+      wrap.innerHTML = ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "";
       updateFooterApply();
       return;
     }
@@ -1199,7 +1236,8 @@
     }
     if (!ST.results.length) {
       bNew.style.display = "none"; bNone.style.display = "none"; bApp.style.display = "none";
-      stEl.textContent = ST.images.length ? "已載入 " + ST.images.length + " 張截圖，請點「免費圖示比對」或「Gemini AI 辨識」" : "上傳截圖後點「免費圖示比對」或「Gemini AI 辨識」";
+      const status = document.getElementById("sc-status");
+      stEl.textContent = status?.textContent ? "沒有符合項目，請查看辨識提示。" : ST.images.length ? "已載入 " + ST.images.length + " 張截圖，請點「免費圖示比對」或「Gemini AI 辨識」" : "上傳截圖後點「免費圖示比對」或「Gemini AI 辨識」";
       return;
     }
     const checkedCount = ST.results.filter((r) => r.checked).length;
@@ -1355,7 +1393,7 @@
     document.getElementById("sc-run-ai").addEventListener("click", runGeminiAiMatch);
     document.getElementById("sc-clear-imgs").addEventListener("click", () => {
       ST.images.forEach((im) => URL.revokeObjectURL(im.url));
-      ST.images = []; ST.results = [];
+      report(""); ST.images = []; ST.results = [];
       updateScanButtons(); renderImagePreviews(); renderReviewList();
     });
 
@@ -1401,6 +1439,8 @@
     document.getElementById("sc-imgs").addEventListener("click", (e) => {
       const rm = e.target.closest("[data-rmimg]");
       if (rm) {
+        if (scanning) return;
+        report("");
         const id = rm.dataset.rmimg;
         const im = ST.images.find((x) => x.id === id);
         if (im) URL.revokeObjectURL(im.url);
