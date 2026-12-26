@@ -16,52 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 16,
+      "verifiedCount": 286,
+      "pending": [
+        "2135662950203756615"
+      ],
+      "unavailable": [
+        "2135662950203756615"
+      ],
+      "pages": 26,
+      "interrupted": false,
+      "checkedAt": "2026-12-26T16:46:30+08:00",
+      "lastSweepAt": "2026-12-26T16:46:30+08:00",
       "newestAt": "2026-12-26T12:00:00+08:00",
-      "endpoint": "https://publish.x.com/oembed",
-      "count": 16,
+      "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
+      "count": 286,
       "preserved": false,
       "attempts": [
         {
-          "endpoint": "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory",
-          "status": 429,
-          "items": 0
-        },
-        {
-          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88%E5%85%AC%E5%BC%8F",
-          "status": 200,
-          "candidates": 2
-        },
-        {
-          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=from%3Aelementalstory",
-          "status": 200,
-          "candidates": 0
-        },
-        {
-          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88",
-          "status": 200,
-          "candidates": 0
-        },
-        {
-          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%23%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88",
-          "status": 200,
-          "candidates": 1
-        },
-        {
-          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%40elementalstory",
-          "status": 200,
-          "candidates": 16
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
+          "pages": 26,
+          "scanned": 289,
+          "unique": 289,
+          "deep": true,
+          "end": true,
+          "overlap": true,
+          "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 16
+            "200": 271,
+            "404": 1
           },
-          "items": 16
+          "items": 270
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-26T16:23:46+08:00"
+      "lastSuccessAt": "2026-12-26T16:46:30+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -270,6 +261,34 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136461967296729437",
+      "title": "／ ⏰あと1時間！ 超大感謝祭キャンペーン クリスマスプレゼント🎅 ＼ 💎クリスタル25個の受け取りは 今夜 12/25(金)23:59まで！ ",
+      "date": "2026-12-25T22:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136388982498005323",
+      "title": "／ 【10連3、6回目は★6確定】 「年末カウントダウン召喚」 開催中✨ #エレスト ＼ 「★6 邪眼のサリエル」や「★6 ゲブラー」など強力な",
+      "date": "2026-12-25T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136388227489542528",
+      "title": "WEBストアでもクリスマスホリデーパック販売中！ アプリ内でも販売しているパックは、WEBストアだとクリスタルが10%増量してさらにお得に買える",
+      "date": "2026-12-25T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136387725490290799",
+      "title": "／ 超大感謝祭記念🎄 グランバトル「オーナメント メジェド」が復刻！ さらに強くなった高難易度版も新登場🔥 ＼ 去年12月のチャレンジグランバト",
+      "date": "2026-12-25T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2136386488371916935",
       "title": "／ 🎊超大感謝祭キャンペーン開催中🎊 🎫「超大感謝くじ」開催‼️ ＼ 年末年始は、エレストで運だめし🍀 🎁開催記念で、くじ3枚を全員にプレゼント",
       "date": "2026-12-25T17:00:05+08:00",
@@ -292,9 +311,72 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136364102532677661",
+      "title": "／ 召喚クリスタルキャッシュバックキャンペーン 💎クリスタル還元 配布完了💎 ＼ 対象召喚で使ったクリスタルの5%（全召喚合計で最大300個）を",
+      "date": "2026-12-25T15:31:08+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136363651498143856",
+      "title": "／ 超大感謝祭グランバトル【本番】 ランキング報酬 配布完了🎁 ＼ 12/20(日)の本番に参加してくれてありがとう✨ 各ボスのランキングで1位",
+      "date": "2026-12-25T15:29:20+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136295876792578213",
+      "title": "／ 毎日💎クリスタル 最終日‼️ ＼ 🎄メリークリスマス🎄 クリスマスに💎クリスタルプレゼント！ 12/25(金)は💎12個！ ログインして今日",
+      "date": "2026-12-25T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136114694809084305",
+      "title": "／ 超大感謝祭キャンペーン開催中🎊 🎅12/25(金)だけの1日限定🎅 💎クリスタル25個プレゼント！ ＼ メリークリスマス！ 25日にちなんで",
+      "date": "2026-12-24T23:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136099582929227997",
+      "title": "／ ⏰あと1時間！ 超大感謝祭キャンペーン クリスマスイブプレゼント🎄 ＼ 💎クリスタル24個の受け取りは 今夜 12/24(木)23:59まで",
+      "date": "2026-12-24T22:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136026594732880229",
+      "title": "『 #エレスト 超大感謝祭前夜祭 超大感謝祭パック 販売中！ 』 ★6モンスターが獲得できる召喚券と、クリスタルがセットになったパックだよ‼️ ",
+      "date": "2026-12-24T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2136025588054048769",
       "title": "／ 🎄究極融合 解禁！🎄 「★6 究極聖夜のロリーナ」登場！ #エレスト ＼ クリスマスイブの今夜、「★6 聖夜のロリーナ」がついに究極融合✨ ",
       "date": "2026-12-24T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136025338295509265",
+      "title": "／ 🎄究極融合 解禁！🎄 「★6 究極聖夜のイーディス」登場！ #エレスト ＼ クリスマスイブの今夜、「★6 聖夜のイーディス」がついに究極融合",
+      "date": "2026-12-24T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136024097226146174",
+      "title": "#エレスト × #青ブタ 1,200リポスト達成✨ クリスタル30個を プレゼントボックスから受け取ってねー🎁 次は1,300リポスト みんな、",
+      "date": "2026-12-24T17:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135933481515421930",
+      "title": "＼毎日💎クリスタル／ 🎄メリークリスマスイブ🎄 毎日💎クリスタルは明日で最終日！ 12/24(木)は💎12個！ ログインして今日のうちに 🎁ボッ",
+      "date": "2026-12-24T11:00:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -320,6 +402,20 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135715918349038021",
+      "title": "【あいことばを入力してアイテムGET！】 WEBストアにて「あいことば（キャンペーンコード）」を入力すると、アイテムを受け取ることができる機能が",
+      "date": "2026-12-23T20:35:29+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135707005360722283",
+      "title": "本日22時から！#エレスト宣伝大使 のVTuber桜月花音(@SakurazukiKanon)さんが #エレスト のゲーム配信を行うよー！ 今日",
+      "date": "2026-12-23T20:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2135676570807443775",
       "title": "／ 「★6 プロキオンのレベルオーダーの試練 （コンテ不可）」【Hard/Very Hard】登場！ ＼ 攻撃するモンスターのLv.によって、最",
       "date": "2026-12-23T17:59:08+08:00",
@@ -327,9 +423,30 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135665840855167228",
+      "title": "『 🏆デイリーランキング🏆 ⚔️後半の対象キャラクターはこちら⚔️』 ★6 ナイチンゲール 赤城郁実 ★6 おるすばん妹 梓川かえで ★6 おで",
+      "date": "2026-12-23T17:16:29+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2135665628120006778",
       "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第36回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 後半戦開始‼️ 超",
       "date": "2026-12-23T17:15:39+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135664698066718949",
+      "title": "#エレスト × #青ブタ コラボキャラの使ってみた動画 「★6 サンタクロース 岩見沢寧々」編を紹介するよ‼️#アリス先生が使ってみた",
+      "date": "2026-12-23T17:11:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135664695214571908",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 サンタクロース 岩見沢寧々」を紹介するよ✨ ダメージ上限を盛れる🔥火属性のサポーター⤴",
+      "date": "2026-12-23T17:11:56+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -344,6 +461,13 @@
       "url": "https://x.com/elementalstory/status/2135662445943505134",
       "title": "#エレスト × #青ブタ ✨おひとり様1回限定✨ コラボ限定「★6 サンタクロース 岩見沢寧々」キャラ＆武器パック キャラパックでは最初から強化",
       "date": "2026-12-23T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135661701253259321",
+      "title": "#エレスト × #青ブタ 後半戦、スタート！ 💥イベントステージ追加！ 💥新たなグランバトルが登場！ 💥交換所にコラボ限定武器など新たな報酬が追",
+      "date": "2026-12-23T17:00:02+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -363,6 +487,13 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135636524108775471",
+      "title": "／ 🎄いよいよ明日！究極融合 解禁🎄 ⏰12/24(木)18:00～ #エレスト ＼ 「★6 究極聖夜のイーディス」 「★6 究極聖夜のロリーナ",
+      "date": "2026-12-23T15:20:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2135571112427942070",
       "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/23(水)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
       "date": "2026-12-23T11:00:04+08:00",
@@ -377,9 +508,93 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135321499187974369",
+      "title": "＼#エレスト美術館 -年末特別展2026- 作品募集中！／ 12月28日(月)の生放送で、みんなの作品を紹介するよー✨ 募集作品のテーマは「20",
+      "date": "2026-12-22T18:28:12+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135299856440987783",
+      "title": "＼配信で紹介するお便り募集！／#エレスト に関するご意見やご要望などを募集中だよ！ 配信内でお便りが紹介された方にはエレスト特製グッズをプレゼン",
+      "date": "2026-12-22T17:02:12+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135299606519132367",
+      "title": "『 Studio Z公式 #エレスト 生放送 vol.161 』 🎥12月28日(月)20時頃から放送開始！#エレスト の最新情報をお届け！ 年",
+      "date": "2026-12-22T17:01:12+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135299554584952889",
+      "title": "＼🎁称号交換券×4プレゼント中！／ 称号交換所で称号をGETしたら、ぜひプロフィールをカスタムしてキャンペーンに参加してみてね✨ 抽選で10名様",
+      "date": "2026-12-22T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2135299324816851101",
       "title": "＼🎁全員に称号交換券プレゼント／ 新機能「カスタムプロフィール」の実装を記念して 「称号交換券」×4をプレゼント🎁 交換所の「称号交換所」で好き",
       "date": "2026-12-22T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135208731444949369",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/22(火)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-22T11:00:06+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134952028115738973",
+      "title": "本日20時から！#エレスト宣伝大使 のVTuber月詠サキ(@72525Osaka2)さんが #エレスト のゲーム配信を行うよー！ 今日の配信で",
+      "date": "2026-12-21T18:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134939430943354946",
+      "title": "／ 「新モンスター登場記念パック」 販売中‼️#エレスト ＼ 新モンスター登場を記念して、 クリスタル💎と育成素材などのアイテムがセットになった",
+      "date": "2026-12-21T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134938676522312142",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「前夜祭記念！超大感謝祭特別召喚」に登場中の「★6 コリンナ」を使ってみたよ！",
+      "date": "2026-12-21T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134938676182524154",
+      "title": "＼ #エレスト 新モンスター情報！／ 「前夜祭記念！超大感謝祭特別召喚」に登場した、 「★6 コリンナ」を紹介するよ！ サイレントコアを何度も置",
+      "date": "2026-12-21T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134938173641785714",
+      "title": "／ 【10連3回目は無料】 「前夜祭記念！超大感謝祭特別召喚」開催中！ #エレスト ＼ 新モンスター「★6 コリンナ」 がピックアップされて召喚",
+      "date": "2026-12-21T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134937407451807816",
+      "title": "【運営より】 サーバーメンテナンスが終了いたしました。 メンテナンスのご協力、誠にありがとうございました。#エレスト",
+      "date": "2026-12-21T17:01:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134936915342422367",
+      "title": "📢対象召喚で使ったクリスタルを最大300個還元するお得なキャンペーンが絶賛開催中だよー！✨ 🎵キャンペーン対象 ・「青春ブタ野郎」シリーズコラボ",
+      "date": "2026-12-21T17:00:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -399,9 +614,758 @@
     },
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134846330191351998",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/21(月)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-21T11:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2134788271318470683",
       "title": "【運営より】 予定通り、8:00よりサーバーメンテナンスを開始いたしました。 終了予定時刻は18:00です。 ※メンテナンス時間は予告なく変更と",
       "date": "2026-12-21T07:09:20+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134772644230971788",
+      "title": "【運営より】 このあと8:00よりサーバーメンテナンスを実施いたします メンテナンスの直前のゲームプレイはお控えくださいますようお願いいたします",
+      "date": "2026-12-21T06:07:15+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134592142559289720",
+      "title": "超大感謝祭グランバトル【本番】に参加してくれてありがとう✨✨✨ ランキング報酬は後日お届けするよ❗みんなおつかれさま💖#エレスト",
+      "date": "2026-12-20T18:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134589816666984681",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 753279 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-20T18:00:45+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134589636135526541",
+      "title": "本日20時から！#エレスト宣伝大使 のVTuber歌衣イツミ (@Itsumi_V)さんが #エレスト のゲーム配信を行うよー！ 今日の配信では",
+      "date": "2026-12-20T18:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134585919294590985",
+      "title": "📣超大感謝祭グランバトルあいことば 753279 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-20T17:45:16+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134585796879688041",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 589089 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-20T17:44:47+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134583110364729843",
+      "title": "📣超大感謝祭グランバトルあいことば 589089 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-20T17:34:06+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134582987421573218",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 579277 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-20T17:33:37+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134582262767452636",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 579277 のボスの参加人数が上限の150人に到達‼️ みんな頑張ろう👊👊#エレスト",
+      "date": "2026-12-20T17:30:44+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134580401167270382",
+      "title": "📣超大感謝祭グランバトルあいことば 579277 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-20T17:23:20+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134580256417931276",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 227575 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-20T17:22:46+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134578761219932357",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 227575 のボスの参加人数が上限の150人に到達‼️ みんな頑張ろう👊👊#エレスト",
+      "date": "2026-12-20T17:16:49+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134577603122245738",
+      "title": "📣超大感謝祭グランバトルあいことば 227575 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-20T17:12:13+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134577410905608467",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 504619 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-20T17:11:27+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134576246403248401",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 504619 のボスの参加人数が上限の150人に到達‼️ みんな頑張ろう👊👊#エレスト",
+      "date": "2026-12-20T17:06:50+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134574722927280150",
+      "title": "📣超大感謝祭グランバトルあいことば 504619 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-20T17:00:47+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134566977754529976",
+      "title": "／#エレスト ついにスタート‼️ 超大感謝祭グランバトル【本番】 18:00から開催⤴ ＼ ■注目👀Point ①ランキング1位、2位、3位は限",
+      "date": "2026-12-20T16:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134559427118485528",
+      "title": "#エレスト × #青ブタ ✨おひとり様1回限定✨ コラボ限定「★6 ゆめみる少女 牧之原翔子」キャラパック キャラパックでは最初から強化されたコ",
+      "date": "2026-12-20T16:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134499038364061802",
+      "title": "WEBストアでもクリスタルパック販売中！#エレスト アプリ内でも販売しているパックは、WEBストアだとクリスタルが10%増量してお得に買えるよ✨",
+      "date": "2026-12-20T12:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134483937590145167",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/20(日)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-20T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134213397520507313",
+      "title": "／ 「クロスロワイヤル応援召喚」開催中！ ⚔️10連3回目で「★3 ウェディングボーグ」の交換券GET！ ⚔️10連4、7回目は★6モンスター確",
+      "date": "2026-12-19T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134212138583654845",
+      "title": "／ 🏆 #エレスト 🏆 超大感謝祭グランバトル ランキング報酬情報 ＼ 12/20(日) 18:00～開催予定の本番でもらえる 「ランキング報酬",
+      "date": "2026-12-19T17:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134136892941619528",
+      "title": "#エレスト × #青ブタ 【コラボ召喚B】では 「★6 ディアフレンド 美東美織」 「★6 ナイチンゲール 赤城郁実」 「★6 おるすばん妹 梓",
+      "date": "2026-12-19T12:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134136650800267763",
+      "title": "#エレスト × #青ブタ 【コラボ召喚A】では 「★6 ガールフレンド 桜島麻衣」 「★6 おでかけシスター 梓川花楓」 「★6 おるすばん妹 ",
+      "date": "2026-12-19T12:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134121552795050405",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/19(土)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-19T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133911482069033446",
+      "title": "超大感謝祭グランバトル【お試し版】に参加してくれてありがとう✨✨✨ 【本戦】の予定日時と報酬、ルールについては、この後お伝えするよ！もう少しだけ",
+      "date": "2026-12-18T21:05:18+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133880441321271699",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 535464 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T19:01:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133879483103162471",
+      "title": "📣超大感謝祭グランバトルあいことば 535464 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:58:08+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133879318430502958",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 269992 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:57:29+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133877775329316965",
+      "title": "📣超大感謝祭グランバトルあいことば 269992 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:51:21+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133877583540605125",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 354014 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:50:36+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133876314658439473",
+      "title": "📣超大感謝祭グランバトルあいことば 354014 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:45:33+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133876122630889861",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 709045 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:44:47+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133874949014348281",
+      "title": "📣超大感謝祭グランバトルあいことば 709045 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:40:07+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133874831448015196",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 780223 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:39:39+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133873664844271951",
+      "title": "📣超大感謝祭グランバトルあいことば 780223 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:35:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133873520417632733",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 177773 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:34:27+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133872411632435290",
+      "title": "📣超大感謝祭グランバトルあいことば 177773 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:30:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133872296431702371",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 502431 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:29:35+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133871162321145894",
+      "title": "📣超大感謝祭グランバトルあいことば 502431 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:25:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133871012215411154",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 357543 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:24:29+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133869947562631268",
+      "title": "📣超大感謝祭グランバトルあいことば 357543 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:20:15+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133869784244863320",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 366189 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:19:36+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133868973989204259",
+      "title": "📣超大感謝祭グランバトルあいことば 366189 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:16:23+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133868864329154855",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 698339 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:15:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133868001783173520",
+      "title": "📣超大感謝祭グランバトルあいことば 698339 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:12:31+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133867843930431984",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 951199 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:11:53+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133867000632070185",
+      "title": "📣超大感謝祭グランバトルあいことば 951199 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:08:32+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133866776480133568",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 981021 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:07:39+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133865977565819244",
+      "title": "📣超大感謝祭グランバトルあいことば 981021 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:04:29+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133865828059938895",
+      "title": "📣超大感謝祭グランバトル ボス撃破 あいことばが 239047 のボスを撃破したよ👊 みんなありがとう✨#エレスト",
+      "date": "2026-12-18T18:03:53+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133864948380094787",
+      "title": "📣超大感謝祭グランバトルあいことば 239047 があいことばだよ‼️ みんなの力を集めてボスを倒そう👊 ▼参加方法 ゲーム内のホーム画面＞「み",
+      "date": "2026-12-18T18:00:23+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133857304214684157",
+      "title": "／#エレスト 超大感謝祭グランバトル【お試し版】 19:00から開催‼️ ＼ ■プレイ方法 🎅運営がボスを出現 🙋みんなは救援で参加（1人1回ま",
+      "date": "2026-12-18T17:30:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133853526501539889",
+      "title": "『 #エレスト 超大感謝祭前夜祭 超大感謝祭パック 新商品追加！ 』 なんと480円で「★6確定召喚券」が手に入るパックが追加で登場‼️ 新商品",
+      "date": "2026-12-18T17:15:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133852890636914838",
+      "title": "／ 📢【予告】「★6 究極聖夜のイーディス」 ⏰ 12/24(木)18:00解禁！ ＼ 「★6 聖夜のイーディス」がついに究極融合🎄✨ 👇必要な",
+      "date": "2026-12-18T17:12:28+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133851261439021185",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「新・精霊祭」に登場中の「★6 シラノ」を使ってみたよ！",
+      "date": "2026-12-18T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133851260763697198",
+      "title": "＼ #エレスト 新モンスター情報！／ 「新・精霊祭」に登場した、 「★6 シラノ」を紹介するよ！ ダメージを減らしながらコンボ数アップなどで先攻",
+      "date": "2026-12-18T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133851009650770045",
+      "title": "／ 「新・精霊祭」開催中！ 10連召喚1回目半額・3回目無料💥 #エレスト ＼ 新モンスター「★6 シラノ」が登場✨ さらに「★6 月光のジョウ",
+      "date": "2026-12-18T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133850255242461351",
+      "title": "／ 📢【予告】「★6 究極聖夜のロリーナ」 ⏰ 12/24(木)18:00解禁！ ＼ 「★6 聖夜のロリーナ」がついに究極融合🎄✨ 👇必要な素材",
+      "date": "2026-12-18T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133850003122823517",
+      "title": "／ 📢【予告】「★6 究極聖夜のイーディス」 ⏰ 12/24(木)18:00解禁！ ＼ 「★6 聖夜のイーディス」がついに究極融合🎄✨ 👇必要な",
+      "date": "2026-12-18T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133849774654885902",
+      "title": "🎄聖夜の2人を、究極融合で迎えよう🎄 12/24(木)18:00に究極融合が解禁される 「★6 究極聖夜のイーディス」 「★6 究極聖夜のロリー",
+      "date": "2026-12-18T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133842202451214595",
+      "title": "【運営より】 12/21(月)8:00～18:00の間、サーバーメンテナンスを実施いたします メンテナンスの直前のゲームプレイはお控えくださいま",
+      "date": "2026-12-18T16:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133774255712031001",
+      "title": "#エレスト × #青ブタ 1,000リポスト達成✨ クリスタル30個を プレゼントボックスから受け取ってねー🎁 次は1,100リポスト みんな、",
+      "date": "2026-12-18T12:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133759154758246636",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/18(金)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-18T11:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133577978596454889",
+      "title": "『#エレスト 開催中🎄 ひと足早い、クリスマスログインボーナス』 クリスマスまでの8日間、毎日ログインでアイテムがもらえるよ🎁 はじめの3日間は",
+      "date": "2026-12-17T23:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133543004405424395",
+      "title": "／#エレスト 超大感謝祭グランバトル登場‼️ ＼ 🎅運営がボスを出現 🙋みんなは救援で参加（1人1回まで） 📣あいことばは公式Xでも発表 明日は",
+      "date": "2026-12-17T20:41:06+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133517577976721454",
+      "title": "本日21時から！#エレスト宣伝大使 のユキミお姉ちゃん(@az_yukimi)が #エレスト のゲーム配信を行うよー！ 今日の配信では、「木の蜃",
+      "date": "2026-12-17T19:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133488621701284023",
+      "title": "／ 「年忘れ召喚2026」まもなく終了！ 📢★6出現率4倍！ 📢初回10連200クリスタル！#エレスト ＼ 10連10回目では★6モンスターが1",
+      "date": "2026-12-17T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133396775968948348",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/17(木)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-17T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133215588931555369",
+      "title": "#エレスト × #青ブタ 「★5 迷えるシンガー 広川卯月」はもう受け取った❓️ コラボ期間中にログインするだけで クリスタル300個と「★5 ",
+      "date": "2026-12-16T23:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133127491761934632",
+      "title": "／ 【お得な商品販売中！】#エレスト 👇WEBストアはコチラから ＼ 超大感謝祭前夜祭を記念して、以前よりWEBストアにて販売していた「WEBス",
+      "date": "2026-12-16T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133124996428075251",
+      "title": "#エレスト × #青ブタ 800リポスト達成✨ クリスタル120個を プレゼントボックスから受け取ってねー🎁 次は900リポスト みんな、よろし",
+      "date": "2026-12-16T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133094780536041977",
+      "title": "#エレスト美術館 -年末特別展2026-の作品はまだまだ募集中！ 募集作品のテーマは「2026年にリリースされたエレストオリジナルのモンスター」",
+      "date": "2026-12-16T15:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2133034388816363531",
+      "title": "／ 2倍💎24個は今日まで‼️ ＼ 毎日プレゼントはまだまだ続くよ✨ 12/16(水)は💎24個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-16T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132793009616072890",
+      "title": "カスタムプロフィールはアプリをVer.12.10.4にアップデートすると使えるようになるよ✨️ まだの人は今すぐストアでアップデートしよう！",
+      "date": "2026-12-15T19:00:53+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132775639501742448",
+      "title": "#エレスト × #青ブタ コラボキャラの使ってみた動画 「★6 ナイチンゲール 赤城郁実」編を紹介するよ‼️#アリス先生が使ってみた",
+      "date": "2026-12-15T17:51:52+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132775312559886584",
+      "title": "／ 「第53回クロスロワイヤル」 ⚔️間もなく開始⚔️#エレスト ＼ ⏰開催期間 12/22(火) 11:00 ～ 12/27(日) 21:59",
+      "date": "2026-12-15T17:50:34+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132773565120569432",
+      "title": "#エレスト × #青ブタ コラボキャラの使ってみた動画 「★6 ディアフレンド 美東美織」編を紹介するよ‼️#アリス先生が使ってみた",
+      "date": "2026-12-15T17:43:37+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132770140051898569",
+      "title": "#エレスト × #青ブタ AとB、2つのコラボ召喚開催‼️ 💥コラボ召喚AとB合わせて10連×10回で… コラボ限定キャラ「★6 おるすばん妹 ",
+      "date": "2026-12-15T17:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132769079362756949",
+      "title": "／ 「★6 プロキオンのレベルオーダーの試練 （コンテ不可）」開催中！#エレスト ＼ 攻撃するモンスターのLv.によって、 最終ダメージが変化す",
+      "date": "2026-12-15T17:25:48+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132768794875662379",
+      "title": "『 🏆デイリーランキング🏆 ⚔️後半の対象キャラクターはこちら⚔️』 ★6 ナイチンゲール 赤城郁実 ★6 おるすばん妹 梓川かえで ★6 おで",
+      "date": "2026-12-15T17:24:40+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132768463961923976",
+      "title": "『 🏆デイリーランキング🏆 ⚔️前半の対象キャラクターはこちら⚔️』 ★6 ガールフレンド 桜島麻衣 ★6 ディアフレンド 美東美織 ★6 おる",
+      "date": "2026-12-15T17:23:21+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132768220222472374",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第35回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【🌳木",
+      "date": "2026-12-15T17:22:23+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132767871868588118",
+      "title": "/／#エレスト × #青ブタ 【イベントクエスト】 「ガールフレンド 桜島麻衣【Extra】」 「ディアフレンド 美東美織【Extra】」 【グ",
+      "date": "2026-12-15T17:21:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132767620495790557",
+      "title": "『 #エレスト 超大感謝祭前夜祭 超大感謝祭パック 登場！ 』 未所持★6モンスターが獲得できる召喚券と、クリスタルがセットになったパックだよ‼",
+      "date": "2026-12-15T17:20:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132767368724332604",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 ゆめみる少女 牧之原翔子」を紹介するよ✨ スキルごとに🌲木・💧水・✨光パーティで活躍で",
+      "date": "2026-12-15T17:19:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132767117971788061",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 おでかけシスター 梓川花楓」を紹介するよ✨ EXアタックとダメージ上限アップを付与でき",
+      "date": "2026-12-15T17:18:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766866858766643",
+      "title": "#エレスト × #青ブタ コラボキャラの使ってみた動画 「★6 おるすばん妹 梓川かえで」 「★6 おでかけシスター 梓川花楓」編を紹介するよ‼",
+      "date": "2026-12-15T17:17:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766866158325942",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 おるすばん妹 梓川かえで」を紹介するよ✨ 天候と増幅で火力を出せる🌲木属性の単発アタッ",
+      "date": "2026-12-15T17:17:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766613757902957",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 ナイチンゲール 赤城郁実」を紹介するよ✨ トリガーで連続攻撃の回数を5回も増やせる🌑闇",
+      "date": "2026-12-15T17:16:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766361927451117",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 ディアフレンド 美東美織」を紹介するよ✨ コアや岩を動かせる、高難易度向けの💧水属性ブ",
+      "date": "2026-12-15T17:15:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766110378557550",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★6 ガールフレンド 桜島麻衣」を紹介するよ✨ コンボ数を大きく稼げて、EXアタックもたくさ",
+      "date": "2026-12-15T17:14:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132766110739206179",
+      "title": "#エレスト × #青ブタ コラボキャラの使ってみた動画 「★6 ガールフレンド 桜島麻衣」編を紹介するよ‼️#アリス先生が使ってみた",
+      "date": "2026-12-15T17:14:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132765858837709016",
+      "title": "#エレスト × #青ブタ コラボ限定キャラクター 「★5 迷えるシンガー 広川卯月」を紹介するよ✨ ランク経験値アップ＆先制攻撃ができる💧水属性",
+      "date": "2026-12-15T17:13:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132765606906564960",
+      "title": "＼🆙バランスアップデート🆙／ 12/15(火)から始まった #青ブタ コラボを記念して、「復刻「青春ブタ野郎」シリーズコラボ召喚」で登場するコラ",
+      "date": "2026-12-15T17:12:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132765355307081983",
+      "title": "#エレスト × #青ブタ ✨おひとり様1回限定✨ コラボ限定「★6 ゆめみる少女 牧之原翔子」キャラパック キャラパックでは最初から強化されたコ",
+      "date": "2026-12-15T17:11:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132765103661707536",
+      "title": "#エレスト × #青ブタ ⚡コラボイベント開催⚡ コラボイベントをプレイして 限定報酬をGETしよう‼️",
+      "date": "2026-12-15T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132764851999273454",
+      "title": "#エレスト × #青ブタ コラボチャレンジミッション開催！ ミッションをクリアして、 育成素材など、豪華報酬をGET✨",
+      "date": "2026-12-15T17:09:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132764348712198599",
+      "title": "━━［#エレスト 超大感謝前夜祭］━━ 友達招待リセット！ ━━━━━━━━━━━━━━━━━━ 「前夜祭」開催を記念して、友達招待の報酬履歴が",
+      "date": "2026-12-15T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132764097188176121",
+      "title": "━━［#エレスト 超大感謝前夜祭］━━ 初顔合わせボーナスリセット！ ━━━━━━━━━━━━━━━━━━ 「前夜祭」開催を記念して、初顔合わせ",
+      "date": "2026-12-15T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132763846133813369",
+      "title": "━━［#エレスト 超大感謝前夜祭］━━ カムバックキャンペーン開催！ ━━━━━━━━━━━━━━━━━━ 期間中に新規＆カムバックのユーザーさ",
+      "date": "2026-12-15T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132763594630599015",
+      "title": "＼抽選で10名様に💎クリスタル300個／ #エレストカスタムプロフィール 投稿キャンペーン開催📸 こだわりのプロフィールができたら、みんなに自慢",
+      "date": "2026-12-15T17:04:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132763342842499467",
+      "title": "『 #エレスト 超大感謝前夜祭 カスタムプロフィール 実装！ 』 プロフィール画面がリニューアル✨ お気に入りの称号や背景、モンスターを配置して",
+      "date": "2026-12-15T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132763091301798140",
+      "title": "『 #エレスト 超大感謝前夜祭 チャレンジミッション 開催中！ 』 ミッションをクリアして「招福コイン」「超大感謝コイン」をGET🪙✨ さらに期",
+      "date": "2026-12-15T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132762840037466181",
+      "title": "／#エレスト 超大感謝 前夜祭 開幕🎊 ＼ 年末年始もエレストは超感謝‼️ 🎁毎日無料12連召喚（最大180連） 🪙招福コイン・超大感謝コインを",
+      "date": "2026-12-15T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132762602782519709",
+      "title": "#エレスト × #青ブタ コラボが遂にスタート‼️ 期間中ログインで 今ならクリスタルがまとめて300個と コラボ限定キャラ「★5 迷えるシンガ",
+      "date": "2026-12-15T17:00:03+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -420,6 +1384,237 @@
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20261215/header.jpg?v=1"
     },
     {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132716025313685979",
+      "title": "称号：「青春ブタ野郎」シリーズコラボイベントを装備すると、特別ミッション達成で💎クリスタル30個もらえるよ✨ 称号は全員にプレゼント中🎁 プレゼ",
+      "date": "2026-12-15T13:54:59+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132671999583621220",
+      "title": "／ 今日は2倍💎24個🎉 ＼ 12/12(土)～12/16(水)の5日間は 💎クリスタルが2倍の24個もらえるよ✨ 12/15(火)は💎24個！",
+      "date": "2026-12-15T11:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132491300155138077",
+      "title": "『 #エレスト 超大感謝祭前夜祭 ログインボーナス 開催中！ 』 ログインで「招福コイン」「超大感謝コイン」がもらえるよ🪙✨ 集めたコインは12",
+      "date": "2026-12-14T23:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132491049087959172",
+      "title": "#エレスト × #青ブタ コラボ開催を記念して 全員に【コラボ記念称号】をプレゼント🎁 🎁ボックスから受け取ってね！ さらに期間中、この称号を設",
+      "date": "2026-12-14T23:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132490810038104507",
+      "title": "#エレスト × #青ブタ コラボ記念ログインボーナス開催！ ゲームにログインして、 クリスタル300個と「★5 迷えるシンガー 広川卯月」をGE",
+      "date": "2026-12-14T23:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132400954834346006",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ」 開催予告！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【🌳木属性のマナ",
+      "date": "2026-12-14T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132400218440359981",
+      "title": "#エレスト × #青ブタ コラボ開催決定‼️ コラボを記念してリポストキャンペーンがスタート✨ 100リポストごとにクリスタルを15個【最大30",
+      "date": "2026-12-14T17:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2132309627287052492",
+      "title": "／ 今日は2倍💎24個🎉 ＼ 12/12(土)～12/16(水)の5日間は 💎クリスタルが2倍の24個もらえるよ✨ 12/14(月)は💎24個！",
+      "date": "2026-12-14T11:00:06+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131962318560895287",
+      "title": "／ 「復刻モルス・オリジン特別召喚」 #エレスト ＼ 11周年で登場したモルス達の復刻召喚がまもなく終了！ この復刻の機会をお見逃しなく👀 ⏰1",
+      "date": "2026-12-13T12:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131947228290064749",
+      "title": "／ 今日は2倍💎24個🎉 ＼ 12/12(土)～12/16(水)の5日間は 💎クリスタルが2倍の24個もらえるよ✨ 12/13(日)は💎24個！",
+      "date": "2026-12-13T11:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131720737044259115",
+      "title": "＼ランキングイベント開催！／ 本日21:00からランキングイベントがスタート🏆 イベントステージ20に稀に出現するレアボス「スノースノークイーン",
+      "date": "2026-12-12T20:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131599929915433291",
+      "title": "WEBストアでもスペシャルクリスタルパック販売中！ アプリ内でも販売しているパックは、WEBストアだとクリスタルが10%増量してさらにお得に買え",
+      "date": "2026-12-12T12:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131584843561537868",
+      "title": "／ 今日は2倍💎24個🎉 ＼ 12/12(土)～12/16(水)の5日間は 💎クリスタルが2倍の24個もらえるよ✨ 12/12(土)は💎24個！",
+      "date": "2026-12-12T11:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131343237067702348",
+      "title": "本日21時から！#エレスト宣伝大使 のVTuber越後屋ときな(@tokina_echigoya) さんが #エレスト のゲーム配信を行うよー！",
+      "date": "2026-12-11T19:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131314294604107964",
+      "title": "／ 「年忘れ召喚2026」開催中！ 📢★6出現率4倍！ 📢初回10連200クリスタル！#エレスト ＼ 2026年に登場した一部のモンスターが復刻",
+      "date": "2026-12-11T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131313041287623008",
+      "title": "／ ゲリラグランバトル 【速報】達成報告＆配布🎉 ＼ ゲリラグランバトルで開催中の「モルス・オリジン」シリーズで 「ミラクロア・モルス・オリジン",
+      "date": "2026-12-11T17:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131245091738284216",
+      "title": "／ ゲリラグランバトル 【速報】達成報告＆配布🎉 ＼ ゲリラグランバトルで開催中の「モルス・オリジン」シリーズで 「ハルドラ・モルス・オリジン」",
+      "date": "2026-12-11T12:30:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2131222458694844449",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 明日12/12(土)からは5日間、2倍の24個🎁🎁 12/11(金)は💎1",
+      "date": "2026-12-11T11:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130958198484222157",
+      "title": "／ 「新モンスター登場記念パック」 まもなく販売終了‼️#エレスト ＼ クリスタル💎と育成素材などのアイテムがセットになったお得なパックだよー😆",
+      "date": "2026-12-10T17:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130955681377538327",
+      "title": "／ 【★6出現率2倍！】 「選べる六星祭」まもなく終了！ #エレスト ＼ 10連召喚5・10回目で 選んだ★6モンスターを確定で仲間に‼️ この",
+      "date": "2026-12-10T17:20:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130950669020565699",
+      "title": "📣ゲリラグランバトル攻略情報 5属性の「モルス・オリジン」ゲリラグランバトルで現在一番クリア率が低いのが 💧ミラクロア・モルス・オリジン クリア",
+      "date": "2026-12-10T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130950668571861055",
+      "title": "／ ゲリラグランバトル 【速報】達成報告＆配布🎉 ＼ ゲリラグランバトルで開催中の「モルス・オリジン」シリーズで 「アンガ・モルス・オリジン」 ",
+      "date": "2026-12-10T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130860056765673734",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ さらに12/12(土)～12/16(水)は2倍の24個🎁🎁 12/10(木",
+      "date": "2026-12-10T11:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590776501350727",
+      "title": "WEBストアでもスペシャルクリスタルパック販売中！ アプリ内でも販売しているパックは、WEBストアだとクリスタルが10%増量してさらにお得に買え",
+      "date": "2026-12-09T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590021606572203",
+      "title": "📣モルス・オリジンの性能紹介！ 12/9(水) 18:00から開催されている「復刻モルス・オリジン特別召喚」に登場する アンガ・モルス・オリジン",
+      "date": "2026-12-09T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590021560172943",
+      "title": "📣モルス・オリジンの性能紹介！ 12/9(水) 18:00から開催されている「復刻モルス・オリジン特別召喚」に登場する ミラクロア・モルス・オリ",
+      "date": "2026-12-09T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590021757583795",
+      "title": "📣モルス・オリジンの性能紹介！ 12/9(水) 18:00から開催されている「復刻モルス・オリジン特別召喚」に登場する ハルドラ・モルス・オリジ",
+      "date": "2026-12-09T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590021480825337",
+      "title": "📣モルス・オリジンの性能紹介！ 12/9(水) 18:00から開催されている「復刻モルス・オリジン特別召喚」に登場する ジェダル・モルス・オリジ",
+      "date": "2026-12-09T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130590021468164377",
+      "title": "📣モルス・オリジンの性能紹介！ 12/9(水) 18:00から開催されている「復刻モルス・オリジン特別召喚」に登場する アルタリア・モルス・オリ",
+      "date": "2026-12-09T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130589519804022977",
+      "title": "／ 「復刻モルス・オリジン特別召喚」開催中！ #エレスト ＼ 11周年で登場したモルス達が出現率UPで初の復刻登場！ さらに★6モンスターの出現",
+      "date": "2026-12-09T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130588763986223570",
+      "title": "／ 「モルス・オリジン」5体 攻略編成投稿キャンペーン開催‼️ ＼ ゲリラグランバトル 「アンガ・モルス・オリジン」 「ミラクロア・モルス・オリ",
+      "date": "2026-12-09T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130588512105926693",
+      "title": "／ モルス・オリジンの 復刻ゲリラグランバトル開催‼️ ＼ 2026年6月に登場した 「ハルドラ・モルス・オリジン」 「アルタリア・モルス・オリ",
+      "date": "2026-12-09T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130588277485019583",
+      "title": "／ モルス・オリジンの ゲリラグランバトルが登場‼️ ＼ 「アンガ・モルス・オリジン」 「ミラクロア・モルス・オリジン」 「ジェダル・モルス・オ",
+      "date": "2026-12-09T17:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
       "source": "official-news",
       "title": "WEBストアでお得にGET！「スペシャルクリスタルパック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/9(水)18:00にWEBストア…",
@@ -433,6 +1628,195 @@
         "公式サイト"
       ],
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20260615/header.png"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130497676332405087",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ さらに12/12(土)～12/16(水)は2倍の24個🎁🎁 12/9(水)",
+      "date": "2026-12-09T11:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130316469825327305",
+      "title": "／ 📣今日が最後の毎日ドリル❗ ＼ 📅本日12/9(水)の「毎日ドリル」は 「イベントクエスト「STAGE19 トナカイメイジー」に1回挑戦しよ",
+      "date": "2026-12-08T23:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130233803633500528",
+      "title": "武器「★5 ロートコプフ」(光属性)✨ →スキル3「ドーンフォルティッシモ」に変化！ 光属性の味方全員の攻撃をかなり大きく強化！さらに次のターン",
+      "date": "2026-12-08T17:31:31+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130233715624427589",
+      "title": "武器「★5 パッカン」(水属性)💧 →スキル3「セイクリッドビート」に変化！ 味方全体の連続攻撃スキルのダメージが150%上昇(重複あり)！さら",
+      "date": "2026-12-08T17:31:10+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130233595918983279",
+      "title": "＼スキル3がイベント武器で変化⚔️／ 「★6 聖奏のブレーメン」は、イベント「聖夜を告げる童話協奏曲」で獲得できる武器を装備することによってスキ",
+      "date": "2026-12-08T17:30:41+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130227230114820478",
+      "title": "『 🏆デイリーランキング🏆 ⚔️後半の対象モンスターはこちら⚔️』 ★6 トナカイメイジー ★6 星飾りのラプンツェル ★6 星降る童話のグリム",
+      "date": "2026-12-08T17:05:24+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130226879462527124",
+      "title": "／ 「★6 究極聖夜のエルルーンのレベルオーダーの試練 （コンテ不可）」【Hard/Very Hard】登場！ ＼ 攻撃するモンスターのLv.に",
+      "date": "2026-12-08T17:04:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130226375843844373",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第34回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 後半戦開始‼️ 報",
+      "date": "2026-12-08T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130226124277862666",
+      "title": "📣イベント応援ミッション登場 「聖夜を告げる童話協奏曲」後半スタートにあわせて「イベント応援ミッション」が始まったよ🔔 イベントステージ19をク",
+      "date": "2026-12-08T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130225895000408310",
+      "title": "／ 「聖夜を告げる童話協奏曲」 イベント後半スタート🎄 ＼ ⚔️★5武器2種が新登場！ 「★5武器 ロートコプフ」「★5武器 パッカン」を「★6",
+      "date": "2026-12-08T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2130225886846951454",
+      "title": "＼明日から始まる❗毎日💎クリスタル／ 12/9(水) 0:00から12/25(金) 23:59までは 「ログインするだけ」で毎日💎クリスタルが1",
+      "date": "2026-12-08T17:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129954099479322909",
+      "title": "／ 今日の18:00からイベント後半スタート🎄 ＼ 📅本日12/8(火)の「毎日ドリル」は 「グランバトル 「聖奏のブレーメン【Normal】」",
+      "date": "2026-12-07T23:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129864743439782352",
+      "title": "／ 「年忘れ召喚2025」開催中！ 📢★6出現率4倍！ 📢10連3回目までは200クリスタル！#エレスト ＼ さらに10連5、10回目で「未所持",
+      "date": "2026-12-07T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129863496586404131",
+      "title": "／ #エレスト 【48時間限定】 「プレイヤーEXP増量」開催！ ＼ 48時間限定で プレイヤーの獲得経験値が2倍に！ この機会に目指せ高ランク",
+      "date": "2026-12-07T17:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129591699743576216",
+      "title": "📅本日12/7(月)の「毎日ドリル」は 「グランバトル 「聖奏のブレーメン【Easy】」に1回挑戦しよう」です ご褒美は💎クリスタルx10 です",
+      "date": "2026-12-06T23:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129425602960928775",
+      "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
+      "date": "2026-12-06T12:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129229315690877408",
+      "title": "今日の宿題達成ご褒美も💎クリスタルx10 📅本日12/6(日)の「毎日ドリル」は アタックグランプリをプレイしよう」 ですっ！ アタックグランプ",
+      "date": "2026-12-05T23:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2129139968303943918",
+      "title": "／ 毎日1回限定クリスタルパック販売中‼️ #エレスト ＼ 期間中、毎日1回限定でクリスタルをお得に購入できるパックだよー‼️ ⏰12/6(日)",
+      "date": "2026-12-05T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128866927129120770",
+      "title": "📅本日12/5(土)の「毎日ドリル」は 「イベントクエスト「STAGE9 星降る童話のグリム」に1回挑戦しよう」です ご褒美は💎クリスタルx10",
+      "date": "2026-12-04T23:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128778837253349440",
+      "title": "／ 「新モンスター登場記念パック」 販売中‼️#エレスト ＼ 新モンスター登場を記念して、 クリスタル💎と育成素材などのアイテムがセットになった",
+      "date": "2026-12-04T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128778334184394822",
+      "title": "＼ #エレスト 新武器情報！／ 新登場したアリーナでも使える武器「★5 ガラスの靴」を紹介するよ！✨ 1ターン無敵🛡️と武器による5⃣連続攻撃を",
+      "date": "2026-12-04T17:08:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128777830750437850",
+      "title": "＼ #エレスト 新モンスター情報！／ 12/4(金)開催の 「選べる六星祭」に登場した、 「★6 星雪のシンデレラ」を紹介するよ！ リンクアビリ",
+      "date": "2026-12-04T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128777831102734795",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 12/4(金)開催の 「選べる六星祭」に登場中の「★6 星雪のシンデレラ」を使ってみたよ！",
+      "date": "2026-12-04T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128777579788116451",
+      "title": "／ 【★6出現率2倍！】 「選べる六星祭」開催中 ！ #エレスト ＼ 「★6モンスター」は自分で選んだモンスターのみ登場する召喚だよ✨ さらに新",
+      "date": "2026-12-04T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128777076672962717",
+      "title": "/／ 「ハートの女王ハーティア特別グランバトル」 攻略編成投稿キャンペーン開催‼️ \\＼ クリア編成をゲーム内からXに投稿で 抽選10名様に💎ク",
+      "date": "2026-12-04T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128776825270919287",
+      "title": "＼ #エレスト 新武器情報！／ アリーナでも活躍する新武器 「★5 ガラスの靴」が登場👠✨ 期間限定の「ハートの女王ハーティア特別グランバトル」",
+      "date": "2026-12-04T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128776332205056306",
+      "title": "／ #エレスト 【Xmasキャンペーン2026】 「12月の宿題ミッション」開催！ ＼ 今回はまとめ宿題クリアで【★6確定召喚券ハイパーV】がも",
+      "date": "2026-12-04T17:00:03+08:00",
+      "verifiedBy": "x-oembed"
     },
     {
       "source": "official-news",
@@ -450,6 +1834,41 @@
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20261204/header.png"
     },
     {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128685723696103836",
+      "title": "【運営より】 12/4(金)14:00 ～ 15:00頃の間、 データ最適化のため一時的にチャット機能がご利用いただけなくなります チャット以外",
+      "date": "2026-12-04T11:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128415191956070482",
+      "title": "／ 毎日1回限定クリスタルパック販売中‼️ #エレスト ＼ 期間中、毎日1回限定でクリスタルをお得に購入できるパックだよー‼️ ⏰12/6(日)",
+      "date": "2026-12-03T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128413936609636458",
+      "title": "📢12月限定未所持★6確定召喚登場✨ イベント「聖夜を告げる童話協奏曲」のイベント交換所で獲得できる「【12月限定】未所持★6確定召喚券」が使用",
+      "date": "2026-12-03T17:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128052803742642359",
+      "title": "／ 毎日1回限定クリスタルパック販売中‼️ #エレスト ＼ 期間中、毎日1回限定でクリスタルをお得に購入できるパックだよー‼️ ⏰12/6(日)",
+      "date": "2026-12-02T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128051563696476468",
+      "title": "／ Xmasキャンペーン クリスタル先行プレゼント🎄 ＼ 12/9(水)からの毎日クリスタルプレゼントに先駆けて、 【クリスタル×100】をプレ",
+      "date": "2026-12-02T17:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
       "source": "official-news",
       "title": "WEBストアでお得にクリスタルGET！「毎日1回限定クリスタルパック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/2(水)18:00にWEBストア…",
@@ -465,6 +1884,202 @@
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20240930/info_1.jpg"
     },
     {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128045813393920464",
+      "title": "武器「★5 バルトプッツァ」(闇属性)🟣 →スキル3「セレナーデクロウ」に変化！ ダメージ上限100億の最大20回連続攻撃！さらに次のターンに闇",
+      "date": "2026-12-02T16:37:13+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128045576101220708",
+      "title": "武器「★5 グラウシンメル」(光属性)✨ →スキル3「フォルテッシモベース」に変化！ 光属性の通常攻撃の威力が200%アップ(重複なし)、さらに",
+      "date": "2026-12-02T16:36:17+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128045130003444223",
+      "title": "＼スキル3がイベント武器で変化⚔️／ 「★6 聖奏のブレーメン」は、イベント「聖夜を告げる童話協奏曲」で獲得できる武器を装備することによってスキ",
+      "date": "2026-12-02T16:34:30+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128036475044581455",
+      "title": "＼開催中／ ★7グランバトル次元開扉の悪魔編で ボーナスモンスター効果を追加中✨ ⏰12/3(木)23:59まで#エレスト",
+      "date": "2026-12-02T16:00:07+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2128026308148117884",
+      "title": "編成投稿キャンペーンに参加してくれてありがとうー✨ 当選者にはチャットでメッセージを送ったから参加してくれた人は確認してね‼️#エレスト",
+      "date": "2026-12-02T15:19:43+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127779761426673945",
+      "title": "＼ #エレスト 新モンスター情報！／ イベント「聖夜を告げる童話協奏曲」で獲得できる、 「★6 聖奏のブレーメン」を紹介するよ！ 「童話・物語」",
+      "date": "2026-12-01T23:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127779761871376847",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ イベント「聖夜を告げる童話協奏曲」で獲得できる「★6 聖奏のブレーメン」を使ってみた❗ 「★6 聖奏",
+      "date": "2026-12-01T23:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127779753784713253",
+      "title": "／ 【開催】★7グランバトル「ボーナスモンスター効果追加」キャンペーン！ ＼ ★7グランバトル次元開扉の悪魔編の全ステージに、 期間限定でボーナ",
+      "date": "2026-12-01T23:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127690416707498311",
+      "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
+      "date": "2026-12-01T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127643865561620634",
+      "title": "／ 【予告】★7グランバトル「ボーナスモンスター効果追加」キャンペーン！ ＼ ★7グランバトル次元開扉の悪魔編の全ステージに、 期間限定でボーナ",
+      "date": "2026-12-01T14:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127336033603977614",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 聖夜の仲間たち・S・ドロシー」を使ってみたよ！",
+      "date": "2026-11-30T17:36:49+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127331068231709028",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 聖菓のヘンゼル＆グレーテル」を使ってみたよ！",
+      "date": "2026-11-30T17:17:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127330716489039976",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 星降る童話のグリム」と 「★6 トナカイメイジー」",
+      "date": "2026-11-30T17:15:41+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127330292687946207",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 聖菓のヘンゼル＆グレーテル」を紹介するよ！ スキルで",
+      "date": "2026-11-30T17:14:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127330040790548936",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 聖夜の仲間たち・S・ドロシー」を紹介するよ！ 水属性",
+      "date": "2026-11-30T17:13:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127329789057089700",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 トナカイメイジー」を紹介するよ！ 味方全員で追撃する",
+      "date": "2026-11-30T17:12:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127329537478324572",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 星飾りのラプンツェル」を紹介するよ！ 重複ありの増幅",
+      "date": "2026-11-30T17:11:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127329286415896837",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 星降る童話のグリム」を紹介するよ！ ブーストと通常攻",
+      "date": "2026-11-30T17:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127329034258518333",
+      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026Ⅱ」 』 「★6 聖菓のヘンゼル＆グレーテル」 「★6 聖夜の仲間たち・S・ドロシー」 ",
+      "date": "2026-11-30T17:09:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127328782440869971",
+      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026Ⅰ」 』 「★6 トナカイメイジー」 「★6 星飾りのラプンツェル」 「★5 幻奏のパイ",
+      "date": "2026-11-30T17:08:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127328530837258610",
+      "title": "🎄🎄Xmasキャンペーン2026 開催🎄🎄 本日11/30(月)より「Xmasキャンペーン2026」が始まったよ🎉 💎12/9(水)からは毎日1",
+      "date": "2026-11-30T17:07:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127328279191269669",
+      "title": "／ 「★6 究極聖夜のエルルーンのレベルオーダーの試練」開催中！#エレスト ＼ 攻撃するモンスターのLv.によって、 最終ダメージが変化する特殊",
+      "date": "2026-11-30T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127328195750101411",
+      "title": "『 🏆デイリーランキング🏆 ⚔️前半の対象モンスターはこちら⚔️』 ★6 トナカイメイジー ★6 星飾りのラプンツェル ★6 星降る童話のグリム",
+      "date": "2026-11-30T17:05:40+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127327776629723527",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第33回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【💧水",
+      "date": "2026-11-30T17:04:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127327524816670815",
+      "title": "／ ✨️「聖夜を告げる童話協奏曲」 攻略編成投稿キャンペーン開催‼️ ＼ イベントグランバトルの 【サイレントナイト・メルセゲル】 【聖歌隊長ナ",
+      "date": "2026-11-30T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127327273191608529",
+      "title": "🎄イベント「聖夜を告げる童話協奏曲」開催記念 チャレンジミッション！ ミッションクリアで「★6 聖奏のブレーメン」や「★5武器」、「マスターベリ",
+      "date": "2026-11-30T17:02:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127327021420397032",
+      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026」 』 「★6 星降る童話のグリム」 「★6 トナカイメイジー」 「★6 星飾りのラプン",
+      "date": "2026-11-30T17:01:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127326778863636596",
+      "title": "🎄聖夜の協奏曲、開幕🎄 「聖夜を告げる童話協奏曲」開幕！ ページをめくれば、そこは鈴の音が遠くに響くまっしろな雪の世界―― ひとりの少女が出会う",
+      "date": "2026-11-30T17:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
       "source": "official-news",
       "title": "WEBストア限定でよりお得なパックも登場！「期間限定クリスタルパック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 11/30(月)18:00にWEBスト…",
@@ -478,6 +2093,272 @@
         "公式サイト"
       ],
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20250731/info_1.png"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2127054983321317578",
+      "title": "／ ログインするだけで 新★6「聖奏のブレーメン」が手に入る‼️ ＼ 「聖夜を告げる童話協奏曲」開催記念ログインボーナスがスタート🎄 クリスタル",
+      "date": "2026-11-29T23:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126978451471216977",
+      "title": "/／ 11月29日(日) 全国大会 開始は19:00から！ \\＼ 🏆栄光の座を勝ち取るのは 果たして誰か――！？🔥#エレスト",
+      "date": "2026-11-29T17:55:54+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126971934315520199",
+      "title": "／ ページをめくれば、そこは鈴の音が響く雪の世界…！🎄 ＼#エレスト 新イベント 「聖夜を告げる童話協奏曲」 いよいよ明日11/30(月)18:",
+      "date": "2026-11-29T17:30:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126965640288522618",
+      "title": "／ 「ブラックフライデー特別召喚」まもなく終了！ ⚡★6出現率3倍！ ⚡10連召喚1回目と6回目は150クリスタル！ ⚡10連召喚5回目で★6確",
+      "date": "2026-11-29T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126965136774889585",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ」 開催予告！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【💧水属性のマナ",
+      "date": "2026-11-29T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126888884072030225",
+      "title": "／ 「特別編開催記念！アタックグランプリ応援召喚」まもなく終了！ ⚔️★6出現率2倍！ ⚔️初回10連は200クリスタル！#エレスト ＼ 「★6",
+      "date": "2026-11-29T12:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126632204352778709",
+      "title": "本日21時から！#エレスト宣伝大使 のVTuberちゃんるあ(@chanluuua)さんが #エレスト のゲーム配信を行うよー！ 今日の配信では",
+      "date": "2026-11-28T19:00:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126603252141838715",
+      "title": "／ 「新・精霊祭」まもなく終了！ #エレスト ＼ アリーナで活躍するモンスターをGETするチャンス🎵 この機会をお見逃しなく👀✨ ⏰11/30(",
+      "date": "2026-11-28T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126526496080851231",
+      "title": "／ まもなく販売終了‼️#エレスト 「ブラックフライデーパック」 ＼ 厳選されたアリーナ向け★6モンスター×4体と、★6確定召喚券などのアイテム",
+      "date": "2026-11-28T12:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126330222886740039",
+      "title": "＼🎉生放送アフターパーティ開催🎉／ エレスト生放送をご視聴いただき、ありがとうございます 生放送終了後から次のイベントまで【生放送アフターパーテ",
+      "date": "2026-11-27T23:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126314256199303348",
+      "title": "#エレスト宣伝大使 のVTuber武良崎ゆき(@Yuki_Murasakii)さんが #エレスト のゲーム配信中だよ✨ 👇配信はコチラから🐱#む",
+      "date": "2026-11-27T21:56:38+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126310703258861789",
+      "title": "#エレスト 生放送Vol.160のご視聴ありがとうー‼️ 放送を記念して合計クリスタル💎670個や生放送交換券などを配布したよ✨ プレゼントボッ",
+      "date": "2026-11-27T21:42:31+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126308331656782183",
+      "title": "次回のエレスト公式生放送vol.161は… 12月末頃に放送予定！ 次回の生放送もお楽しみに🎵#エレスト",
+      "date": "2026-11-27T21:33:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126294038634758501",
+      "title": "＼🎫お得なWEBストア情報 #エレスト🎫／ WEBストアでは継続クリスタルパックがさらにお得に買えるよ✨ WEBストアはPayPay、paidy",
+      "date": "2026-11-27T20:36:18+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126293875195326539",
+      "title": "＼📣チームイベント予告 #エレスト📣／ 12月は「クロスロワイヤル」の開催が決定🎵",
+      "date": "2026-11-27T20:35:39+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126293721826361361",
+      "title": "＼📣エレスト超大感謝祭2027 #エレスト📣／ エレストAndroid版リリース12周年記念✨ 前夜祭、第１弾、第２弾、後夜祭と怒涛の４連弾で開",
+      "date": "2026-11-27T20:35:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126290266990755962",
+      "title": "＼📣Xmasキャンペーン2026情報 #エレスト📣／ 毎日無料アビリティカード10連召喚を開催！ さらにプレイヤーEXPが２倍になるキャンペーン",
+      "date": "2026-11-27T20:21:18+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126290014606860349",
+      "title": "＼📣Xmasキャンペーン2026情報 #エレスト📣／ 12/9(水) 0:00～クリスマスの12/25(金)までログインすると毎日クリスタルをプ",
+      "date": "2026-11-27T20:20:18+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126289855382782368",
+      "title": "＼📣新たなキャンペーン情報 #エレスト📣／ 「Xmasキャンペーン2026」開催！",
+      "date": "2026-11-27T20:19:40+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126288972003565920",
+      "title": "＼📣新たな真究極モンスター情報 #エレスト📣／ 「★5 真究極アラジン」が登場✨",
+      "date": "2026-11-27T20:16:10+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126288766218407974",
+      "title": "＼📣新たな究極融合モンスター情報 #エレスト📣／ 「★6 究極聖夜のイーディス」「★6 究極聖夜のロリーナ」が登場✨",
+      "date": "2026-11-27T20:15:21+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126286158015725993",
+      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 トナカイメイジー」",
+      "date": "2026-11-27T20:04:59+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126284429907898537",
+      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 星降る童話のグリム」",
+      "date": "2026-11-27T19:58:07+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126282936957997297",
+      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 星飾りのラプンツェル」",
+      "date": "2026-11-27T19:52:11+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126280734398910733",
+      "title": "🟣新たな流星祭モンスター情報 #エレスト🟣 「★6 聖菓のヘンゼル＆グレーテル」",
+      "date": "2026-11-27T19:43:26+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126279023051612387",
+      "title": "🔵新たな流星祭モンスター情報 #エレスト🔵 「★6 聖夜の仲間たち・S・ドロシー」",
+      "date": "2026-11-27T19:36:38+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126278843573117102",
+      "title": "🔵新たな流星祭モンスター情報 #エレスト🔵 「★5 幻奏のパイドパイパー」",
+      "date": "2026-11-27T19:35:55+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126275555171713125",
+      "title": "＼📣新たなイベントキャンペーン情報 #エレスト📣／ クリスタルが合計100個GETできるイベント開催記念ログインボーナスや、豪華育成アイテムが手",
+      "date": "2026-11-27T19:22:51+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126275307116326973",
+      "title": "＼✨新イベント情報② #エレスト✨／ イベントステージを進めてグランバトルに挑戦！ 「★6 聖奏のブレーメン」や 育成アイテムをGETしよう",
+      "date": "2026-11-27T19:21:52+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126273738190754155",
+      "title": "＼✨新イベント情報① #エレスト✨／ 「聖夜を告げる童話協奏曲（ホーリーナイト・グリムコンチェルト）」開催！",
+      "date": "2026-11-27T19:15:38+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126272416615997737",
+      "title": "長野エレスト宣伝大使VTuber かしこまりさん 岡山エレスト宣伝大使VTuber 姉崎ユキミさん 今月ついにゲーム内に実装された、超HOTな宣",
+      "date": "2026-11-27T19:10:23+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126271178415485357",
+      "title": "『 Studio Z公式 #エレスト 生放送 vol.160 』 🎥放送開始！ Xでもリアルタイムで情報発信をしていくよ✨",
+      "date": "2026-11-27T19:05:27+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2126269790436372784",
+      "title": "Studio Z公式エレスト公式生放送 vol.160",
+      "date": "2026-11-27T18:59:56+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2125914966465142926",
+      "title": "本日21時30分から！#エレスト宣伝大使 のVTuber月詠サキ(@72525Osaka2)さんが #エレスト のゲーム配信を行うよー！ 今日の",
+      "date": "2026-11-26T19:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2125880455912403368",
+      "title": "ねえ、見て見てー✨ すごいでしょ‼️ 詳細は明日の生放送をチェックしてね！#エレスト 生放送 vol.160 ⏰11月27日(金)20時頃から放",
+      "date": "2026-11-26T17:12:52+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2125878476695887931",
+      "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
+      "date": "2026-11-26T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2125877238486757466",
+      "title": "🏵️収穫祭に祈りを込めて🏵️ 11月開催のキャンペーン「🎑秋の夜長の収穫祭」にご参加いただき、ありがとうございました❗ みなさんへの感謝を込めて",
+      "date": "2026-11-26T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2125877235458453746",
+      "title": "🏵️Harvest～収穫の時～🏵️ Harvest～実りの時～アンケートで投票数が最も多かったアイテムをプレゼント 実りの時3回目にみんなが選ん",
+      "date": "2026-11-26T17:00:04+08:00",
+      "verifiedBy": "x-oembed"
     },
     {
       "source": "official-news",
