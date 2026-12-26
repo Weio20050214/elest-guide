@@ -215,6 +215,22 @@
         onProgress?.(5+Math.round(45*++count/sheets.length),"載入頭像圖庫（"+count+"/"+sheets.length+"）…");
       }));
       const {extra:forms,partial}=await extras;
+      // Some assist portraits are embedded directly in the guide outside DB.mp.
+      for(const id of Object.keys(ASM)){
+        if(DB.mp[id]!==undefined || forms.has(id))continue;
+        const src=B().mi(id).match(/src="(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/)?.[1];
+        if(!src)continue;
+        try{
+          const icon=await loadImage(src),img=document.createElement('canvas');
+          img.width=img.height=56;
+          const ctx=img.getContext('2d');
+          ctx.imageSmoothingQuality='high';
+          // No.5081 uses a tightly cropped 96px icon with an off-center ring.
+          if(id==='k5081')ctx.drawImage(icon,-7,-5,116,116,0,0,56,56);
+          else ctx.drawImage(icon,0,0,56,56);
+          forms.set(id,{img,parent:id,species:id==='k5081'?2:0});
+        }catch{}
+      }
       const mKeys = Object.keys(DB.mp).filter(id=>CM[id]||ASM[id]).concat([...forms.keys()]);
       const mRgb = new Float32Array(inventoryOnly?0:mKeys.length * RGB_DIM_M);
       const mEdge = new Float32Array(inventoryOnly?0:mKeys.length * EDGE_DIM_M);
@@ -1272,6 +1288,7 @@
       '  <div class="sc-ft" id="sc-ft">',
       '    <div class="sc-ft-st" id="sc-ft-st">上傳截圖後點「免費圖示比對」或「Gemini AI 辨識」</div>',
       '    <div class="sc-row" id="sc-ft-acts">',
+      '      <button type="button" class="sc-btn" id="sc-sel-all" style="display:none">全部勾選</button>',
       '      <button type="button" class="sc-btn" id="sc-sel-new" style="display:none">勾選新項目（略過待確認）</button>',
       '      <button type="button" class="sc-btn" id="sc-sel-none" style="display:none">取消全選</button>',
       '      <button type="button" class="sc-btn ok" id="sc-apply-btn" style="display:none">一鍵標記並同步雲端（+0 項）</button>',
@@ -1654,26 +1671,31 @@
 
   function updateFooterApply() {
     const stEl = document.getElementById("sc-ft-st");
+    const bAll = document.getElementById("sc-sel-all");
     const bNew = document.getElementById("sc-sel-new");
     const bNone = document.getElementById("sc-sel-none");
     const bApp = document.getElementById("sc-apply-btn");
     if (!stEl || !bApp) return;
     if (ST.tab === "batch") {
-      bNew.style.display = "none"; bNone.style.display = "none"; bApp.style.display = "none";
+      bAll.style.display = bNew.style.display = "none"; bNone.style.display = "none"; bApp.style.display = "none";
       stEl.textContent = "大頭像連點模式：每次點擊都會立即存檔並自動同步至 Google 雲端";
       return;
     }
     if (!ST.results.length) {
-      bNew.style.display = "none"; bNone.style.display = "none"; bApp.style.display = "none";
+      bAll.style.display = bNew.style.display = "none"; bNone.style.display = "none"; bApp.style.display = "none";
       const status = document.getElementById("sc-status");
       stEl.textContent = status?.textContent ? "沒有符合項目，請查看辨識提示。" : ST.images.length ? "已載入 " + ST.images.length + " 張截圖，請點「免費圖示比對」或「Gemini AI 辨識」" : "上傳截圖後點「免費圖示比對」或「Gemini AI 辨識」";
       return;
     }
     const checkedCount = ST.results.filter((r) => r.checked).length;
+    const eligible=ST.results.filter(r=>!r.candidates[r.pickIdx].reference);
+    const pending=eligible.filter(r=>r.checked && (r.candidates[r.pickIdx].review || r.candidates[r.pickIdx].earlier)).length;
+    bAll.style.display = "";
+    bAll.disabled = checkedCount===eligible.length;
     bNew.style.display = ""; bNone.style.display = ""; bApp.style.display = "";
     bApp.disabled = checkedCount === 0;
     bApp.textContent = "一鍵標記並同步雲端（+" + checkedCount + " 項）";
-    stEl.textContent = "已勾選 " + checkedCount + " / " + ST.results.length + " 項待套用";
+    stEl.textContent = "已勾選 " + checkedCount + " / " + eligible.length + " 項可套用" + (pending?" · 含 "+pending+" 項待確認":"") + (eligible.length<ST.results.length?" · "+(ST.results.length-eligible.length)+" 項僅供核對":"");
   }
 
   function applyCheckedResults() {
@@ -1922,6 +1944,10 @@
       renderReviewList();
     });
 
+    document.getElementById("sc-sel-all").addEventListener("click", () => {
+      for(const r of ST.results)r.checked=!r.candidates[r.pickIdx].reference;
+      renderReviewList();
+    });
     document.getElementById("sc-sel-new").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = !r.candidates[r.pickIdx].earlier && !r.candidates[r.pickIdx].reference && !r.candidates[r.pickIdx].review && !isItemCurrentlyOwned(r.candidates[r.pickIdx]); }); renderReviewList(); });
     document.getElementById("sc-sel-none").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = false; }); renderReviewList(); });
     document.getElementById("sc-apply-btn").addEventListener("click", applyCheckedResults);
