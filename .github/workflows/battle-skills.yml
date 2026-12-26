@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/mp_scan.py']
+    paths: ["scripts/mp_scan.py","public/assets/db.v9.js"]
 permissions:
   contents: write
 concurrency: battle-skill-index
@@ -19,7 +19,7 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f public/assets/battle-skills.json
+          git add -f public/assets/battle-engine.v2.json
           if ! git diff --cached --quiet; then
             git commit -m 'Index official MP conditions and skill triggers'
             git pull --rebase origin main
