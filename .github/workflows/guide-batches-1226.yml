@@ -1,0 +1,23 @@
+name: 第一批 · 進化頭像與流暢度
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/guide-batches-1226.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  hosting:
+    if: github.event.before == 'fa42500d449abb0d51cf0900762c15f0c26f00a2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
