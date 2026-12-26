@@ -159,6 +159,10 @@
       const mRgb = new Float32Array(mKeys.length * RGB_DIM_M);
       const mEdge = new Float32Array(mKeys.length * EDGE_DIM_M);
       const mMeta = new Array(mKeys.length);
+      const faceCanvas = document.createElement("canvas");
+      faceCanvas.width=faceCanvas.height=16;
+      const faceCtx=faceCanvas.getContext("2d",{willReadFrequently:true});
+      const faces=new Float32Array(mKeys.length*220);
 
       for (let i = 0; i < mKeys.length; i++) {
         const id = mKeys[i];
@@ -168,6 +172,7 @@
         const cx = (q % 28) * 56;
         const cy = ((q / 28) | 0) * 56;
         const feat = extractFeaturesFromRect(loaded[sheetName], cx, cy, 56, 56, false);
+        faces.set(faceVector(faceCtx,loaded[sheetName],cx,cy,56),i*220);
         mRgb.set(feat.rgb, i * RGB_DIM_M);
         mEdge.set(feat.edge, i * EDGE_DIM_M);
         const ch = CM[id];
@@ -210,7 +215,7 @@
       }
 
       if (onProgress) onProgress(100, "視覺索引建置完成！");
-      SPRITE_INDEX = { mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
+      SPRITE_INDEX = { faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
       return SPRITE_INDEX;
     })();
 
@@ -223,6 +228,7 @@
   }
 
   function matchTileAgainstIndex(index, sourceImg, box, scope) {
+    if (box.inventory && scope !== "weapon") return matchInventory(index,sourceImg,box);
     const candidates = [];
     if (scope !== "weapon") {
       const feat = extractFeaturesFromRect(sourceImg, box.x, box.y, box.w, box.h, false);
@@ -334,9 +340,114 @@
     };
   }
 
+  // Four-column monster inventory. Match the Lv glyph and NEW separately
+  // so scrolling and sorting do not change which slots are selected.
+  function inventoryGrid(img, width, height) {
+    const scale = width / 709, h = Math.round(height / scale);
+    if (h < 220 || h > 3600) return null;
+    const cv = document.createElement("canvas");
+    cv.width = 709; cv.height = h;
+    const ctx = cv.getContext("2d");
+    ctx.drawImage(img,0,0,709,h);
+    const pixels = ctx.getImageData(0,0,709,h).data;
+    const white = new Uint8Array(709*h), bright = new Uint8Array(709*h);
+    for(let i=0,j=0;i<white.length;i++,j+=4){
+      const r=pixels[j],g=pixels[j+1],b=pixels[j+2];
+      white[i]=r>150 && g>150 && b>150;
+      bright[i]=r>170 && g>138 && r+10>b;
+    }
+    const lvOn=[[-43,60],[-43,63],[-43,66],[-43,69],[-43,71],[-39,71],[-33,64],[-32,66],[-31,69],[-30,70],[-28,67]];
+    const lvOff=[[-39,60],[-39,65],[-39,68],[-35,60],[-30,61],[-29,63],[-35,68],[-35,70],[-26,70],[-30,73],[-43,74]];
+    const goldOn=[[-15,3],[-15,17],[1,5],[1,18],[13,4],[13,17],[20,3],[20,20],[33,3],[38,18],[47,4],[50,18],[58,3]];
+    const goldOff=[[-7,4],[-9,18],[7,4],[7,17],[25,7],[26,16],[41,4],[54,4],[46,18],[61,16],[17,-2],[3,25]];
+    for(const list of [lvOn,lvOff,goldOn,goldOff])
+      list.forEach(([dx,dy],i)=>list[i]=dx+709*dy);
+    function score(mask,base,on,off) {
+      let n=0;
+      for(let i=0;i<on.length;i++) n+=mask[base+on[i]];
+      for(let i=0;i<off.length;i++) n+=1-mask[base+off[i]];
+      return n;
+    }
+    const rows=[];
+    for(let y=70;y<h-75;y++){
+      let sum=0;
+      const cells=[];
+      for(let col=0;col<4;col++){
+        const x=138+145*col;
+        let best=0;
+        for(let dx=-2;dx<=2;dx++) best=Math.max(best,score(white,y*709+x+dx,lvOn,lvOff));
+        if(best>=17) cells.push(x);
+        sum+=best;
+      }
+      if(cells.length<3 || sum<72) continue;
+      const prev=rows[rows.length-1];
+      if(prev && y-prev.y<120){
+        if(prev.sum>=sum) continue;
+        rows.pop();
+      }
+      rows.push({y,sum,cells});
+    }
+    const boxes=[];
+    for(const {y,cells} of rows) for(const x of cells) {
+      let best=0;
+      for(let dy=-4;dy<=4;dy++) for(let dx=-3;dx<=3;dx++)
+        best=Math.max(best,score(bright,(y-67+dy)*709+x+dx,goldOn,goldOff));
+      boxes.push({x:(x-66)*scale,y:(y-66)*scale,w:132*scale,h:132*scale,inventory:true,isNew:best>=22});
+    }
+    if(!boxes.length) return null;
+    return {boxes,detectedMode:"box",tune:{cols:4,marginX:9,topPct:Math.round((rows[0].y-66)*100/h),botPct:Math.round((rows.at(-1).y+66)*100/h),rowPitch:1.08}};
+  }
+
+  // Ignore overlapping rarity, element, skill and level labels.
+  function faceVector(ctx, img, x, y, size) {
+    ctx.clearRect(0,0,16,16);
+    ctx.drawImage(img,x,y,size,size,0,0,16,16);
+    const p=ctx.getImageData(0,0,16,16).data;
+    const v=new Float32Array(220);
+    let sum=0,n=0;
+    for(let row=4;row<13;row++) for(let col=4;col<12;col++)
+      for(let c=0;c<3;c++) sum+=(v[n++]=p[(row*16+col)*4+c]);
+    for(let i=0;i<n;i++) v[216+i%3]+=v[i]/72;
+    let norm=0;
+    for(let i=0;i<n;i++){v[i]-=sum/n;norm+=v[i]*v[i];}
+    v[219]=Math.sqrt(norm/n);
+    norm=Math.sqrt(norm)||1;
+    for(let i=0;i<n;i++) v[i]/=norm;
+    return v;
+  }
+
+  function matchInventory(index,img,box) {
+    const {faceCtx,faces,mMeta}=index;
+    const queries=[64,68].map(radius=>{
+      const size=box.w*radius/66;
+      return faceVector(faceCtx,img,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size);
+    });
+    const top=[];
+    for(let i=0;i<mMeta.length;i++){
+      let best=-1;
+      for(const q of queries) {
+        const offset=i*q.length;
+        let correlation=0, colorError=0;
+        for(let k=0;k<216;k++) correlation+=q[k]*faces[offset+k];
+        for(let k=216;k<220;k++) colorError+=(q[k]-faces[offset+k])**2;
+        best=Math.max(best,correlation-Math.max(0,Math.sqrt(colorError)-14)/240);
+      }
+      if(best<0.30 || (top.length===3 && best<=top[2].score)) continue;
+      top.push({...mMeta[i],score:best,conf:Math.min(99,Math.round(100*best))});
+      top.sort((a,b)=>b.score-a.score);
+      if(top.length>3) top.pop();
+    }
+    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<80 || c.conf-(top[1]?.conf||0)<9;
+    return top;
+  }
+
   function detectGridTiles(img, mode, customTune) {
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
+    if(!customTune && (mode==="auto" || mode==="box")){
+      const grid=inventoryGrid(img,natW,natH);
+      if(grid) return grid;
+    }
     const aspect = natH / Math.max(1, natW);
 
     const scale = Math.min(1, 360 / natW);
@@ -596,7 +707,7 @@
     ctx.font = "bold 12px sans-serif";
     boxes.forEach((b, idx) => {
       const x = b.x * scale, y = b.y * scale, w = b.w * scale, h = b.h * scale;
-      ctx.strokeStyle = "#35d065";
+      ctx.strokeStyle = b.isNew ? "#ffce48" : "#35d065";
       ctx.strokeRect(x, y, w, h);
       ctx.fillStyle = "rgba(26,102,48,0.85)";
       ctx.fillRect(x, y, 20, 15);
@@ -850,6 +961,7 @@
       '        </div>',
       '        <div class="sc-act-bar">',
       '          <button type="button" class="sc-btn pri" id="sc-run-free" disabled>🔍 免費圖示比對（免 Key）</button>',
+      '          <button type="button" class="sc-btn pri" id="sc-run-new" disabled>只辨識 NEW（免 Key）</button>',
       '          <button type="button" class="sc-btn ai" id="sc-run-ai" disabled>✨ Gemini AI 辨識（詳細頁／型態／突破）</button>',
       '          <button type="button" class="sc-btn" id="sc-clear-imgs" style="margin-left:auto" disabled>清除全部截圖</button>',
       '        </div>',
@@ -901,7 +1013,7 @@
       '  <div class="sc-ft" id="sc-ft">',
       '    <div class="sc-ft-st" id="sc-ft-st">上傳截圖後點「免費圖示比對」或「Gemini AI 辨識」</div>',
       '    <div class="sc-row" id="sc-ft-acts">',
-      '      <button type="button" class="sc-btn" id="sc-sel-new" style="display:none">全選新項目</button>',
+      '      <button type="button" class="sc-btn" id="sc-sel-new" style="display:none">勾選新項目（略過待確認）</button>',
       '      <button type="button" class="sc-btn" id="sc-sel-none" style="display:none">取消全選</button>',
       '      <button type="button" class="sc-btn ok" id="sc-apply-btn" style="display:none">一鍵標記並同步雲端（+0 項）</button>',
       '    </div>',
@@ -954,6 +1066,7 @@
     const bAi = document.getElementById("sc-run-ai");
     const bClr = document.getElementById("sc-clear-imgs");
     if (bFree) bFree.disabled = !has;
+    document.getElementById("sc-run-new").disabled = !has || ST.scope==="weapon";
     if (bAi) bAi.disabled = !has;
     if (bClr) bClr.disabled = !has;
     document.getElementById("sc-rev-wrap").inert = scanning;
@@ -996,7 +1109,7 @@
       const colOpts = [4, 5, 6].map((c) => '<option value="' + c + '" ' + (im.tune.cols == c ? "selected" : "") + '>' + c + ' 欄</option>').join("");
       return '<div class="sc-img-card" data-imgid="' + im.id + '">' +
         '<div class="sc-img-hd"><span class="sc-img-nm" title="' + esc(im.name) + '">#' + (idx + 1) + ' ' + esc(im.name) + '</span>' +
-        '<span class="sc-badge hi">偵測 ' + im.boxes.length + ' 格</span>' +
+        '<span class="sc-badge hi">偵測 ' + im.boxes.length + ' 格' + (im.boxes.some(b=>b.isNew) ? ' · NEW ' + im.boxes.filter(b=>b.isNew).length : '') + '</span>' +
         '<button type="button" class="sc-img-rm" data-rmimg="' + im.id + '">移除</button></div>' +
         '<canvas class="sc-img-cv" id="cv_' + im.id + '"></canvas>' +
         '<details class="sc-tune"><summary>微調切格（' + im.tune.cols + '欄・上' + im.tune.topPct + '%～下' + im.tune.botPct + '%）</summary>' +
@@ -1028,12 +1141,19 @@
     return cand.kind === "weapon" ? wi(cand.baseId) : mi(cand.formId || cand.id || cand.baseId);
   }
 
-  async function runFreeSpriteMatch() {
+  async function runFreeSpriteMatch(onlyNew) {
     if (!ST.images.length) return;
     if (scanning) return;
     scanning = true; report(""); updateScanButtons();
     if (!ST.results.length) document.getElementById("sc-rev-wrap").textContent = "";
     try {
+      const newCount=ST.images.reduce((n,im)=>n+im.boxes.filter(b=>b.isNew).length,0);
+      if(onlyNew && !newCount){
+        ST.results=[];
+        report("找不到 NEW 標記。請用「自動偵測」上傳保留完整寬度的四欄怪物一覽，或改用免費圖示比對。");
+        renderReviewList();
+        return;
+      }
       const index = await ensureSpriteIndex((pct, txt) => setProgress(pct * 0.65, txt));
       const rawResults = [];
       let totalBoxes = 0;
@@ -1047,6 +1167,7 @@
           totalBoxes += im.boxes.length;
         }
         for (const box of im.boxes) {
+          if(onlyNew && !box.isNew) continue;
           const cands = matchTileAgainstIndex(index, im.img, box, ST.scope);
           if (cands.length) {
             const top = cands[0];
@@ -1058,14 +1179,15 @@
               cropUrl: makeCropDataUrl(im.img, box),
               candidates: cands,
               pickIdx: 0,
-              checked: top.conf >= 52 && !owned,
+              checked: !owned && (box.inventory ? !top.review : top.conf>=52),
+              isNew: !!box.isNew,
               formId: top.formId || top.baseId,
               weaponStage: top.kind === "weapon" ? 1 : null,
               isAi: false,
             });
           }
           done++;
-          if (done % 10 === 0) {
+          if (done % 3 === 0) {
             setProgress(65 + (done / Math.max(1, totalBoxes)) * 35, "比對截圖頭像中（" + done + "/" + totalBoxes + "）…");
             await new Promise((r) => setTimeout(r, 0));
           }
@@ -1075,7 +1197,7 @@
       const seen = new Map();
       for (const r of rawResults) {
         const top = r.candidates[0];
-        const key = top.kind + ":" + top.baseId + ":" + (top.formId || "");
+        const key = top.review ? "review:" + r.uid : top.kind + ":" + top.baseId + ":" + (top.formId || "");
         if (seen.has(key)) {
           const prev = seen.get(key);
           if (top.conf > prev.candidates[0].conf) {
@@ -1088,7 +1210,9 @@
         }
       }
       ST.results = dedup;
-      if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
+      if(onlyNew) report("偵測到 " + newCount + " 格 NEW，比對出 " + dedup.length + " 個候選。請核對頭像後再套用。");
+      else if(dedup.some(r=>r.candidates[0].review)) report("標示「待確認」的候選未勾選，請核對截圖與圖鑑頭像。相似度僅供參考。");
+      else if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
       setProgress(null);
       renderReviewList();
     } catch (err) {
@@ -1143,7 +1267,7 @@
           }
           continue;
         }
-        if (!items.length) notes.push(label + "沒讀到名稱或編號。只有頭像的 BOX 請按「免費圖示比對」，或改傳有日文名稱的詳細頁。");
+        if (!items.length) notes.push(label + "沒讀到名稱或編號。只有頭像的 BOX 請按「免費圖示比對」或「只辨識 NEW」，或改傳有日文名稱的詳細頁。");
         const missing = [];
         for (const it of items) {
           const cands = matchAiItemToDb(it);
@@ -1196,8 +1320,8 @@
       const c = r.candidates[r.pickIdx];
       const owned = isItemCurrentlyOwned(c);
       const kindLbl = c.kind === "character" ? "角色" : c.kind === "assist" ? "助攻" : "武器";
-      const confCls = r.isAi ? "ai" : c.conf >= 72 ? "hi" : c.conf >= 52 ? "md" : "lo";
-      const confTxt = r.isAi ? "AI 辨識 " + c.conf + "%" : (c.conf >= 72 ? "高 " : c.conf >= 52 ? "中 " : "低 ") + c.conf + "%";
+      const confCls = c.review ? "md" : r.isAi ? "ai" : c.conf >= 72 ? "hi" : c.conf >= 52 ? "md" : "lo";
+      const confTxt = c.review ? (r.isNew?"NEW · ":"")+"待確認 "+c.conf+"%" : r.isNew ? "NEW · 相似度 " + c.conf + "%" : r.isAi ? "AI 辨識 " + c.conf + "%" : (c.conf >= 72 ? "高 " : c.conf >= 52 ? "中 " : "低 ") + c.conf + "%";
       let extraCtrl = "";
       if (c.kind === "character") {
         const ch = CB[c.baseId];
@@ -1386,10 +1510,12 @@
       const b = e.target.closest("[data-scscope]");
       if (!b) return;
       ST.scope = b.dataset.scscope;
+      updateScanButtons();
       document.querySelectorAll("[data-scscope]").forEach((x) => x.classList.toggle("on", x.dataset.scscope === ST.scope));
     });
 
-    document.getElementById("sc-run-free").addEventListener("click", runFreeSpriteMatch);
+    document.getElementById("sc-run-free").addEventListener("click", () => runFreeSpriteMatch(false));
+    document.getElementById("sc-run-new").addEventListener("click", () => runFreeSpriteMatch(true));
     document.getElementById("sc-run-ai").addEventListener("click", runGeminiAiMatch);
     document.getElementById("sc-clear-imgs").addEventListener("click", () => {
       ST.images.forEach((im) => URL.revokeObjectURL(im.url));
@@ -1490,7 +1616,7 @@
       renderReviewList();
     });
 
-    document.getElementById("sc-sel-new").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = !isItemCurrentlyOwned(r.candidates[r.pickIdx]); }); renderReviewList(); });
+    document.getElementById("sc-sel-new").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = !r.candidates[r.pickIdx].review && !isItemCurrentlyOwned(r.candidates[r.pickIdx]); }); renderReviewList(); });
     document.getElementById("sc-sel-none").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = false; }); renderReviewList(); });
     document.getElementById("sc-apply-btn").addEventListener("click", applyCheckedResults);
 
