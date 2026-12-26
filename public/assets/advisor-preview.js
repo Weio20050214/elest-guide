@@ -45,6 +45,11 @@ body [data-coach]{margin:10px 0 2px;background:#792e26!important;color:#fff2cf!i
 #mentor .entry small{margin-top:4px;font-size:.8rem}
 #mentor .stageCard em{font:700 12px serif;color:#8e3325;flex:none;border:1px solid #ac5642;border-radius:5px;padding:3px}
 #mentor .sigil{display:grid;place-items:center;flex:none;width:65px;height:65px;border:2px solid #ba9145;outline:1px solid #5c3718;border-radius:12px;background:radial-gradient(#b9814d,#372015);overflow:hidden}
+#mentor .popular{padding:9px;gap:10px}
+#mentor .popular .sigil{width:56px;height:56px;pointer-events:none}
+#mentor .popular .sigil img{width:100%;height:100%}
+#mentor .popular .sigil .ic{--s:53px}
+#mentor .popular .entry{font-size:.95rem}
 #mentor .sigil .ic{--s:62px;margin:0}
 #mentor .floor{color:#ffe5a3;font:bold 14px Georgia;text-align:center}
 #mentor .stageHero{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:120px;padding:12px 16px;background:radial-gradient(circle at 83% 50%,#c28f48,transparent 42%),linear-gradient(110deg,#381b19,#763527);border:3px double #edc37c;border-radius:12px;color:#ffdb94;overflow:hidden;margin-bottom:6px}
@@ -224,7 +229,7 @@ function raid(){
  (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 人工核對樣本 · 依角色準備成本排序，未驗證通關。</small>'+'<small>左右滑動比較隊伍 · 點圖看完整裝備</small><div class="photos">'+list.map(card).join('')+'</div>':'<small>這次抽樣沒有對應貼文。</small>')+
  '<div class="row">'+btn('hard',hard?'✓ 高難關卡 · 點此移除':'＋ 加入高難關卡',hard?'on':'')+'</div>'+
  (hard?'<b>我的實戰</b>'+row('res',states,r.result)+'<small>'+(r.result!=null?'已記錄「'+states[r.result]+'」 · 僅此預覽裝置':'僅記在此預覽裝置')+'</small>'+(r.result===2?op('team','卡在哪裡？','用範例水隊試試換位診斷'):''):'')+
- (s?more('站內紀錄常見角色',s.u.slice(0,4).map(([i,c])=>op('id'+i,esc(N(i)),c+' 次 · '+(CM[i]?.o?'持有':'未標持有'))).join('')):'<small>站內尚無完整關卡資料，敵方數值與掉落待補。</small>')
+ (s?more('站內紀錄常見角色',s.u.slice(0,4).map(([i,c])=>btn('id'+i,badge({id:i})+'<span class="entry"><b>'+esc(N(i))+'</b><small>'+c+' 次 · '+(CM[i]?.o?'持有':'未標持有')+'</small></span>','option popular')).join('')):'<small>站內尚無完整關卡資料，敵方數值與掉落待補。</small>')
 }
 function team(){
  const team=ids.slice();if(speed)team[2]=fast
@@ -285,5 +290,15 @@ d.onclick=e=>{
  else page=k
  render()
 }
-if(new URLSearchParams(location.search).get('coach')==='1'){open();page='raid';render()}
+const params=new URLSearchParams(location.search)
+if(params.get('coach')==='1'){
+ open();page='raid'
+ const boss=params.get('popular'),target=boss&&catalog.find(x=>x.s?.b===boss&&x.s.u.length)
+ if(target){n=target.i;page='detail'}
+ render()
+ if(target){
+  const box=d.querySelector('.popular')?.closest('details')
+  if(box){box.open=true;requestAnimationFrame(()=>{d.scrollTop=d.scrollHeight})}
+ }
+}
 })()
