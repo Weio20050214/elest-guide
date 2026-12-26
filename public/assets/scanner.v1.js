@@ -134,8 +134,9 @@
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("無法載入精靈圖：" + url));
+      const timer=setTimeout(()=>{img.src="";reject(new Error("圖集載入逾時"));},30000);
+      img.onload = () => {clearTimeout(timer);resolve(img)};
+      img.onerror = () => {clearTimeout(timer);reject(new Error("無法載入精靈圖：" + url))};
       img.src = url;
     });
   }
@@ -155,6 +156,47 @@
     } catch {return [];} finally {clearTimeout(timer);}
   }
 
+  // Download one sheet per 784 official portraits. Keep the small incremental
+  // feed as a fallback and avoid decoding a separate Image for every form.
+  async function portraitLibrary(CM,DB) {
+    const extra=new Map();
+    const fallback=earlierForms(CM);
+    let expected=0,available=0;
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),15000);
+    try{
+      const response=await fetch('/assets/wiki-forms.json?v=full1',{signal:ctrl.signal});
+      if(!response.ok)throw Error('index');
+      const {forms}=await response.json();
+      const groups=new Map();
+      for(const [id,row] of Object.entries(forms)){
+        if(!/^\d+$/.test(id)||!Array.isArray(row)||DB.mp[id]!==undefined)continue;
+        const [name,stars,element,species,,parent,pos]=row;
+        if(!Number.isSafeInteger(pos)||pos<0||pos>30000||typeof name!=='string')continue;
+        const sheet=Math.floor(pos/784);
+        if(!groups.has(sheet))groups.set(sheet,[]);
+        groups.get(sheet).push({id,parent:CM[id]?id:(CM[parent]?parent:null),name,stars,element,species,pos});
+        expected++;
+      }
+      await Promise.all([...groups].map(async([key,rows])=>{
+        const url='/assets/wiki-forms-'+key+'.webp?v=full1';
+        try {
+          const img=await loadImage(url);
+          if(img.width!==1568||img.height%56)return;
+          for(const f of rows){
+            if((Math.floor(f.pos%784/28)+1)*56>img.height)continue;
+            extra.set(f.id,{...f,img,url});
+            available++;
+          }
+        }catch{}
+      }));
+    }catch{}finally{clearTimeout(timer);}
+    for(const f of await fallback){
+      if(extra.has(f.id))continue;
+      try{f.img=await loadImage(f.url);extra.set(f.id,f)}catch{}
+    }
+    return {extra,partial:expected===0||available!==expected};
+  }
+
   async function ensureSpriteIndex(onProgress, inventoryOnly=false) {
     if (SPRITE_INDEX && (inventoryOnly || !SPRITE_INDEX.inventoryOnly)) return SPRITE_INDEX;
     if (INDEX_PROMISE) {
@@ -166,16 +208,13 @@
       const sheets = inventoryOnly?["M0","M1","M2","M3"]:["M0","M1","M2","M3","W0","W1"];
       const loaded = {};
       let count=0, lastYield=performance.now();
-      const extras=earlierForms(CM);
+      const extras=portraitLibrary(CM,DB);
       onProgress?.(5,"載入頭像圖庫…");
       await Promise.all(sheets.map(async nm=>{
         loaded[nm]=await loadImage("/assets/sprites/"+nm+".webp");
         onProgress?.(5+Math.round(45*++count/sheets.length),"載入頭像圖庫（"+count+"/"+sheets.length+"）…");
       }));
-      const forms=new Map();
-      for(const f of await extras){
-        try{f.img=await loadImage(f.url);forms.set(f.id,f);}catch{}
-      }
+      const {extra:forms,partial}=await extras;
       const mKeys = Object.keys(DB.mp).filter(id=>CM[id]||ASM[id]).concat([...forms.keys()]);
       const mRgb = new Float32Array(inventoryOnly?0:mKeys.length * RGB_DIM_M);
       const mEdge = new Float32Array(inventoryOnly?0:mKeys.length * EDGE_DIM_M);
@@ -194,7 +233,7 @@
       for (let i = 0; i < mKeys.length; i++) {
         const id = mKeys[i];
         const alias=forms.get(id);
-        const v = alias?0:DB.mp[id];
+        const v = alias?(alias.pos??0):DB.mp[id];
         const sheetName = "M" + ((v / 784) | 0);
         const q = v % 784;
         const cx = (q % 28) * 56;
@@ -212,9 +251,12 @@
           id: String(id),
           kind: ch ? "character" : "assist",
           baseId: ch ? String(ch.b) : String(id),
-          earlier:alias?.url,
+          wikiPos:alias?.pos,
+          wikiUrl:alias?.url,
+          reference:!!alias && !ch && !sup,
+          earlier:alias && alias.parent!==id ? alias.url : null,
           rarity: +(alias?.stars || ch?.r || sup?.r || 0),
-          element: +(ch?.a || sup?.a || 0), species: +(ch?.sp || 0),
+          element: +(alias?.element || ch?.a || sup?.a || 0), species: +(alias?.species || ch?.sp || 0),
           formId: String(alias?.parent||id),
           name: alias?.name || N(id) || (sup ? sup.n : id),
         };
@@ -251,15 +293,14 @@
       }
 
       if (onProgress) onProgress(100, "視覺索引建置完成！");
-      SPRITE_INDEX = { inventoryOnly,detailPixels,detailCtx,faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
+      SPRITE_INDEX = { partial,inventoryOnly,detailPixels,detailCtx,faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
       return SPRITE_INDEX;
     })();
 
     try {
       return await INDEX_PROMISE;
-    } catch (err) {
+    } finally {
       INDEX_PROMISE = null;
-      throw err;
     }
   }
 
@@ -562,10 +603,10 @@
 
   // Compare spatial detail independently of overall color. Each channel
   // is centered so two portraits with similar palettes cannot win on hue.
-  function verifyDetail(index,img,box,top){
+  function verifyDetail(index,img,box,top,span=64,side=24){
     if(!top.length) return top;
-    const {detailCtx,detailPixels}=index, side=24;
-    const size=box.w*64/132;
+    const {detailCtx,detailPixels}=index, offset=(28-side)/2;
+    const size=box.w*span/132;
     detailCtx.drawImage(img,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,size,0,0,side,side);
     const data=detailCtx.getImageData(0,0,side,side).data;
     const sum=[0,0,0], q=new Float32Array(side*side*3);
@@ -578,7 +619,7 @@
     for(const cand of top){
       let best=0;
       const start=cand.spriteIndex*28*28*4;
-      for(let dy=1;dy<=3;dy++) for(let dx=1;dx<=3;dx++){
+      for(let dy=offset-1;dy<=offset+1;dy++) for(let dx=offset-1;dx<=offset+1;dx++){
         let dot=0, energy=0, red=0,green=0,blue=0, j=0;
         for(let y=0;y<side;y++){
           let ptr=start+4*((y+dy)*28+dx);
@@ -600,7 +641,7 @@
     return top;
   }
 
-  function matchInventory(index,img,box) {
+  function matchInventory(index,img,box,relaxed=false) {
     const {faceCtx,faces,mMeta}=index;
     const queries=[62,65,68].map(radius=>{
       const size=box.w*radius/66;
@@ -612,7 +653,7 @@
       const wrongElement=box.element && m.element && m.element!==box.element;
       const wrongSpecies=box.species && m.species && m.species!==box.species;
       const wrongRarity=box.rarity && m.rarity && (box.rarity===1 ? m.rarity>2 : m.rarity!==box.rarity);
-      if(wrongElement || wrongSpecies || (wrongRarity && box.rarity<=4)) continue;
+      if(wrongElement || (!relaxed && wrongSpecies) || (wrongRarity && box.rarity<=4)) continue;
       let best=-1;
       for(const q of queries) {
         const offset=i*q.length;
@@ -626,9 +667,34 @@
       top.sort((a,b)=>b.score-a.score);
       if(top.length>3) top.pop();
     }
+    // A form can change species upon evolution. Retry uncertain tiles
+    // with strong image evidence, always requiring manual review.
+    const original=top.map(c=>({...c}));
     verifyDetail(index,img,box,top);
-    if(!top.length || top[0].conf<64 || top[0].detail<0.60) return [];
-    for(const [i,c] of top.entries()) c.review=!!c.earlier || i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species || !box.rarity || box.rarity!==c.rarity;
+    if(top.length && top[0].conf<70){
+      for(const span of [58,70]){
+        const test=verifyDetail(index,img,box,original.map(c=>({...c})),span);
+        for(const c of test){
+          const p=top.findIndex(v=>v.id===c.id);
+          if(c.score>top[p].score) top[p]=c;
+        }
+      }
+      top.sort((a,b)=>b.score-a.score);
+    }
+    if(!top.length || top[0].conf<64 || top[0].detail<0.60){
+      // Check the unobscured center separately when badges cover the edges.
+      if(!relaxed && top.length && top[0].detail>=0.54 && box.species && box.element && box.rarity && top[0].rarity===box.rarity){
+        const center=verifyDetail(index,img,box,original.map(c=>({...c})),45,16);
+        if(center[0].id===top[0].id && center[0].detail>=0.72 && center[0].conf-(center[1]?.conf||0)>=12){
+          for(const c of center)c.review=true;
+          return center;
+        }
+      }
+      if(!relaxed && box.species) return matchInventory(index,img,box,true);
+      return [];
+    }
+    if(relaxed && (top[0].conf<73 || top[0].detail<0.70 || top[0].conf-(top[1]?.conf||0)<9 || top[0].rarity!==box.rarity))return [];
+    for(const [i,c] of top.entries()) c.review=relaxed || !!c.earlier || i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species || !box.rarity || box.rarity!==c.rarity;
     return top;
   }
 
@@ -1337,6 +1403,10 @@
 
   function renderSpriteHtml(cand) {
     const { mi, wi } = B();
+    if(Number.isInteger(cand.wikiPos)){
+      const n=cand.wikiPos%784;
+      return '<span aria-hidden="true" style="display:inline-block;flex:0 0 46px;width:46px;height:46px;background-image:url('+cand.wikiUrl+');background-size:1288px auto;background-position:-'+(n%28*46)+'px -'+(Math.floor(n/28)*46)+'px"></span>';
+    }
     if(cand.earlier) return '<img width="46" height="46" alt="" src="'+cand.earlier+'">';
     return cand.kind === "weapon" ? wi(cand.baseId) : mi(cand.formId || cand.id || cand.baseId);
   }
@@ -1383,7 +1453,7 @@
               cropUrl: makeCropDataUrl(im.img, box),
               candidates: cands,
               pickIdx: 0,
-              checked: !top.earlier && !owned && (box.inventory ? !top.review : top.conf>=52),
+              checked: !top.reference && !top.earlier && !owned && (box.inventory ? !top.review : top.conf>=52),
               rarity:box.rarity, isNew: !!box.isNew,
               face: box.inventory ? faceVector(index.faceCtx,im.img,box.x,box.y,box.w) : null,
               formId: top.formId || top.baseId,
@@ -1439,6 +1509,10 @@
       else if(merged) report("合併 "+merged+" 個重複項目，剩下 "+dedup.length+" 個候選。請核對待確認項目。");
       else if(dedup.some(r=>r.candidates[0].review)) report("標示「待確認」的候選未勾選，請核對截圖與圖鑑頭像。相似度僅供參考。");
       else if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
+      if(index.partial){
+        report((document.getElementById('sc-status').textContent+'\n部分官方頭像未載入，請稍後重試。').trim());
+        SPRITE_INDEX=null;
+      }
       setProgress(null);
       renderReviewList();
     } catch (err) {
@@ -1540,7 +1614,7 @@
       updateFooterApply();
       return;
     }
-    const newCount = ST.results.filter((r) => !isItemCurrentlyOwned(r.candidates[r.pickIdx])).length;
+    const newCount = ST.results.filter((r) => !r.candidates[r.pickIdx].reference && !isItemCurrentlyOwned(r.candidates[r.pickIdx])).length;
     const parts = [
       '<div class="sc-rev-hd"><div><b>辨識結果確認清單</b>（共 ' + ST.results.length + ' 項，其中 <b style="color:#1e6b34">' + newCount + '</b> 項尚未持有）</div><span class="sc-note">若有誤判可直接點下方前 3 名候選切換</span></div>',
       '<div class="sc-rev-list">',
@@ -1548,7 +1622,7 @@
     for (const r of ST.results) {
       const c = r.candidates[r.pickIdx];
       const owned = isItemCurrentlyOwned(c);
-      const kindLbl = c.kind === "character" ? "角色" : c.kind === "assist" ? "助攻" : "武器";
+      const kindLbl = c.reference ? "Wiki" : c.kind === "character" ? "角色" : c.kind === "assist" ? "助攻" : "武器";
       const confCls = c.review ? "md" : r.isAi ? "ai" : c.conf >= 72 ? "hi" : c.conf >= 52 ? "md" : "lo";
       const confTxt = r.rarity && c.rarity && r.rarity!==c.rarity ? "星級不同，請核對" : c.review ? (r.isNew?"NEW · ":"")+"待確認 "+c.conf+"%" : r.isNew ? "NEW · 相似度 " + c.conf + "%" : r.isAi ? "AI 辨識 " + c.conf + "%" : (c.conf >= 72 ? "高 " : c.conf >= 52 ? "中 " : "低 ") + c.conf + "%";
       let extraCtrl = "";
@@ -1563,13 +1637,14 @@
         const curSt = r.weaponStage || (wObj && wObj.o) || 1;
         extraCtrl = '<select data-rwep="' + r.uid + '" aria-label="武器突破階段">' + [1, 2, 3, 4, 5].map((st) => '<option value="' + st + '" ' + (st === curSt ? "selected" : "") + '>突破 ' + ROMAN[st] + '</option>').join("") + '</select>';
       }
-      if(c.earlier) extraCtrl='<div class="sc-note"><a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">Wiki 進化前</a> · 勾選後將標記圖鑑的「'+esc(B().N(c.formId))+'」，請確認型態。</div>'+extraCtrl;
+      if(c.reference) extraCtrl='<div class="sc-note"><a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">官方 Wiki ↗</a>　尚未收錄於持有清單，僅供核對。</div>';
+      else if(c.earlier) extraCtrl='<div class="sc-note"><a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">Wiki 進化前</a> · 勾選後將標記圖鑑的「'+esc(B().N(c.formId))+'」，請確認型態。</div>'+extraCtrl;
       const candPills = r.candidates.map((cd, ci) => '<button type="button" class="sc-cand ' + (ci === r.pickIdx ? "on" : "") + '" data-rcand="' + r.uid + ',' + ci + '">' + renderSpriteHtml(cd) + '<span>' + esc(cd.name) + ' (' + cd.conf + '%)</span></button>').join("");
       parts.push('<div class="sc-rev-item ' + (r.checked ? "checked" : "") + ' ' + (owned ? "owned" : "") + '">' +
-        '<input type="checkbox" class="sc-rev-chk" data-rchk="' + r.uid + '" ' + (r.checked ? "checked" : "") + '>' +
+        '<input type="checkbox" class="sc-rev-chk" ' + (c.reference ? "disabled " : "") + 'data-rchk="' + r.uid + '" ' + (r.checked ? "checked" : "") + '>' +
         '<img class="sc-crop" src="' + r.cropUrl + '" alt="截圖裁切">' +
         '<div>' + renderSpriteHtml(c) + '</div>' +
-        '<div class="sc-rev-info"><div class="sc-rev-nm"><span>' + esc(c.name) + '</span><span class="sc-badge have">' + kindLbl + (r.rarity?' '+rarityLabel(r.rarity):'') + '</span><span class="sc-badge ' + (owned ? "have" : "new") + '">' + (owned ? "已持有" : "尚未持有") + '</span><span class="sc-badge ' + confCls + '">' + confTxt + '</span></div><div class="sc-cands">' + candPills + '</div></div>' +
+        '<div class="sc-rev-info"><div class="sc-rev-nm"><span>' + esc(c.name) + '</span><span class="sc-badge have">' + kindLbl + (r.rarity?' '+rarityLabel(r.rarity):'') + '</span><span class="sc-badge ' + (owned ? "have" : "new") + '">' + (c.reference ? "僅供核對" : owned ? "已持有" : "尚未持有") + '</span><span class="sc-badge ' + confCls + '">' + confTxt + '</span></div><div class="sc-cands">' + candPills + '</div></div>' +
         '<div class="sc-rev-ctrl">' + extraCtrl + '</div></div>');
     }
     parts.push("</div>");
@@ -1602,7 +1677,7 @@
   }
 
   function applyCheckedResults() {
-    const picked = ST.results.filter((r) => r.checked);
+    const picked = ST.results.filter((r) => r.checked && !r.candidates[r.pickIdx].reference);
     if (!picked.length) return;
     const changes = picked.map((r) => {
       const c = r.candidates[r.pickIdx];
@@ -1843,11 +1918,11 @@
       const c = r.candidates[r.pickIdx];
       r.formId = c.formId || c.baseId;
       r.weaponStage = c.kind === "weapon" ? (c.weaponStage || 1) : null;
-      r.checked = !c.earlier && !isItemCurrentlyOwned(c);
+      r.checked = !c.reference && !c.earlier && !isItemCurrentlyOwned(c);
       renderReviewList();
     });
 
-    document.getElementById("sc-sel-new").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = !r.candidates[r.pickIdx].review && !isItemCurrentlyOwned(r.candidates[r.pickIdx]); }); renderReviewList(); });
+    document.getElementById("sc-sel-new").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = !r.candidates[r.pickIdx].earlier && !r.candidates[r.pickIdx].reference && !r.candidates[r.pickIdx].review && !isItemCurrentlyOwned(r.candidates[r.pickIdx]); }); renderReviewList(); });
     document.getElementById("sc-sel-none").addEventListener("click", () => { ST.results.forEach((r) => { r.checked = false; }); renderReviewList(); });
     document.getElementById("sc-apply-btn").addEventListener("click", applyCheckedResults);
 
