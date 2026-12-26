@@ -36,17 +36,39 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 同步官方 Wiki 角色／武器，並抓取官方 X、官方 NEWS、note.com/elest_altema 與 Altema
-        id: sync
+      - name: 核對官方 X、官方公告與 Altema 攻略團隊文章
+        id: feeds
+        continue-on-error: true
+        timeout-minutes: 8
         env:
           ENABLE_X_API: ${{ vars.ENABLE_X_API }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/sync_official_wiki.mjs --dry-run
+            node scripts/sync_official_wiki.mjs --skip-wiki --dry-run
+          else
+            node scripts/sync_official_wiki.mjs --skip-wiki
+          fi
+
+      - name: 同步官方 Wiki 角色與武器
+        id: wiki
+        continue-on-error: true
+        timeout-minutes: 35
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/sync_official_wiki.mjs --skip-news --dry-run
+          else
+            node scripts/sync_official_wiki.mjs --skip-news
+          fi
+
+      - name: 核對日文攻略榜單
+        id: tiers
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
             node scripts/sync_tier_list.mjs --dry-run
           else
-            node scripts/sync_official_wiki.mjs
             node scripts/sync_tier_list.mjs
           fi
 
@@ -94,3 +116,9 @@ jobs:
       - name: 沒有變更時的說明
         if: steps.diff.outputs.changed != 'true' && inputs.force_deploy != true
         run: echo "官方 Wiki 沒有新角色／武器，官方消息與 Altema／note.com 情報也沒有變化，因此不提交、不部署。"
+
+      - name: 回報個別同步程序失敗
+        if: always() && (steps.feeds.outcome == 'failure' || steps.wiki.outcome == 'failure' || steps.tiers.outcome == 'failure')
+        run: |
+          echo "::error::至少一項同步程序異常，請檢查各步驟紀錄。"
+          exit 1
