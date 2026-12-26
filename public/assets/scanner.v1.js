@@ -163,6 +163,11 @@
       faceCanvas.width=faceCanvas.height=16;
       const faceCtx=faceCanvas.getContext("2d",{willReadFrequently:true});
       faceCtx.imageSmoothingQuality="high";
+      const detailCanvas=document.createElement("canvas");
+      detailCanvas.width=detailCanvas.height=28;
+      const detailCtx=detailCanvas.getContext("2d",{willReadFrequently:true});
+      detailCtx.imageSmoothingQuality="high";
+      const detailPixels=new Uint8Array(mKeys.length*28*28*4);
       const faces=new Float32Array(mKeys.length*220);
 
       for (let i = 0; i < mKeys.length; i++) {
@@ -173,6 +178,9 @@
         const cx = (q % 28) * 56;
         const cy = ((q / 28) | 0) * 56;
         const feat = extractFeaturesFromRect(loaded[sheetName], cx, cy, 56, 56, false);
+        detailCtx.clearRect(0,0,28,28);
+        detailCtx.drawImage(loaded[sheetName],cx+12,cy+12,32,32,0,0,28,28);
+        detailPixels.set(detailCtx.getImageData(0,0,28,28).data,i*28*28*4);
         faces.set(faceVector(faceCtx,loaded[sheetName],cx,cy,56),i*220);
         mRgb.set(feat.rgb, i * RGB_DIM_M);
         mEdge.set(feat.edge, i * EDGE_DIM_M);
@@ -182,10 +190,11 @@
           id: String(id),
           kind: ch ? "character" : "assist",
           baseId: ch ? String(ch.b) : String(id),
+          element: +(ch?.a || sup?.a || 0), species: +(ch?.sp || 0),
           formId: String(id),
           name: N(id) || (sup ? sup.n : id),
         };
-        if (i % 500 === 0 && onProgress) {
+        if (i % 150 === 0 && onProgress) {
           onProgress(50 + Math.round((i / mKeys.length) * 35), "建立角色與助攻視覺索引（" + i + "/" + mKeys.length + "）…");
           await new Promise((r) => setTimeout(r, 0));
         }
@@ -216,7 +225,7 @@
       }
 
       if (onProgress) onProgress(100, "視覺索引建置完成！");
-      SPRITE_INDEX = { faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
+      SPRITE_INDEX = { detailPixels,detailCtx,faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
       return SPRITE_INDEX;
     })();
 
@@ -386,6 +395,33 @@
     return bright/total<0.12;
   }
 
+  // Mean RGB and channel spread inside each badge. Abstain on cut-off
+  // or ambiguous badges rather than assigning the nearest class blindly.
+  const elements={1:[234,106,90,21,69,67],2:[107,153,221,64,56,33],3:[148,215,118,63,38,64],4:[214,177,94,36,54,64],5:[196,117,192,45,66,48]};
+  const speciesColors={1:[153,143,101,70,72,72],2:[92,153,132,64,88,93],3:[181,112,59,69,61,51],4:[102,51,81,53,33,74],5:[164,153,107,76,79,78],6:[116,129,93,76,83,82],7:[108,138,138,67,70,74],9:[81,108,90,49,55,57]};
+  function badgeClass(p,x,y,classes){
+    let n=0;
+    const v=[0,0,0,0,0,0];
+    for(let dy=-13;dy<=13;dy++) for(let dx=-13;dx<=13;dx++){
+      if(dx*dx+dy*dy>169) continue;
+      const i=4*((y+dy)*709+x+dx);
+      for(let c=0;c<3;c++){v[c]+=p[i+c];v[c+3]+=p[i+c]*p[i+c];}
+      n++;
+    }
+    for(let c=0;c<3;c++){
+      v[c]/=n;
+      v[c+3]=Math.sqrt(Math.max(0,v[c+3]/n-v[c]*v[c]));
+    }
+    let best=Infinity, next=Infinity, id=0;
+    for(const [key,ref] of Object.entries(classes)){
+      let d=0;
+      for(let i=0;i<6;i++) d+=(v[i]-ref[i])**2;
+      if(d<best){next=best;best=d;id=+key;}
+      else next=Math.min(next,d);
+    }
+    return best<900 && next>best*1.35 ? id : 0;
+  }
+
   function inventoryGrid(img, width, height) {
     const scale = width / 709, h = Math.round(height / scale);
     if (h < 220 || h > 3600) return null;
@@ -437,6 +473,9 @@
       for(let dy=-4;dy<=4;dy++) for(let dx=-3;dx<=3;dx++)
         best=Math.max(best,score(bright,(y-67+dy)*709+x+dx,goldOn,goldOff));
       const box={x:(x-66+(img.partyList?3:0))*scale,y:(y-66-(img.partyList?2:0))*scale,w:132*scale,h:132*scale,inventory:true,isNew:best>=22};
+      const bx=x-55+(img.partyList?3:0), by=y-(img.partyList?2:0);
+      box.element=badgeClass(pixels,bx,by-44,elements);
+      box.species=badgeClass(pixels,bx,by-6,speciesColors);
       if(img.partyList && dimmedSlot(pixels,x,y)) hidden.push(box);
       else boxes.push(box);
     }
@@ -462,14 +501,58 @@
     return v;
   }
 
+  // Compare spatial detail independently of overall color. Each channel
+  // is centered so two portraits with similar palettes cannot win on hue.
+  function verifyDetail(index,img,box,top){
+    if(!top.length) return top;
+    const {detailCtx,detailPixels}=index, side=24;
+    const size=box.w*64/132;
+    detailCtx.drawImage(img,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,size,0,0,side,side);
+    const data=detailCtx.getImageData(0,0,side,side).data;
+    const sum=[0,0,0], q=new Float32Array(side*side*3);
+    for(let i=0;i<side*side;i++) for(let c=0;c<3;c++) sum[c]+=data[4*i+c];
+    let norm=0;
+    for(let i=0;i<side*side;i++) for(let c=0;c<3;c++){
+      const v=data[i*4+c]-sum[c]/(side*side);
+      q[i*3+c]=v; norm+=v*v;
+    }
+    for(const cand of top){
+      let best=0;
+      const start=cand.spriteIndex*28*28*4;
+      for(let dy=1;dy<=3;dy++) for(let dx=1;dx<=3;dx++){
+        let dot=0, energy=0, red=0,green=0,blue=0, j=0;
+        for(let y=0;y<side;y++){
+          let ptr=start+4*((y+dy)*28+dx);
+          for(let x=0;x<side;x++,ptr+=4){
+            const r=detailPixels[ptr],g=detailPixels[ptr+1],b=detailPixels[ptr+2];
+            red+=r;green+=g;blue+=b;
+            energy+=r*r+g*g+b*b;
+            dot+=r*q[j++]+g*q[j++]+b*q[j++];
+          }
+        }
+        energy-=(red*red+green*green+blue*blue)/(side*side);
+        best=Math.max(best,dot/Math.sqrt(Math.max(1,norm*energy)));
+      }
+      cand.detail=best;
+      cand.score=0.35*cand.score+0.65*best;
+      cand.conf=Math.min(99,Math.round(100*cand.score));
+    }
+    top.sort((a,b)=>b.score-a.score);
+    return top;
+  }
+
   function matchInventory(index,img,box) {
     const {faceCtx,faces,mMeta}=index;
-    const queries=[64,68].map(radius=>{
+    const queries=[62,65,68].map(radius=>{
       const size=box.w*radius/66;
       return faceVector(faceCtx,img,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size);
     });
     const top=[];
     for(let i=0;i<mMeta.length;i++){
+      const m=mMeta[i];
+      const wrongElement=box.element && m.element && m.element!==box.element;
+      const wrongSpecies=box.species && m.species && m.species!==box.species;
+      if(wrongElement || wrongSpecies) continue;
       let best=-1;
       for(const q of queries) {
         const offset=i*q.length;
@@ -478,12 +561,14 @@
         for(let k=216;k<220;k++) colorError+=(q[k]-faces[offset+k])**2;
         best=Math.max(best,correlation-Math.max(0,Math.sqrt(colorError)-14)/240);
       }
-      if(best<0.30 || (top.length===3 && best<=top[2].score)) continue;
-      top.push({...mMeta[i],score:best,conf:Math.min(99,Math.round(100*best))});
+      if(best<0.48 || (top.length===3 && best<=top[2].score)) continue;
+      top.push({...mMeta[i],spriteIndex:i,score:best,conf:Math.min(99,Math.round(100*best))});
       top.sort((a,b)=>b.score-a.score);
       if(top.length>3) top.pop();
     }
-    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<80 || c.conf-(top[1]?.conf||0)<9;
+    verifyDetail(index,img,box,top);
+    if(!top.length || top[0].conf<64 || top[0].detail<0.60) return [];
+    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species;
     return top;
   }
 
@@ -962,6 +1047,7 @@
     scope: "all",
     images: [],
     results: [],
+    unmatched: [],
     batch: { kind: "c", attr: 0, own: 0, q: "", limit: 120, sessionChanges: 0 },
   };
   let _uidSeq = 1;
@@ -1198,13 +1284,13 @@
     try {
       const newCount=ST.images.reduce((n,im)=>n+im.boxes.filter(b=>b.isNew).length,0);
       if(onlyNew && !newCount){
-        ST.results=[];
+        ST.results=[]; ST.unmatched=[];
         report("找不到 NEW 標記。請用「自動偵測」上傳保留完整寬度的四欄怪物一覽，或改用免費圖示比對。");
         renderReviewList();
         return;
       }
       const index = await ensureSpriteIndex((pct, txt) => setProgress(pct * 0.65, txt));
-      const rawResults = [];
+      const rawResults = [], unmatched=[];
       let totalBoxes = 0;
       ST.images.forEach((im) => { totalBoxes += im.boxes.length; });
       let done = 0;
@@ -1218,6 +1304,9 @@
         for (const box of im.boxes) {
           if(onlyNew && !box.isNew) continue;
           const cands = matchTileAgainstIndex(index, im.img, box, ST.scope);
+          if (!cands.length && box.inventory) {
+            unmatched.push({imgId:im.id, crop:makeCropDataUrl(im.img,box),slot:im.boxes.indexOf(box)+1});
+          }
           if (cands.length) {
             const top = cands[0];
             const owned = isItemCurrentlyOwned(top);
@@ -1277,9 +1366,10 @@
         }
       }
       for(const r of dedup) delete r.face;
-      ST.results = dedup;
+      ST.results = dedup; ST.unmatched=unmatched;
       const merged=rawResults.length-dedup.length;
       if(onlyNew) report("偵測到 " + newCount + " 格 NEW，比對出 " + dedup.length + " 個候選。請核對頭像後再套用。");
+      else if(unmatched.length) report("比對出 "+dedup.length+" 個候選，"+unmatched.length+" 格查無可靠比對。"+(merged?"已合併 "+merged+" 個重複項目。":"")+"請核對後再套用。");
       else if(merged) report("合併 "+merged+" 個重複項目，剩下 "+dedup.length+" 個候選。請核對待確認項目。");
       else if(dedup.some(r=>r.candidates[0].review)) report("標示「待確認」的候選未勾選，請核對截圖與圖鑑頭像。相似度僅供參考。");
       else if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
@@ -1361,7 +1451,7 @@
         }
         if (missing.length) notes.push(label + "圖鑑查無相符資料：" + missing.slice(0,8).join("、") + (missing.length > 8 ? "…" : ""));
       }
-      ST.results = collected;
+      ST.results = collected; ST.unmatched=[];
       report(["Gemini 比對到 " + collected.length + " 筆" + (collected.length ? "，請確認候選與勾選項目。" : "。"), ...notes].join("\n"));
       renderReviewList();
     } catch (err) {
@@ -1377,8 +1467,10 @@
     const wrap = document.getElementById("sc-rev-wrap");
     if (!wrap) return;
     const { CB, W, esc, formLabel } = B();
+    const unknown = ST.unmatched.length ? '<details class="sc-card" id="sc-unknown"><summary>查無可靠比對（' + ST.unmatched.length + ' 格）</summary><p class="sc-note">這些格子不會加入持有清單。可能是圖鑑未收錄、頭像被遮擋或型態不同。</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      ST.unmatched.map(u=>'<div style="text-align:center"><img width="64" height="64" alt="未配對頭像" src="'+u.crop+'"><div class="sc-note">圖'+(ST.images.findIndex(im=>im.id===u.imgId)+1)+' · 格'+u.slot+'</div></div>').join("") + '</div></details>' : "";
     if (!ST.results.length) {
-      wrap.innerHTML = ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "";
+      wrap.innerHTML = unknown || (ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "");
       updateFooterApply();
       return;
     }
@@ -1414,7 +1506,7 @@
         '<div class="sc-rev-ctrl">' + extraCtrl + '</div></div>');
     }
     parts.push("</div>");
-    wrap.innerHTML = parts.join("");
+    wrap.innerHTML = unknown+parts.join("");
     updateFooterApply();
   }
 
@@ -1590,7 +1682,7 @@
     document.getElementById("sc-run-ai").addEventListener("click", runGeminiAiMatch);
     document.getElementById("sc-clear-imgs").addEventListener("click", () => {
       ST.images.forEach((im) => URL.revokeObjectURL(im.url));
-      report(""); ST.images = []; ST.results = [];
+      report(""); ST.images = []; ST.results = []; ST.unmatched=[];
       updateScanButtons(); renderImagePreviews(); renderReviewList();
     });
 
@@ -1643,6 +1735,7 @@
         if (im) URL.revokeObjectURL(im.url);
         ST.images = ST.images.filter((x) => x.id !== id);
         ST.results = ST.results.filter((r) => r.imgId !== id);
+        ST.unmatched=ST.unmatched.filter(r=>r.imgId!==id);
         updateScanButtons(); renderImagePreviews(); renderReviewList();
         return;
       }
