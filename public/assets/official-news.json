@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 286,
+      "verifiedCount": 48,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 26,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-26T16:46:30+08:00",
+      "checkedAt": "2026-12-26T23:40:38+08:00",
       "lastSweepAt": "2026-12-26T16:46:30+08:00",
-      "newestAt": "2026-12-26T12:00:00+08:00",
+      "newestAt": "2026-12-26T20:05:00+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 286,
+      "count": 284,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 26,
-          "scanned": 289,
-          "unique": 289,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 271,
+            "200": 3,
             "404": 1
           },
-          "items": 270
+          "items": 3
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-26T16:46:30+08:00"
+      "lastSuccessAt": "2026-12-26T23:40:38+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -238,6 +238,27 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136795411503366244",
+      "title": "🎊超大感謝祭キャンペーン開催中🎊 「RE:CHALLENGEオーナメント メジェド」 みんなの合計クリア数が【272回】を突破⚡️ 達成分の【超",
+      "date": "2026-12-26T20:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136794174116565270",
+      "title": "／ 📢【予告】「★5 真究極アラジン」 ⏰ 12/28(月) 18:00解禁！ ＼ 「★5 究極アラジン」がついに真究極融合✨ 👇必要な素材一覧",
+      "date": "2026-12-26T20:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136750113082978337",
+      "title": "／ 「クロスロワイヤル応援召喚」まもなく終了 ⚔️10連2回目までは200クリスタル！ ⚔️10連3回目は「★3 ウェディングボーグ」の交換券G",
+      "date": "2026-12-26T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2136673359232643547",
@@ -2323,41 +2344,6 @@
       "url": "https://x.com/elementalstory/status/2126269790436372784",
       "title": "Studio Z公式エレスト公式生放送 vol.160",
       "date": "2026-11-27T18:59:56+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2125914966465142926",
-      "title": "本日21時30分から！#エレスト宣伝大使 のVTuber月詠サキ(@72525Osaka2)さんが #エレスト のゲーム配信を行うよー！ 今日の",
-      "date": "2026-11-26T19:30:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2125880455912403368",
-      "title": "ねえ、見て見てー✨ すごいでしょ‼️ 詳細は明日の生放送をチェックしてね！#エレスト 生放送 vol.160 ⏰11月27日(金)20時頃から放",
-      "date": "2026-11-26T17:12:52+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2125878476695887931",
-      "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
-      "date": "2026-11-26T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2125877238486757466",
-      "title": "🏵️収穫祭に祈りを込めて🏵️ 11月開催のキャンペーン「🎑秋の夜長の収穫祭」にご参加いただき、ありがとうございました❗ みなさんへの感謝を込めて",
-      "date": "2026-11-26T17:00:05+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2125877235458453746",
-      "title": "🏵️Harvest～収穫の時～🏵️ Harvest～実りの時～アンケートで投票数が最も多かったアイテムをプレゼント 実りの時3回目にみんなが選ん",
-      "date": "2026-11-26T17:00:04+08:00",
       "verifiedBy": "x-oembed"
     },
     {
