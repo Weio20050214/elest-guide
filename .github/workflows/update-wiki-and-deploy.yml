@@ -36,13 +36,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 核對官方 X、官方公告與 Altema 攻略團隊文章
+      - name: 回補近 30 天官方 X、同步公告與 Altema 攻略團隊文章
         id: feeds
         continue-on-error: true
-        timeout-minutes: 8
-        env:
-          ENABLE_X_API: ${{ vars.ENABLE_X_API }}
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        timeout-minutes: 18
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             node scripts/sync_official_wiki.mjs --skip-wiki --dry-run
