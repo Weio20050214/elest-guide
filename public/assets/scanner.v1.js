@@ -190,6 +190,7 @@
           id: String(id),
           kind: ch ? "character" : "assist",
           baseId: ch ? String(ch.b) : String(id),
+          rarity: +(ch?.r || sup?.r || 0),
           element: +(ch?.a || sup?.a || 0), species: +(ch?.sp || 0),
           formId: String(id),
           name: N(id) || (sup ? sup.n : id),
@@ -422,6 +423,38 @@
     return best<900 && next>best*1.35 ? id : 0;
   }
 
+  // The lower-left orb is independent of element and the soul count.
+  // 1 denotes the shared 1–2 star badge. 0 means unreadable.
+  function readRarity(p,x,y){
+    let r=0,g=0,b=0,chroma=0,n=0;
+    for(let j=-11;j<=11;j++) for(let i=-11;i<=11;i++){
+      if(i*i+j*j>121) continue;
+      const k=4*((y+j)*709+x+i);
+      r+=p[k];g+=p[k+1];b+=p[k+2];n++;
+      chroma+=Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2]);
+    }
+    r/=n;g/=n;b/=n;
+    if(r>165 && g>120 && b<95) return 4;
+    if(r>75 && r<155 && g<145 && b<140 && r>b+12) return 1;
+    if(r<160 || g<140 || b<115) return 0;
+    if(chroma/n<20) return 3;
+    function patch(dx,dy,c){
+      let total=0;
+      for(let j=-2;j<=2;j++) for(let i=-2;i<=2;i++){
+        const k=4*((y+dy+j)*709+x+dx+i);
+        total+=c===-1?(p[k]+p[k+1]+p[k+2])/3:p[k+c];
+      }
+      return total/25;
+    }
+    // A blue upper point distinguishes a star from a rainbow orb.
+    // The ring on a seven-star badge crosses the lower-left face.
+    if(patch(9,-15,2)>140 && patch(-12,-9,1)<205) return patch(-8,4,-1)<188 ? 7 : 6;
+    return 5;
+  }
+  function rarityLabel(rank){
+    return rank===1 ? "★1–2" : rank ? "★"+rank : "";
+  }
+
   function inventoryGrid(img, width, height) {
     const scale = width / 709, h = Math.round(height / scale);
     if (h < 220 || h > 3600) return null;
@@ -474,6 +507,7 @@
         best=Math.max(best,score(bright,(y-67+dy)*709+x+dx,goldOn,goldOff));
       const box={x:(x-66+(img.partyList?3:0))*scale,y:(y-66-(img.partyList?2:0))*scale,w:132*scale,h:132*scale,inventory:true,isNew:best>=22};
       const bx=x-55+(img.partyList?3:0), by=y-(img.partyList?2:0);
+      box.rarity=readRarity(pixels,bx,by+58);
       box.element=badgeClass(pixels,bx,by-44,elements);
       box.species=badgeClass(pixels,bx,by-6,speciesColors);
       if(img.partyList && dimmedSlot(pixels,x,y)) hidden.push(box);
@@ -552,7 +586,8 @@
       const m=mMeta[i];
       const wrongElement=box.element && m.element && m.element!==box.element;
       const wrongSpecies=box.species && m.species && m.species!==box.species;
-      if(wrongElement || wrongSpecies) continue;
+      const wrongRarity=box.rarity && m.rarity && (box.rarity===1 ? m.rarity>2 : m.rarity!==box.rarity);
+      if(wrongElement || wrongSpecies || (wrongRarity && box.rarity<=4)) continue;
       let best=-1;
       for(const q of queries) {
         const offset=i*q.length;
@@ -568,7 +603,7 @@
     }
     verifyDetail(index,img,box,top);
     if(!top.length || top[0].conf<64 || top[0].detail<0.60) return [];
-    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species;
+    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species || !box.rarity || box.rarity!==c.rarity;
     return top;
   }
 
@@ -1240,11 +1275,15 @@
     const { esc } = B();
     if (!ST.images.length) { wrap.innerHTML = ""; return; }
     wrap.innerHTML = ST.images.map((im, idx) => {
+      const counts={};
+      for(const box of im.boxes) if(box.rarity) counts[box.rarity]=(counts[box.rarity]||0)+1;
+      const stars=Object.keys(counts).map(k=>rarityLabel(+k)+" × "+counts[k]).join("　");
       const colOpts = [4, 5, 6].map((c) => '<option value="' + c + '" ' + (im.tune.cols == c ? "selected" : "") + '>' + c + ' 欄</option>').join("");
       return '<div class="sc-img-card" data-imgid="' + im.id + '">' +
         '<div class="sc-img-hd"><span class="sc-img-nm" title="' + esc(im.name) + '">#' + (idx + 1) + ' ' + esc(im.name) + '</span>' +
         '<span class="sc-badge hi">' + (im.img.partyList ? '編隊下方列表 · ' : '') + '偵測 ' + im.boxes.length + ' 格' + (im.boxes.some(b=>b.isNew) ? ' · NEW ' + im.boxes.filter(b=>b.isNew).length : '') + '</span>' +
         '<button type="button" class="sc-img-rm" data-rmimg="' + im.id + '">移除</button></div>' +
+        (stars ? '<div class="sc-note" style="line-height:1.8">截圖星級　'+stars+'</div>' : '') +
         (im.img.partyList ? '<div class="sc-note">已排除上方隊伍' + (im.hidden.length ? '，略過 ' + im.hidden.length + ' 個遮擋格' : '') + '</div>' : '') +
         '<canvas class="sc-img-cv" id="cv_' + im.id + '"></canvas>' +
         '<details class="sc-tune"><summary>微調切格（' + im.tune.cols + '欄・上' + im.tune.topPct + '%～下' + im.tune.botPct + '%）</summary>' +
@@ -1305,7 +1344,7 @@
           if(onlyNew && !box.isNew) continue;
           const cands = matchTileAgainstIndex(index, im.img, box, ST.scope);
           if (!cands.length && box.inventory) {
-            unmatched.push({imgId:im.id, crop:makeCropDataUrl(im.img,box),slot:im.boxes.indexOf(box)+1});
+            unmatched.push({imgId:im.id, crop:makeCropDataUrl(im.img,box),rarity:box.rarity,slot:im.boxes.indexOf(box)+1});
           }
           if (cands.length) {
             const top = cands[0];
@@ -1318,7 +1357,7 @@
               candidates: cands,
               pickIdx: 0,
               checked: !owned && (box.inventory ? !top.review : top.conf>=52),
-              isNew: !!box.isNew,
+              rarity:box.rarity, isNew: !!box.isNew,
               face: box.inventory ? faceVector(index.faceCtx,im.img,box.x,box.y,box.w) : null,
               formId: top.formId || top.baseId,
               weaponStage: top.kind === "weapon" ? 1 : null,
@@ -1468,7 +1507,7 @@
     if (!wrap) return;
     const { CB, W, esc, formLabel } = B();
     const unknown = ST.unmatched.length ? '<details class="sc-card" id="sc-unknown"><summary>查無可靠比對（' + ST.unmatched.length + ' 格）</summary><p class="sc-note">這些格子不會加入持有清單。可能是圖鑑未收錄、頭像被遮擋或型態不同。</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      ST.unmatched.map(u=>'<div style="text-align:center"><img width="64" height="64" alt="未配對頭像" src="'+u.crop+'"><div class="sc-note">圖'+(ST.images.findIndex(im=>im.id===u.imgId)+1)+' · 格'+u.slot+'</div></div>').join("") + '</div></details>' : "";
+      ST.unmatched.map(u=>'<div style="text-align:center"><img width="64" height="64" alt="未配對頭像" src="'+u.crop+'"><div class="sc-note">圖'+(ST.images.findIndex(im=>im.id===u.imgId)+1)+' · 格'+u.slot+'<br>'+rarityLabel(u.rarity)+'</div></div>').join("") + '</div></details>' : "";
     if (!ST.results.length) {
       wrap.innerHTML = unknown || (ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "");
       updateFooterApply();
@@ -1484,7 +1523,7 @@
       const owned = isItemCurrentlyOwned(c);
       const kindLbl = c.kind === "character" ? "角色" : c.kind === "assist" ? "助攻" : "武器";
       const confCls = c.review ? "md" : r.isAi ? "ai" : c.conf >= 72 ? "hi" : c.conf >= 52 ? "md" : "lo";
-      const confTxt = c.review ? (r.isNew?"NEW · ":"")+"待確認 "+c.conf+"%" : r.isNew ? "NEW · 相似度 " + c.conf + "%" : r.isAi ? "AI 辨識 " + c.conf + "%" : (c.conf >= 72 ? "高 " : c.conf >= 52 ? "中 " : "低 ") + c.conf + "%";
+      const confTxt = r.rarity && c.rarity && r.rarity!==c.rarity ? "星級不同，請核對" : c.review ? (r.isNew?"NEW · ":"")+"待確認 "+c.conf+"%" : r.isNew ? "NEW · 相似度 " + c.conf + "%" : r.isAi ? "AI 辨識 " + c.conf + "%" : (c.conf >= 72 ? "高 " : c.conf >= 52 ? "中 " : "低 ") + c.conf + "%";
       let extraCtrl = "";
       if (c.kind === "character") {
         const ch = CB[c.baseId];
@@ -1502,7 +1541,7 @@
         '<input type="checkbox" class="sc-rev-chk" data-rchk="' + r.uid + '" ' + (r.checked ? "checked" : "") + '>' +
         '<img class="sc-crop" src="' + r.cropUrl + '" alt="截圖裁切">' +
         '<div>' + renderSpriteHtml(c) + '</div>' +
-        '<div class="sc-rev-info"><div class="sc-rev-nm"><span>' + esc(c.name) + '</span><span class="sc-badge have">' + kindLbl + '</span><span class="sc-badge ' + (owned ? "have" : "new") + '">' + (owned ? "已持有" : "尚未持有") + '</span><span class="sc-badge ' + confCls + '">' + confTxt + '</span></div><div class="sc-cands">' + candPills + '</div></div>' +
+        '<div class="sc-rev-info"><div class="sc-rev-nm"><span>' + esc(c.name) + '</span><span class="sc-badge have">' + kindLbl + (r.rarity?' '+rarityLabel(r.rarity):'') + '</span><span class="sc-badge ' + (owned ? "have" : "new") + '">' + (owned ? "已持有" : "尚未持有") + '</span><span class="sc-badge ' + confCls + '">' + confTxt + '</span></div><div class="sc-cands">' + candPills + '</div></div>' +
         '<div class="sc-rev-ctrl">' + extraCtrl + '</div></div>');
     }
     parts.push("</div>");
@@ -1864,6 +1903,7 @@
   window.openElestScanner = openModal;
   window.__elestScannerTestHooks = {
     ensureSpriteIndex,
+    readRarity,
     listSource,
     detectGridTiles,
     matchTileAgainstIndex,
