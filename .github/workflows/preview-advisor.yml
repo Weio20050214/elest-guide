@@ -1,0 +1,23 @@
+name: Temporary advisor mobile preview
+on:
+  push:
+    branches: ['preview/advisor-1226-v1']
+    paths: ['.github/workflows/preview-advisor.yml','public/assets/advisor-preview.js']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/preview_coach.py
+      - id: preview
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: mentor-1226
+          expires: 7d
+          projectId: elest-guide-wei
+      - run: echo '${{ steps.preview.outputs.urls }}'
