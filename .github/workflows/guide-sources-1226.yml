@@ -1,0 +1,23 @@
+name: 部署官方 X 與 Altema 來源更新
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/guide-sources-1226.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  hosting:
+    if: github.event.before == 'c4bf249ecb5dce3f90f9df810216bb6513e8c243'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
