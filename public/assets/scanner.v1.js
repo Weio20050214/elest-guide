@@ -162,6 +162,7 @@
       const faceCanvas = document.createElement("canvas");
       faceCanvas.width=faceCanvas.height=16;
       const faceCtx=faceCanvas.getContext("2d",{willReadFrequently:true});
+      faceCtx.imageSmoothingQuality="high";
       const faces=new Float32Array(mKeys.length*220);
 
       for (let i = 0; i < mKeys.length; i++) {
@@ -342,6 +343,49 @@
 
   // Four-column monster inventory. Match the Lv glyph and NEW separately
   // so scrolling and sorting do not change which slots are selected.
+  // Locate the parchment edges around the fixed party panel. All scanner
+  // paths use the same clipped list, including manual recuts and Gemini.
+  function listSource(img) {
+    const width=img.naturalWidth, height=img.naturalHeight;
+    const unit=width/709, h=Math.round(height/unit);
+    if(h<400 || h>3600) return img;
+    const probe=document.createElement("canvas");
+    probe.width=709; probe.height=h;
+    const ctx=probe.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(img,0,0,709,h);
+    const p=ctx.getImageData(0,0,709,h).data;
+    function paper(x,y){
+      const i=4*(709*y+x);
+      return p[i]>155 && p[i+1]>105 && p[i]-p[i+2]>38;
+    }
+    let edge=0;
+    for(let y=90;y<Math.min(h-100,Math.round(h*.55));y++){
+      if(!paper(44,y) || !paper(663,y) || paper(44,y+4) || paper(663,y+4)) continue;
+      let hits=0;
+      for(let dy=5;dy<=90;dy+=5)
+        if(paper(44,y-dy) && paper(663,y-dy)) hits++;
+      if(hits>=15){edge=y;break;}
+    }
+    if(!edge) return img;
+    const top=Math.round((edge+29)*unit);
+    const bottom=Math.min(height,Math.round((edge+876)*unit));
+    const list=document.createElement("canvas");
+    list.width=width; list.height=bottom-top;
+    list.getContext("2d").drawImage(img,0,top,width,list.height,0,0,width,list.height);
+    list.partyList=true;
+    return list;
+  }
+
+  function dimmedSlot(p,x,y){
+    let bright=0, total=0;
+    for(let dy=-40;dy<42;dy+=2) for(let dx=-44;dx<44;dx+=2){
+      const i=4*((y+dy)*709+x+dx);
+      if(Math.max(p[i],p[i+1],p[i+2])>145) bright++;
+      total++;
+    }
+    return bright/total<0.12;
+  }
+
   function inventoryGrid(img, width, height) {
     const scale = width / 709, h = Math.round(height / scale);
     if (h < 220 || h > 3600) return null;
@@ -387,15 +431,17 @@
       }
       rows.push({y,sum,cells});
     }
-    const boxes=[];
+    const boxes=[], hidden=[];
     for(const {y,cells} of rows) for(const x of cells) {
       let best=0;
       for(let dy=-4;dy<=4;dy++) for(let dx=-3;dx<=3;dx++)
         best=Math.max(best,score(bright,(y-67+dy)*709+x+dx,goldOn,goldOff));
-      boxes.push({x:(x-66)*scale,y:(y-66)*scale,w:132*scale,h:132*scale,inventory:true,isNew:best>=22});
+      const box={x:(x-66+(img.partyList?3:0))*scale,y:(y-66-(img.partyList?2:0))*scale,w:132*scale,h:132*scale,inventory:true,isNew:best>=22};
+      if(img.partyList && dimmedSlot(pixels,x,y)) hidden.push(box);
+      else boxes.push(box);
     }
-    if(!boxes.length) return null;
-    return {boxes,detectedMode:"box",tune:{cols:4,marginX:9,topPct:Math.round((rows[0].y-66)*100/h),botPct:Math.round((rows.at(-1).y+66)*100/h),rowPitch:1.08}};
+    if(!rows.length && !img.partyList) return null;
+    return {boxes,hidden,detectedMode:"box",tune:{cols:4,marginX:9,topPct:Math.round(((rows[0]?.y??66)-66)*100/h),botPct:Math.round(((rows.at(-1)?.y??(h-66))+66)*100/h),rowPitch:1.08}};
   }
 
   // Ignore overlapping rarity, element, skill and level labels.
@@ -444,7 +490,7 @@
   function detectGridTiles(img, mode, customTune) {
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
-    if(!customTune && (mode==="auto" || mode==="box")){
+    if(!customTune && (img.partyList || mode==="auto" || mode==="box")){
       const grid=inventoryGrid(img,natW,natH);
       if(grid) return grid;
     }
@@ -726,7 +772,7 @@
     return [selected, ...GEMINI_MODELS.filter((m) => m !== selected)];
   }
 
-  function resizeImageToBase64(img, maxDim) {
+  function resizeImageToBase64(img, maxDim, hidden=[]) {
     const nw = img.naturalWidth || img.width;
     const nh = img.naturalHeight || img.height;
     const sc = Math.min(1, maxDim / Math.max(nw, nh));
@@ -735,6 +781,7 @@
     cv.height = Math.max(1, Math.round(nh * sc));
     const ctx = cv.getContext("2d");
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    for(const box of hidden) ctx.fillRect(box.x*sc,box.y*sc,box.w*sc,box.h*sc);
     return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
   }
 
@@ -1081,12 +1128,13 @@
     for (const f of files) {
       const url = URL.createObjectURL(f);
       try {
-        const img = await loadImage(url);
+        const img = listSource(await loadImage(url));
         const det = detectGridTiles(img, ST.mode, null);
         ST.images.push({
           id: "img_" + (_uidSeq++),
           name: f.name || "貼上的截圖.png",
           img, url,
+          hidden: det.hidden || [],
           boxes: det.boxes,
           tune: det.tune,
           detectedMode: det.detectedMode,
@@ -1109,8 +1157,9 @@
       const colOpts = [4, 5, 6].map((c) => '<option value="' + c + '" ' + (im.tune.cols == c ? "selected" : "") + '>' + c + ' 欄</option>').join("");
       return '<div class="sc-img-card" data-imgid="' + im.id + '">' +
         '<div class="sc-img-hd"><span class="sc-img-nm" title="' + esc(im.name) + '">#' + (idx + 1) + ' ' + esc(im.name) + '</span>' +
-        '<span class="sc-badge hi">偵測 ' + im.boxes.length + ' 格' + (im.boxes.some(b=>b.isNew) ? ' · NEW ' + im.boxes.filter(b=>b.isNew).length : '') + '</span>' +
+        '<span class="sc-badge hi">' + (im.img.partyList ? '編隊下方列表 · ' : '') + '偵測 ' + im.boxes.length + ' 格' + (im.boxes.some(b=>b.isNew) ? ' · NEW ' + im.boxes.filter(b=>b.isNew).length : '') + '</span>' +
         '<button type="button" class="sc-img-rm" data-rmimg="' + im.id + '">移除</button></div>' +
+        (im.img.partyList ? '<div class="sc-note">已排除上方隊伍' + (im.hidden.length ? '，略過 ' + im.hidden.length + ' 個遮擋格' : '') + '</div>' : '') +
         '<canvas class="sc-img-cv" id="cv_' + im.id + '"></canvas>' +
         '<details class="sc-tune"><summary>微調切格（' + im.tune.cols + '欄・上' + im.tune.topPct + '%～下' + im.tune.botPct + '%）</summary>' +
         '<div class="sc-tune-g">' +
@@ -1160,7 +1209,7 @@
       ST.images.forEach((im) => { totalBoxes += im.boxes.length; });
       let done = 0;
       for (const im of ST.images) {
-        if (!im.boxes.length) {
+        if (!im.boxes.length && !im.img.partyList) {
           const det = detectGridTiles(im.img, ST.mode, null);
           im.boxes = det.boxes;
           im.tune = det.tune;
@@ -1181,6 +1230,7 @@
               pickIdx: 0,
               checked: !owned && (box.inventory ? !top.review : top.conf>=52),
               isNew: !!box.isNew,
+              face: box.inventory ? faceVector(index.faceCtx,im.img,box.x,box.y,box.w) : null,
               formId: top.formId || top.baseId,
               weaponStage: top.kind === "weapon" ? 1 : null,
               isAi: false,
@@ -1197,6 +1247,23 @@
       const seen = new Map();
       for (const r of rawResults) {
         const top = r.candidates[0];
+        if(r.face){
+          const prior=dedup.findIndex(d=>{
+            if(!d.face || d.imgId===r.imgId) return false;
+            let similarity=0;
+            for(let n=0;n<216;n++) similarity+=d.face[n]*r.face[n];
+            return similarity>0.90 && Math.abs(d.face[216]-r.face[216])<14 && Math.abs(d.face[218]-r.face[218])<14;
+          });
+          if(prior>=0){
+            const d=dedup[prior];
+            if(top.id!==d.candidates[0].id){
+              d.checked=false;
+              d.candidates[0].review=true;
+              d.candidates=[d.candidates[0],{...top,review:true},...d.candidates.slice(1).filter(c=>c.id!==top.id)].slice(0,3);
+            }
+            continue;
+          }
+        }
         const key = top.review ? "review:" + r.uid : top.kind + ":" + top.baseId + ":" + (top.formId || "");
         if (seen.has(key)) {
           const prev = seen.get(key);
@@ -1209,8 +1276,11 @@
           dedup.push(r);
         }
       }
+      for(const r of dedup) delete r.face;
       ST.results = dedup;
+      const merged=rawResults.length-dedup.length;
       if(onlyNew) report("偵測到 " + newCount + " 格 NEW，比對出 " + dedup.length + " 個候選。請核對頭像後再套用。");
+      else if(merged) report("合併 "+merged+" 個重複項目，剩下 "+dedup.length+" 個候選。請核對待確認項目。");
       else if(dedup.some(r=>r.candidates[0].review)) report("標示「待確認」的候選未勾選，請核對截圖與圖鑑頭像。相似度僅供參考。");
       else if (!dedup.length) report("沒有比對到圖示。請裁切至角色列表，或用詳細頁試試 Gemini。");
       setProgress(null);
@@ -1251,9 +1321,10 @@
       for (const [i, im] of images.entries()) {
         const label = "第 " + (i+1) + " 張　";
         setProgress(Math.round(i / images.length * 90) + 5, "Gemini AI 辨識中（" + (i+1) + "/" + images.length + "）…");
-        let items;
+        let items, preview=im.url;
         try {
-          const b64 = resizeImageToBase64(im.img, 2048);
+          const b64 = resizeImageToBase64(im.img, 2048, im.hidden);
+          if(im.img.partyList) preview="data:image/jpeg;base64,"+b64;
           const { json } = await callGeminiWithFallback(apiKey, selModel, {
             contents:[{parts:[{text:prompt},{inlineData:{mimeType:"image/jpeg",data:b64}}]}],
             generationConfig:{responseMimeType:"application/json",responseSchema,temperature:0.1}
@@ -1278,7 +1349,7 @@
             uid: "r_" + (_uidSeq++),
             imgId: im.id,
             imgName: im.name,
-            cropUrl: im.url,
+            cropUrl: preview,
             candidates: cands,
             pickIdx: 0,
             checked: !owned && top.conf >= 98 && !cands.some((c,i) => i && c.conf >= 98) && (!it.kind || it.kind === top.kind) && (!it.monster_no || it.monster_no === String(top.id)),
@@ -1503,7 +1574,7 @@
       if (!b) return;
       ST.mode = b.dataset.scmode;
       document.querySelectorAll("[data-scmode]").forEach((x) => x.classList.toggle("on", x.dataset.scmode === ST.mode));
-      ST.images.forEach((im) => { const det = detectGridTiles(im.img, ST.mode, null); im.boxes = det.boxes; im.tune = det.tune; });
+      ST.images.forEach((im) => { const det = detectGridTiles(im.img, ST.mode, null); im.boxes = det.boxes; im.hidden = det.hidden || []; im.tune = det.tune; });
       renderImagePreviews();
     });
     document.getElementById("sc-scope-pills").addEventListener("click", (e) => {
@@ -1700,6 +1771,7 @@
   window.openElestScanner = openModal;
   window.__elestScannerTestHooks = {
     ensureSpriteIndex,
+    listSource,
     detectGridTiles,
     matchTileAgainstIndex,
     matchAiItemToDb,
