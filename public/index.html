@@ -632,12 +632,15 @@ async function guideHealth(){
  const [h,news,tiers]=await sourceCache.p;
  if(!panel.isConnected)return;
  const stamp=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'尚無紀錄';
- const status=(n,ok,when,old)=>'<div class="healthRow"><strong>'+esc(n)+'</strong><span>'+(ok?(Date.now()-Date.parse(when)>36*3600000?'超過 36 小時':'讀取成功'):old?'沿用前次資料':'未取得')+'</span><small>'+stamp(when)+'</small></div>';
+ const status=(n,ok,when,old,label)=>'<div class="healthRow"><strong>'+esc(n)+'</strong><span>'+(label|| (ok?(Date.now()-Date.parse(when)>36*3600000?'超過 36 小時':'讀取成功'):old?'沿用前次資料':'未取得'))+'</span><small>'+stamp(when)+'</small></div>';
  const names={officialNews:'官方公告',officialX:'官方 X',altema:'Altema',noteElestAltema:'攻略筆記'};
  panel.innerHTML='<summary>資料來源與更新紀錄　'+stamp(h?.checkedAt)+'</summary><p class="sub">台北時間。各來源獨立更新，保留資料不代表本次抓取成功。</p>'+
  (h? (h.fullChecked?'<p>官方 Wiki 全量檢查 '+Number(h.fullChecked)+' 頁，補入 '+Number(h.extraPortraits)+' 張頭像，其中 '+Number(h.forms)+' 張可對應站內角色的進化前型態。'+(h.fullFailed||h.failedIcons?'另有 '+Number(h.fullFailed)+' 頁、'+Number(h.failedIcons)+' 張頭像待補。':'')+'</p>':'')+'<p>站內已檢查 '+Number(h.checked)+' / '+Number(h.total)+' 個型態。本批失敗 '+Number(h.failures)+' 筆。</p><p class="sub">缺頭像 '+Number(h.missingSprites)+' 個型態 · 缺配隊計算資料 '+Number(h.missingSkills)+' 組角色</p>':'<p>暫時讀不到 Wiki 進度。</p>')+
- Object.entries(names).map(([k,n])=>{const s=news?.sources?.[k];return status(n,s?.ok,s?.lastSuccessAt||(s?.ok?news.updatedAt:null),s?.preserved)}).join('')+
- status('日文榜單',tiers?.sources?.some(x=>x.ok&&x.used),tiers?.updatedAt,!!tiers?.quest?.tiers?.length)+
+ Object.entries(names).map(([k,n])=>{const s=news?.sources?.[k];
+ if(k==='officialX'&&s?.ok&&s?.partial)return status(n,true,s.newestAt,false,'部分貼文 · 最新收錄');
+ if(k==='altema'&&!s?.ok&&news?.sources?.noteElestAltema?.ok)return status(n,true,news.sources.noteElestAltema.lastSuccessAt,false,'主站未取得 · 攻略團隊 note');
+ return status(n,s?.ok,s?.lastSuccessAt||(s?.ok?news.updatedAt:null),s?.preserved)}).join('')+
+ status('日文榜單',tiers?.sources?.some(x=>x.ok&&x.used),tiers?.preservedFromPrevious?tiers?.updatedAt:(tiers?.checkedAt||tiers?.updatedAt),!!tiers?.quest?.tiers?.length)+
  '<button class="ch" data-health-refresh>重新檢查資料檔</button>';
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-health-refresh]')){sourceCache=null;guideHealth()}});
@@ -2121,7 +2124,7 @@ window.__elestScannerBridge={
 };
 </script>
 <script type="module" src="/assets/firebase-sync.v2.js"></script>
-<script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js"></script><script src="/assets/tier-list.v1.js"></script>
+<script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226sources"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
 <script>(()=>{
