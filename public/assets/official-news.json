@@ -16,16 +16,16 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 284,
+      "verifiedCount": 48,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 26,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-27T00:36:57+08:00",
+      "checkedAt": "2026-12-27T07:39:38+08:00",
       "lastSweepAt": "2026-12-27T00:36:57+08:00",
       "newestAt": "2026-12-26T20:05:00+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
@@ -34,25 +34,24 @@
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 26,
-          "scanned": 289,
-          "unique": 289,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
             "404": 1
           },
           "items": 0
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-27T00:36:57+08:00"
+      "lastSuccessAt": "2026-12-27T07:39:38+08:00"
     },
     "noteElestAltema": {
       "ok": true,
