@@ -1,4 +1,4 @@
-name: 第一批 · 進化頭像與流暢度
+name: 第二批 · 持有角色替代與試算
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   hosting:
-    if: github.event.before == 'fa42500d449abb0d51cf0900762c15f0c26f00a2'
+    if: github.event.before == '1205221c6d6e3f8a3b46acdb3a194c2aa256ab21'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
