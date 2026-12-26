@@ -9,6 +9,7 @@ on:
       - '.github/workflows/raid-clears.yml'
       - 'scripts/sync_raid_reports.py'
       - 'public/assets/advisor.v1.js'
+      - 'public/assets/name-preview.*.js'
 permissions:
   contents: write
 concurrency:
