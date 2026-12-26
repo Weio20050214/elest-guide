@@ -1,0 +1,32 @@
+name: 一次性全量查核官方進化資料
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/official-portraits-once.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    if: github.event.before == 'eaedc427ab623a5276dbde4e76682d259bef3677'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q Pillow requests
+      - run: python -u scripts/full_forms.py
+      - name: 儲存圖庫及對照表
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/wiki-forms.json public/assets/wiki-forms-*.webp
+          git commit -m "官方 Wiki 進化頭像全量索引"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
