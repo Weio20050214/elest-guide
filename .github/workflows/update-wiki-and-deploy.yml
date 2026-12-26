@@ -50,10 +50,20 @@ jobs:
             node scripts/sync_tier_list.mjs
           fi
 
+      - name: 更新官方進化表與辨識圖庫
+        if: inputs.dry_run != true
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/forms"
+          "$RUNNER_TEMP/forms/bin/pip" install --quiet "Pillow>=11,<14"
+          "$RUNNER_TEMP/forms/bin/python" scripts/sync_forms.py
+
       - name: 檢查資料檔是否有變更
         id: diff
         run: |
           changed=false
+          if [ -n "$(git status --porcelain -- public/assets/evolution-icons.json public/assets/guide-health.json)" ]; then changed=true; fi
           if ! git diff --quiet -- public/assets/db.v9.js; then changed=true; fi
           if [ -n "$(git status --porcelain -- public/assets/official-news.json)" ]; then changed=true; fi
           if [ -n "$(git status --porcelain -- public/assets/tier-list.json)" ]; then changed=true; fi
@@ -66,6 +76,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/db.v9.js
+          for f in public/assets/evolution-icons.json public/assets/guide-health.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           if [ -f public/assets/official-news.json ]; then git add public/assets/official-news.json; fi
           if [ -f public/assets/tier-list.json ]; then git add public/assets/tier-list.json; fi
           git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 NEWS／X、note.com/elest_altema、Altema 情報"
