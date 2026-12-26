@@ -49,6 +49,9 @@ jobs:
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Publish guide
+        # Last verified registry snapshot before the unavailable eventsource-parser 3.1.2 tarball.
+        env:
+          npm_config_before: "2026-12-26T19:45:00Z"
         if: steps.persist.outputs.changed == 'true' || github.event_name != 'schedule'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
