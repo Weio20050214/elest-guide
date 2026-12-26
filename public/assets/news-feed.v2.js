@@ -1,4 +1,4 @@
-/* news-feed.v2.js — 「資料庫」分頁：最新官方消息與外部攻略情報（每 12 小時自動更新）
+/* news-feed.v2.js — 「資料庫」分頁：最新官方消息與外部攻略情報
  * 讀取 ./assets/official-news.json（由 scripts/sync_official_wiki.mjs 產生），只顯示檔案內實際存在的項目。
  * 每則情報以縮圖卡片呈現（左：封面縮圖，右：日期＋來源＋標題）；縮圖只用 JSON 內實際保存的 https 圖片網址，
  * 沒有縮圖或圖片載入失敗時顯示來源色塊，不會出現破圖圖示。
@@ -168,12 +168,14 @@
       url:'https://x.com/elementalstory/status/'+id
     }))
   }
+  let shown=24;
   function viewFor(key){
     const src=state.data?.sources?.[key]||{}, rows=rawItems(key)
     if(key==='officialX'&&rows.length&&src.ok&&src.partial){
       const newest=src.newestAt||rows[0].date
       const stale=Date.now()-Date.parse(newest)>36*3600000
-      return {rows,key,partial:true,note:'僅收錄 @elementalstory 發布的貼文。本輪向 X 核對 '+Number(src.verifiedCount||0)+' 則，可能有遺漏。最新收錄時間（台北） '+fmtSync(newest)+(stale?'。超過 36 小時，請查看官方帳號。':'。')}
+      const pending=src.pending?.length||0
+      return {rows,key,partial:true,note:'@elementalstory · 最新收錄（台北） '+fmtSync(newest)+'。'+(stale?'已逾 36 小時，請查看官方帳號。':'')+(src.interrupted?'本輪未完成，會再補查。':'')+(pending?'還有 '+pending+' 則待 X 確認。':'')+'公開搜尋可能延遲或漏收。'}
     }
     if(rows.length&&src.ok!==false&&!src.preserved)return {rows,key}
     if(key==='altema'&&rawItems('noteElestAltema').length&&!state.data.sources.noteElestAltema?.preserved){
@@ -193,7 +195,12 @@
       html+='<div class="nf-actions"><button class="ch" data-load-x>載入 X 官方時間軸</button><a href="https://x.com/elementalstory" target="_blank" rel="noopener noreferrer">開啟 @elementalstory ↗</a></div><div data-xtarget></div>'
     }
     if(v.note)html+='<p class="nf-status">'+esc(v.note)+'</p>'
-    if(v.rows.length)html+='<div class="nf-grid" data-nf-list="'+src.key+'">'+v.rows.map(it=>renderItem(it,v.archive?{...display,label:'站內引用 · 官方 X'}:display)).join('')+'</div>'
+    if(src.key==='officialX'){
+      const ids=(state.data?.sources?.officialX?.unavailable||[]).filter(id=>/^\d{18,20}$/.test(id))
+      if(ids.length)html+='<details class="nf-status"><summary>待核對的官方帳號連結（'+ids.length+'）</summary><p>搜尋有紀錄，X 尚未回傳可驗證的原文。部分連結可能已失效。</p>'+ids.map(id=>'<p><a href="https://x.com/elementalstory/status/'+id+'" target="_blank" rel="noopener noreferrer">'+fmtSync(new Date(Number(BigInt(id)>>22n)+1288834974657))+' · 查看 X ↗</a></p>').join('')+'</details>'
+    }
+    if(v.rows.length)html+='<div class="nf-grid" data-nf-list="'+src.key+'">'+(src.key==='officialX'?v.rows.slice(0,shown):v.rows).map(it=>renderItem(it,v.archive?{...display,label:'站內引用 · 官方 X'}:display)).join('')+'</div>'
+    if(src.key==='officialX'&&v.rows.length>shown)html+='<button class="ch" type="button" data-more-posts>顯示更多貼文（剩 '+(v.rows.length-shown)+' 則）</button>'
     if(src.key==='altema'&&v.key!==src.key)html+='<p><a href="https://altema.jp/elesto/" target="_blank" rel="noopener noreferrer">Altema 主站 ↗</a>　<a href="https://note.com/elest_altema" target="_blank" rel="noopener noreferrer">攻略團隊 note ↗</a></p>'
     else if(src.key!=='officialX')html+='<p><a href="'+esc(src.home)+'" target="_blank" rel="noopener noreferrer">前往來源 ↗</a></p>'
     return html
@@ -214,8 +221,8 @@
     dest.append(frame)
   })
   function renderPanel(panel) {
-    var head = '<div class="nf-head"><h3>最新官方消息與外部攻略情報（每 12 小時自動更新）</h3>' +
-      '<span class="g o" data-nf-sync>資料檔更新時間（台北）：' + esc(state.data ? fmtSync(state.data.updatedAt) : "—") + "</span></div>";
+    var head = '<div class="nf-head"><h3>最新官方消息與外部攻略情報</h3>' +
+      '<span class="g o" data-nf-sync>資料檔更新時間（台北）：' + esc(state.data ? fmtSync(state.tab==="officialX"?state.data.sources?.officialX?.checkedAt||state.data.updatedAt:state.data.updatedAt) : "—") + "</span></div>";
     if (state.loading && !state.loaded) {
       panel.innerHTML = head + '<p class="sub">正在讀取最新情報…</p>';
       return;
@@ -225,12 +232,12 @@
     }
     var tabs = '<div class="nf-tabs" role="tablist">' + SOURCES.map(function (s) {
       var result=viewFor(s.key),n=result.rows.length;
-      var kind=result.archive?'站內引用':result.partial?'官方原文・部分':result.key!==s.key?'攻略團隊 note':result.note?'已保存':s.sub;
+      var kind=result.archive?'站內引用':result.partial?'已核對原文':result.key!==s.key?'攻略團隊 note':result.note?'已保存':s.sub;
       return '<button type="button" class="ch' + (state.tab === s.key ? " on" : "") + '" data-nf-tab="' + s.key + '" role="tab" aria-selected="' + (state.tab === s.key) + '">' +
         esc(s.label) + "（" + esc(kind) + "）" + (n ? " " + n : "") + "</button>";
     }).join("") + "</div>";
     var cur = SOURCES.filter(function (s) { return s.key === state.tab; })[0] || SOURCES[0];
-    panel.innerHTML = head + '<p class="sub">每 12 小時排程檢查來源。備援文章與站內引用另有標記。</p>' +
+    panel.innerHTML = head + '<p class="sub">官方 X 每小時檢查，每 12 小時回補近 30 天並更新其他來源。</p>' +
       tabs + '<div data-nf-body="' + cur.key + '">' + renderBody(cur) + "</div>";
   }
 
@@ -276,6 +283,16 @@
   }
 
   document.addEventListener("click", function (e) {
+    const more=e.target.closest?.('[data-more-posts]')
+    if(more){
+      const grid=more.previousElementSibling, rows=viewFor("officialX").rows
+      const src=SOURCES.find(s=>s.key==="officialX")
+      grid.insertAdjacentHTML("beforeend",rows.slice(shown,shown+24).map(it=>renderItem(it,src)).join(""))
+      shown+=24
+      if(rows.length<=shown)more.remove()
+      else more.textContent="顯示更多貼文（剩 "+(rows.length-shown)+" 則）"
+      return
+    }
     var b = e.target.closest && e.target.closest("[data-nf-tab]");
     if (!b) return;
     state.tab = b.getAttribute("data-nf-tab");
