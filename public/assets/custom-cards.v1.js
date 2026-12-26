@@ -410,23 +410,6 @@
   // ---------------------------------------------------------------- Gemini
   function getGeminiKey() { try { return (localStorage.getItem("elest_gemini_key") || "").trim(); } catch (e) { return ""; } }
 
-  async function callGemini(apiKey, bodyObj) {
-    let lastErr = null;
-    for (const model of GEMINI_MODELS) {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      let res;
-      try {
-        res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyObj) });
-      } catch (netErr) { lastErr = new Error("網路連線失敗：" + netErr.message); continue; }
-      if (res.ok) return { model, json: await res.json() };
-      const errText = await res.text().catch(() => "");
-      lastErr = new Error("HTTP " + res.status + " (" + model + ")" + (res.status === 400 || res.status === 403 ? "：Key 可能無效或沒有權限" : ""));
-      if (res.status === 404 || res.status === 503 || res.status === 429 || res.status === 500) continue;
-      throw lastErr;
-    }
-    throw lastErr || new Error("所有備援模型皆無法回應");
-  }
-
   const AI_PROMPT = [
     "You are an expert on the Japanese mobile game Elemental Story (エレメンタルストーリー / エレスト).",
     "The image is a DETAIL screen of ONE character (モンスター), assist (アシスト), or weapon (武器).",
@@ -924,15 +907,14 @@
     btn.disabled = true;
     msg("cc-ai-msg", "info", "Gemini 讀取中…");
     try {
-      const b64 = imgToJpegB64(shotImg, 1400);
-      const { model, json } = await callGemini(key, {
+      const b64 = imgToJpegB64(shotImg, 2048);
+      const { model, json } = await window.__elestGemini.request(key, "auto", {
         contents: [{ parts: [{ text: AI_PROMPT }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
       });
-      let txt = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "{}";
-      txt = txt.replace(/^\s*\`\`\`(?:json)?/i, "").replace(/\`\`\`\s*$/, "");
-      const parsed = JSON.parse(txt);
-      const f = aiToForm(Array.isArray(parsed) ? parsed[0] || {} : parsed.items ? parsed.items[0] || {} : parsed);
+      const item = window.__elestGemini.readItems(json)[0];
+      if (!item?.jp_name) throw new Error("未讀到名稱，請使用日文名稱清楚的單張詳細頁");
+      const f = aiToForm(item);
       f.id = "";
       fillForm(f);
       // default crop from screenshot
