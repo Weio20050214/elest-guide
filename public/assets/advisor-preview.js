@@ -37,12 +37,28 @@ body [data-coach]{margin:10px 0 2px;background:#792e26!important;color:#fff2cf!i
 #mentor .proof img{width:100%;aspect-ratio:2.3;object-fit:cover;object-position:50% 47%;display:block}
 #mentor .fullpic img{width:100%;display:block}
 #mentor .proof a{margin:3px 0}
+#mentor .findbar{display:flex;gap:6px;margin-bottom:7px}
+#mentor .findbar input{flex:1;min-width:0;font-size:16px;border-radius:10px;border:1px solid #b68b53;padding:10px;color:#422918;background:#fffdf5}
+#mentor .findbar input::placeholder{color:#84674d}
+#mentor .stageCard{display:flex;align-items:center;text-align:left;gap:10px;width:100%;margin:8px 0;padding:8px;background:linear-gradient(105deg,#f3d9af,#fff8e9 35%);border-color:#d6b683}
+#mentor .entry{flex:1;min-width:0;line-height:1.35}
+#mentor .entry small{margin-top:4px;font-size:.8rem}
+#mentor .stageCard em{font:700 12px serif;color:#8e3325;flex:none;border:1px solid #ac5642;border-radius:5px;padding:3px}
+#mentor .sigil{display:grid;place-items:center;flex:none;width:65px;height:65px;border:2px solid #ba9145;outline:1px solid #5c3718;border-radius:12px;background:radial-gradient(#b9814d,#372015);overflow:hidden}
+#mentor .sigil .ic{--s:62px;margin:0}
+#mentor .floor{color:#ffe5a3;font:bold 14px Georgia;text-align:center}
+#mentor .stageHero{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:120px;padding:12px 16px;background:radial-gradient(circle at 83% 50%,#c28f48,transparent 42%),linear-gradient(110deg,#381b19,#763527);border:3px double #edc37c;border-radius:12px;color:#ffdb94;overflow:hidden;margin-bottom:6px}
+#mentor .stageHero>div{max-width:62%;z-index:1;line-height:1.45;text-shadow:0 1px 4px #341109}
+#mentor .stageHero b{font:700 1.08rem serif;color:#fff9e6}
+#mentor .stageHero>img{position:absolute;width:44%;right:-1%;top:50%;transform:translateY(-50%);visibility:hidden}
+#mentor .ready>img{visibility:visible}
+#mentor .ready .sigil{visibility:hidden}
 #mentor button:active{transform:translateY(1px)}
 `
 document.head.append(css)
 const ids=['5985','3088','5698','5695'],fast='5725',labels=['最穩隊','最快隊'],fail=['開場就死','傷害不足','放不出技能'],states=['穩刷','能過不穩','打不過']
 const groups=Object.keys(reports),names=['メジェド · RE:CHALLENGE','メジェド · 一般版','プロキオン · Lv.113 Very Hard']
-const stages=[...names,...DB.SG.filter(x=>!x.s.includes('113Very Hard')).map(x=>x.s)]
+const stages=[...names,...DB.SG.filter(x=>!(x.s.includes('プロキオン')&&x.s.includes('113Very Hard'))).map(x=>x.s)]
 let photoOffset=0,previousY=0,page='home',speed=0,reason=-1,time=0,n=0,book={}
 try{book=JSON.parse(localStorage.getItem('mentor.demo.1'))||{}}catch{}
 const btn=(k,t,c='')=>`<button type="button" class="${c}" data-m="${k}">${t}</button>`
@@ -57,14 +73,47 @@ function card(u){
 }
 d.addEventListener('error',e=>{
  const img=e.target
+ if(img.matches('.stageHero>img')){img.remove();return}
  if(img.dataset?.fallback){const id=img.dataset.fallback;delete img.dataset.fallback;img.src=backup[id]}
  else if(img.tagName==='IMG')img.closest('button').textContent='圖片無法載入，請點下方原文'
 },true)
+let searchText='',pick=0,atY=0
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s._:：・·★「」\-]/g,'').replaceAll('試煉','試練').replaceAll('災難','災厄').replaceAll('蜃氣樓','蜃気楼').replaceAll('極彩獸','極彩獣').replaceAll('惡魔','悪魔').replaceAll('冰','氷').replaceAll('戰','戦').replaceAll('龍','竜').replaceAll('聖誕','クリスマス')
+const catalog=stages.map((key,i)=>{
+ const s=i<2?null:DB.SG.find(x=>i===2?(x.s.includes('プロキオン')&&x.s.includes('113Very Hard')):x.s===key)
+ const id=i<2?'5674':s?.b,full=s?.s||key,tag=full.match(/RE:?CHALLENGE|Very Hard|Extra\d*|Normal|Easy|Hard|チャレンジ|第\d+層|\d+F|STAGE\s*\d+/i)?.[0]||''
+ const lv=full.match(/レベルオーダー(\d+)/)?.[1]
+ const title=id?N(id):full
+ const level=[lv?'Lv.'+lv:'',i===1?'一般版':tag==='チャレンジ'?'挑戰':tag||''].filter(Boolean).join(' ')
+ const aliases=[id==='5674'?'梅傑德 梅杰德 梅傑多 梅傑特 聖誕飾品 medjed':id==='4958'?'南河三 普羅基翁 普羅基昂 procyon':'',/Very Hard/i.test(tag)?'VH 極難':tag==='Hard'?'困難':tag==='Normal'||i===1?'普通 一般':/challenge|チャレンジ/i.test(tag)?'挑戰':'',full.includes('グランバトル')?'GB 大戰':'',full.includes('蜃気楼')?'蜃氣樓 海市蜃樓 塔':'',id==='5984'?'櫻島麻衣':''].join(' ')
+ const count=reports[groups[i]]?.length||0
+ return {key,i,id,s,title,level,full,count,match:norm([key,title,full,aliases,level,id||'',count?'通關圖':''].join(' '))}
+})
+const isHard=x=>book[x.key]?.hard??(x.i===0||/次元|深淵|災厄|★7|第[567]層|Very Hard|RE:?CHALLENGE/i.test(x.full+(x.s?.g||'')))
+function badge(x){
+ return '<span class="sigil">'+(x.id?(DB.ZM[x.id]?'<img width="62" height="62" alt="" loading="lazy" src="data:image/webp;base64,'+DB.ZM[x.id]+'">':mi(x.id)):'<span class="floor">✦<br>'+esc(x.level)+'</span>')+'</span>'
+}
+function finder(){
+ return '<div class="findbar"><input type="search" id="findStage" autocomplete="off" aria-label="搜尋關卡" placeholder="搜尋關卡、頭目、樓層或難度" value="'+esc(searchText)+'">'+btn('reset','清除')+'</div><small>試搜「梅傑德」、「プロキオン」、「7層」或「VH」</small><div id="found"></div>'
+}
+function updateList(){
+ const parts=searchText.trim().split(/\s+/).map(norm)
+ const matches=catalog.filter(x=>parts.every(q=>x.match.includes(q)||(isHard(x)&&'高難'.includes(q))))
+ const sets=[matches,matches.filter(isHard),matches.filter(x=>x.count)]
+ d.querySelector('#found').innerHTML=row('filter',['全部','高難','有通關圖'].map((s,i)=>s+' '+sets[i].length),pick)+
+ (sets[pick].map(x=>btn('stage'+x.i,badge(x)+'<span class="entry"><b>'+esc(x.title)+'</b><small>'+esc([x.level||x.s?.g||'一般',x.count?x.count+' 張通關圖':x.s.n+' 筆紀錄'].join('　·　'))+'</small></span>'+(isHard(x)?'<em>高難</em>':'')+'<span>›</span>','stageCard')).join('')||note(matches.length?'其他分類有結果，切換「全部」看看。':'查無關卡，試試更短的日文關名或樓層。')+btn('reset','顯示全部'))
+}
+function banner(x){
+ return '<div class="stageHero"><div><b>'+esc(x.title)+'</b><div>'+esc(x.level||x.s?.g||'')+'</div></div>'+badge(x)+(x.id?'<img decoding="async" referrerpolicy="no-referrer" alt="'+esc(x.title)+' 頭目立繪" src="'+RI+'QuestMonster/monster_'+x.id+'.png">':'')+'</div><small>'+esc(x.full)+'</small>'
+}
+d.addEventListener('load',e=>{if(e.target.matches('.stageHero>img'))e.target.parentElement.classList.add('ready')},true)
+d.oninput=e=>{if(e.target.id==='findStage'){searchText=e.target.value;updateList()}}
+d.addEventListener('keydown',e=>{if(e.target.id==='findStage'){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.target.blur();const cards=d.querySelectorAll('.stageCard');if(cards.length===1)cards[0].click()}}})
 function raid(){
- const key=stages[n],s=DB.SG.find(x=>x.s===key||(n===2&&x.s.includes('113Very Hard')))
- const r=book[key]||{},hard=r.hard??(n===0||/次元|深淵|災厄|★7|第[56]層|Very Hard/.test(key+(s?.g||'')))
+ const key=stages[n],s=catalog[n].s
+ const r=book[key]||{},hard=isHard(catalog[n])
  const list=reports[groups[n]]||[]
- return '<select aria-label="選關卡" id="stage">'+stages.map((x,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
+ return banner(catalog[n])+
  (n<3?note(['官方確認新增高難版。玩家以 RE:CHALLENGE 標記，對應關係待核對。','這是復刻一般版，通關隊與高難版分開看。','先看攻擊手等級。官方說明等級會改變最終傷害。'][n])+link('https://x.com/elementalstory/status/'+(n===2?'2135676570807443775':'2136387725490290799'),'官方公告 ↗'):'')+
  (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 樣本 · 已核對貼文與標籤，未驗證隊伍可重現性。</small>'+'<small>左右滑動比較隊伍 · 點圖看完整裝備</small><div class="photos">'+list.map(card).join('')+'</div>':'<small>這次抽樣沒有對應貼文。</small>')+
  '<div class="row">'+btn('hard',hard?'✓ 高難關卡 · 點此移除':'＋ 加入高難關卡',hard?'on':'')+'</div>'+
@@ -87,18 +136,23 @@ function miss(){
  return note('先看四名角色都持有的通關隊，再確認武器與型態。')+'<small>沒有遊戲通關進度，無法判斷是否已打過或仍開放。</small>'+(a.slice(0,6).map(x=>more(esc(x.s),x.m.map(i=>esc(N(i))).join('、')+(/^https:\/\//.test(x.u)?link(esc(x.u),'查看來源 ↗'):''))).join('')||op('raid','暫無四人齊全的紀錄','改查各關常見角色'))
 }
 function render(){
- const title={home:'我現在該做什麼？',raid:'高難關卡與通關紀錄',team:'水隊作戰筆記',grow:'進化前後比較',plan:'今天的三件事',miss:'值得回頭看的關卡',new:'新角色換位試算'}[page]
- const content={home:menu,raid,team,grow,miss,plan:()=>row('tm',['5 分鐘','15 分鐘','30 分鐘'],time)+note(['先確認一支能直接上場的隊伍。','先解決一個卡關原因，別整隊重練。','先挑一關試打，再決定是否投入進化素材。'][time])+[['miss','找一隊已集齊的角色','核對武器，缺關鍵裝備就先停'],['team','挑出最可能的敗因','比較第 3 格的取捨'],['raid','查看同難度通關圖','核對關卡，打過再記結果'],['grow','挑一個養成目標','素材不足就先記下目標']].filter((_,i)=>i!==[3,0,1][time]).map(([k,a,b],i)=>op(k,a,b,i+1)).join(''),new:()=>note('舊水隊若已有減傷卻缺強化，可試著把第 1 格的副攻換成美東美織。')+op('id5985','美東美織 · 查看技能','全隊傷害上限 +75%，代價是少一個攻擊位。')+more('怎麼判斷值得換？','同關比較換人前後三場的回合數。若強化開不出來或回合沒變，就先換回原隊。')+op('team','看示範水隊','第 1 格強化，第 2 格減傷')}[page]()
- d.innerHTML='<header>'+btn('home',page==='home'?'✦':'‹ 返回')+'攻略參謀　／　預覽'+btn('close','關閉')+'</header><article><h2>'+title+'</h2>'+content+'</article>'
+ const title={home:'我現在該做什麼？',raid:'高難關卡與通關紀錄',detail:'關卡攻略',team:'水隊作戰筆記',grow:'進化前後比較',plan:'今天的三件事',miss:'值得回頭看的關卡',new:'新角色換位試算'}[page]
+ const content={home:menu,raid:finder,detail:raid,team,grow,miss,plan:()=>row('tm',['5 分鐘','15 分鐘','30 分鐘'],time)+note(['先確認一支能直接上場的隊伍。','先解決一個卡關原因，別整隊重練。','先挑一關試打，再決定是否投入進化素材。'][time])+[['miss','找一隊已集齊的角色','核對武器，缺關鍵裝備就先停'],['team','挑出最可能的敗因','比較第 3 格的取捨'],['raid','查看同難度通關圖','核對關卡，打過再記結果'],['grow','挑一個養成目標','素材不足就先記下目標']].filter((_,i)=>i!==[3,0,1][time]).map(([k,a,b],i)=>op(k,a,b,i+1)).join(''),new:()=>note('舊水隊若已有減傷卻缺強化，可試著把第 1 格的副攻換成美東美織。')+op('id5985','美東美織 · 查看技能','全隊傷害上限 +75%，代價是少一個攻擊位。')+more('怎麼判斷值得換？','同關比較換人前後三場的回合數。若強化開不出來或回合沒變，就先換回原隊。')+op('team','看示範水隊','第 1 格強化，第 2 格減傷')}[page]()
+ d.innerHTML='<header>'+btn(page==='detail'?'backlist':'home',page==='home'?'✦':'‹ 返回')+'攻略參謀　／　預覽'+btn('close','關閉')+'</header><article><h2>'+title+'</h2>'+content+'</article>'
+ if(page==='raid')updateList()
  d.scrollTop=0
 }
 function open(){page='home';render();d.showModal()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-coach]'))open()})
-d.onchange=e=>{if(e.target.id==='stage'){n=+e.target.value;render()}}
+
 d.onclick=e=>{
  const k=e.target.closest('button')?.dataset.m
  if(!k)return
  e.stopPropagation()
+ if(k.startsWith('stage')){n=+k.slice(5);atY=d.scrollTop;page='detail';render();return}
+ if(k==='backlist'){page='raid';render();d.scrollTop=atY;return}
+ if(k.startsWith('filter')){pick=+k.slice(6);updateList();return}
+ if(k==='reset'){pick=0;searchText='';d.querySelector('#findStage').value='';updateList();return}
  if(k.startsWith('pic')){
  photoOffset=d.querySelector('.photos').scrollLeft;previousY=d.scrollTop;const id=k.slice(3),u=reports[groups[n]].find(u=>u.endsWith('/'+id))
  d.querySelector('header button').dataset.m='backpic'
