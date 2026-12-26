@@ -1,0 +1,23 @@
+name: 部署星級比對
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-stars-20261226.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  hosting:
+    if: github.event.before == '5f7f086a43dfecc97a796cec572d0cc48b8454c3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
