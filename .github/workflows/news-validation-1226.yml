@@ -1,0 +1,27 @@
+name: 實測官方貼文及攻略來源
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/news-validation-1226.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.before == '0cd16f360c15ed53e9ac4191b365ad4134ce1086'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          node scripts/sync_official_wiki.mjs --skip-wiki > /tmp/feeds.log
+          node scripts/sync_tier_list.mjs > /tmp/tiers.log
+          node - <<'JS'
+          const f=require('./public/assets/official-news.json'),t=require('./public/assets/tier-list.json')
+          console.log('CHECKFEED',f.sources.officialX.count, f.sources.officialX.newestAt, JSON.stringify(f.sources.officialX.attempts.map(x=>[x.status,x.candidates,x.statuses])), f.sources.noteElestAltema.count, t.activeSource,t.preservedFromPrevious)
+          if(!f.sources.officialX.ok||!f.sources.noteElestAltema.ok||t.preservedFromPrevious)process.exit(1)
+          JS
