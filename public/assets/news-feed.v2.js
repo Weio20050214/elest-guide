@@ -170,10 +170,15 @@
   }
   function viewFor(key){
     const src=state.data?.sources?.[key]||{}, rows=rawItems(key)
+    if(key==='officialX'&&rows.length&&src.ok&&src.partial){
+      const newest=src.newestAt||rows[0].date
+      const stale=Date.now()-Date.parse(newest)>36*3600000
+      return {rows,key,partial:true,note:'僅收錄 @elementalstory 發布的貼文。本輪向 X 核對 '+Number(src.verifiedCount||0)+' 則，可能有遺漏。最新收錄時間（台北） '+fmtSync(newest)+(stale?'。超過 36 小時，請查看官方帳號。':'。')}
+    }
     if(rows.length&&src.ok!==false&&!src.preserved)return {rows,key}
     if(key==='altema'&&rawItems('noteElestAltema').length&&!state.data.sources.noteElestAltema?.preserved){
       const note=state.data.sources.noteElestAltema
-      return {key:'noteElestAltema',rows:rawItems('noteElestAltema'),note:'Altema 主站本輪未取得文章，改列同一攻略團隊在 note 發布的內容。'+(note.preserved||note.ok===false?'目前使用已保存的文章。':'')}
+      return {key:'noteElestAltema',rows:rawItems('noteElestAltema'),note:'Altema 主站暫時無法取得更新。以下由 Altema 攻略團隊在 note 發布，最新一篇（台北） '+fmtSync(rawItems('noteElestAltema')[0].date)+'。'+(note.preserved||note.ok===false?'目前使用已保存的文章。':'')}
     }
     if(rows.length||cached[key]?.rows.length)return {key,rows:rows.length?rows:cached[key].rows,note:'本輪讀取失敗，顯示上次成功資料。'+(!rows.length&&cached[key].at?'保存時間（台北） '+fmtSync(cached[key].at):'')}
     if(key==='altema'&&rawItems('noteElestAltema').length)return {key:'noteElestAltema',rows:rawItems('noteElestAltema'),note:'顯示先前保存的 Altema 團隊 note 文章。'}
@@ -182,7 +187,7 @@
     return {key,rows:[],note:'尚無可用資料，請稍後重新整理。'}
   }
   function renderBody(src){
-    const v=viewFor(src.key), display=SOURCES.find(s=>s.key===v.key)
+    const v=viewFor(src.key), display=src.key==='altema'&&v.key==='noteElestAltema'?{...SOURCES.find(s=>s.key===v.key),label:'Altema 攻略團隊 · note'}:SOURCES.find(s=>s.key===v.key)
     let html=''
     if(src.key==='officialX'){
       html+='<div class="nf-actions"><button class="ch" data-load-x>載入 X 官方時間軸</button><a href="https://x.com/elementalstory" target="_blank" rel="noopener noreferrer">開啟 @elementalstory ↗</a></div><div data-xtarget></div>'
@@ -220,7 +225,7 @@
     }
     var tabs = '<div class="nf-tabs" role="tablist">' + SOURCES.map(function (s) {
       var result=viewFor(s.key),n=result.rows.length;
-      var kind=result.archive?'站內引用':result.key!==s.key?'note 備援':result.note?'已保存':s.sub;
+      var kind=result.archive?'站內引用':result.partial?'官方原文・部分':result.key!==s.key?'攻略團隊 note':result.note?'已保存':s.sub;
       return '<button type="button" class="ch' + (state.tab === s.key ? " on" : "") + '" data-nf-tab="' + s.key + '" role="tab" aria-selected="' + (state.tab === s.key) + '">' +
         esc(s.label) + "（" + esc(kind) + "）" + (n ? " " + n : "") + "</button>";
     }).join("") + "</div>";
