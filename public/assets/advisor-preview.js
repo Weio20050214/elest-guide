@@ -31,28 +31,44 @@ body [data-coach]{margin:10px 0 2px;background:#792e26!important;color:#fff2cf!i
 #mentor summary{padding:10px 0;color:#753120;font-weight:700;cursor:pointer}
 #mentor p{color:inherit;margin:10px 0}
 #mentor a{font-size:.92rem;padding:8px 12px}
+#mentor .photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:8px 0}
+#mentor .proof{flex:0 0 89%;scroll-snap-align:start}
+#mentor .proof button,#mentor .fullpic{display:block;width:100%;padding:0;overflow:hidden;background:#382218;color:#fff}
+#mentor .proof img{width:100%;aspect-ratio:2.3;object-fit:cover;object-position:50% 47%;display:block}
+#mentor .fullpic img{width:100%;display:block}
+#mentor .proof a{margin:3px 0}
 #mentor button:active{transform:translateY(1px)}
 `
 document.head.append(css)
 const ids=['5985','3088','5698','5695'],fast='5725',labels=['最穩隊','最快隊'],fail=['開場就死','傷害不足','放不出技能'],states=['穩刷','能過不穩','打不過']
 const groups=Object.keys(reports),names=['メジェド · RE:CHALLENGE','メジェド · 一般版','プロキオン · Lv.113 Very Hard']
 const stages=[...names,...DB.SG.filter(x=>!x.s.includes('113Very Hard')).map(x=>x.s)]
-let page='home',speed=0,reason=-1,time=0,n=0,book={}
+let photoOffset=0,previousY=0,page='home',speed=0,reason=-1,time=0,n=0,book={}
 try{book=JSON.parse(localStorage.getItem('mentor.demo.1'))||{}}catch{}
 const btn=(k,t,c='')=>`<button type="button" class="${c}" data-m="${k}">${t}</button>`
 const op=(k,a,b,i)=>btn(k,(i?'<i>'+i+'</i>':'')+'<span><b>'+a+'</b><small>'+b+'</small></span>','option')
 const row=(k,L,v)=>'<div class="row">'+L.map((x,i)=>btn(k+i,x,i===v?'on':'')).join('')+'</div>'
 const note=x=>'<div class="call">'+x+'</div>',more=(x,y)=>'<details><summary>'+x+'</summary>'+y+'</details>',link=(x,y)=>'<a target="_blank" rel="noopener noreferrer" href="'+x+'">'+y+'</a>'
 const menu=()=>op('raid','高難關卡與通關紀錄','官方公告、玩家配隊、我的戰績','Ⅰ')+op('team','幫我配隊或找敗因','最穩隊與最快隊，先試換一格','Ⅱ')+op('grow','誰進化後最有感？','比較目前型態和進化後的評分','Ⅲ')+op('plan','今天先做哪三件事？','依照你有的時間安排','Ⅳ')+op('miss','我可能漏打了哪一關？','比對站內通關隊與持有清單','Ⅴ')+op('new','新角色能補哪個位置？','水隊換人前後比較','Ⅵ')
+const backup={"2136709248113672376": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-DlbtN_9pgWtiJAzC0IOaDm4YlZXbaKqjMcyWix3S7y4KGEw-Y6RrwgDfM8LKPQ8-yMkr335s9_tWEHk39_sF4Axo4Q8H-SuDSg2NGbQM0kZl6Uq4Ute82I3wqXJzfabeWG3JnWrsCZaScgm9NFs2_g==", "2136708242382475771": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-qapwDg45b8oUYR4RriB1GS9QQzrFfzI1bWPZ3g77yLramdDTZ9NF8c2PkcmP5ye9lTz9PYnpKZnPIZihQ-q62fcLUzfYRdhWYk-3RQZsSTkL7oDscdtcRYPor4jGZJPiFoVKpTY8WSf_cLdL4wQDRQ==", "2136678330338574780": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-dNk_mr5mYgYC9SRIg3JzylC5poCc5cGqgPs_8lKFW3mcCqnlqzYJglqotbH62dkoXVRT_u7QYZWGMMxfIVlOoYzB2Vp4YLju-sa9bo_YuzAdtcU2yQ9ZFdJjUhOMjBocXWTEVOBNpxyFog7ENAcwOw==", "2136673919990149469": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-tuwAV5Rxq_8m91F1_YNs2Y7wSj3QsT-zBpekd_KsKyuvLJO9mX3mQpRKMD6Amse6LB17lYB3DQhJMjF3Utb3emp1lpI41aCum5bfOkXXZiQNkxrqMOEcYkrweNlpT4fXyTVdp9k15DqqgtYOotDbCQ==", "2136654088372978146": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-oOgPlCLMWNOGU_KU6Iiu4yc1X8DmOWTQzn_Koy0BUMo0LhCGSNHH8WQiALLxDG3eECnI180qBYAwPP8U0eFtV9XK5ZOx4tJCoUh2VjlVOgajRHPNdwYiKoHwIw6Z3bBFtHA35_hxTwJ9zTX6qBo48A==", "2136652550980108408": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-kTwYO36mLl4s5aTwInrIuV-7qeQAjfAyfQ3UXFotuBKvVIce6Wd0Xx-wbdPcsDsSanfd7uSm6q0VDatkzyTgeqorEwqTyJGrSUGyD32tI_TjsxxAyxkDxh9wWhMSwriW2frHywRDxX1jHRWtiDmmWw==", "2136532073372590568": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-1DwdHmrFDviahn_wFR1kwH4-P3HaoLzosgC9g1vvGnraGhkXfkE5v2bddyfkqp8lA1N5WnGD-WRGE-841fQUcycEYvZQOmwGZ54zW7L8a0HGLes1lnYZ_L-ExhEXdQSYevJixyX6jzyDCQluCCdVZA==", "2136521573674991880": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-nILO743f7UE2xRv8-O3zVaC_UZt4q4aN9i_JB3r6PwJVfRZOSpLO__gpiVbvSd98tSwJpslKPRrkL7NdYofueQuHbLOtf0I6SFbCBPXYvOQaKEFqO-J90n72hLMtjWf_YNoaOktObSec7tYQkG8Lqw==", "2136502256312979595": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-pjFJu1f3EDdOB1r1f4RUlHOcbVZpOmswWPmg01ySQUdWiqBn4JUbLIBVxnOkq3jl3yS95Vo8_bk_zumlxVC1t_iFFqkFvez5tduPvyAgiS188zNDSGuzy20cCLvgXVpHx7pag6Ud2xBNbQCYToEkNg==", "2136491072364953795": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-oRCNmSVf9qbH02DaxTaHGpf4M0Ongi81jeP8DvF6UC5k4GuHpnUlhLOnVzPAOQkA74DZ1Me8ejY0Xau_iZl8QDcdR2QcuEsvVbSsAQ-L-FHTecQMtVWiR7g-s9QVj-J37Jm2KIlPx0LYUOKmypZkJQ==", "2136470434107511073": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-s-RvvQT-lu61fWc1AG7-2IBxXwZxNGIjSTyeHi9E12NPks8JYvrZYCp2N-ByRP8ajwhn30iASJfo8rVWvyc63Tnnzd-5owzqgQtO83Gk0jH9iUwykSo8IT-Nt8419FV0NMZK_4ke6bGh9--5JnEAbw==", "2136646384275312916": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-2hfpkGFpJi1YqteHL0PvlqqDLsuSW3PMtS4c7vlGsAfdtyubp-RgV4Ryx7dAI6WoMbCVdU_-YUXfZFNDP0Q4G0exUey_t8RbWqruYPC51EG2gzreQX4MdWWul3ankcwBLGACN5WGTWvdWQvulQGG7A==", "2136495316086235451": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-O1V_T-wpVgKIvaBuf_4hlqbFdS6uPq2oOmDRizVCoJKqqH_uU9XfwsuoQHszgKeqAE6Ajuhpo7FO3_Ft2N5fFC50waT2EZGHhEmkjvhiNyJb4AKRtV1PWz5lQC8CUNbjZIBNAnBWOjyh-yimPI12uQ==", "2136732445697523952": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-AAuOvujuS9VVB1FzwUqwUt6EmDEW94qFXGgmcTnfwQv4dPQcfpXOpehzd5122AzsX0dh7iJr9Le80bzfbbwbM4LM2CjgztoNnrSdfj345Px5EECZHtJte_3UdCsYe9GmKgbj14ZtwdZSW2v6i8IYkQ==", "2136631002839777696": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-_vldAseEW0NEaZYFJhgVE6UFjxRDfudsZHAK-vHIE8IKnXMbSb8nyNT4za9sPhYs4MVX8JZ1X7Lw0OKIz8qIzsv0-jffRVeN-Z3wG4wfBBNEQJZPnDg7JG5uGa8mz933KS02gUgG9tqumtcBSWLftw=="}
+function card(u){
+ const id=u.split('/').pop()
+ return '<section class="proof"><button data-m="pic'+id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="'+id+'" src="/assets/clear/'+id+'.webp" alt="通關隊伍 · 點開看完整裝備"></button>'+link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')+'</section>'
+}
+d.addEventListener('error',e=>{
+ const img=e.target
+ if(img.dataset?.fallback){const id=img.dataset.fallback;delete img.dataset.fallback;img.src=backup[id]}
+ else if(img.tagName==='IMG')img.closest('button').textContent='圖片無法載入，請點下方原文'
+},true)
 function raid(){
  const key=stages[n],s=DB.SG.find(x=>x.s===key||(n===2&&x.s.includes('113Very Hard')))
  const r=book[key]||{},hard=r.hard??(n===0||/次元|深淵|災厄|★7|第[56]層|Very Hard/.test(key+(s?.g||'')))
  const list=reports[groups[n]]||[]
  return '<select aria-label="選關卡" id="stage">'+stages.map((x,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
  (n<3?note(['官方確認新增高難版。玩家以 RE:CHALLENGE 標記，對應關係待核對。','這是復刻一般版，通關隊與高難版分開看。','先看攻擊手等級。官方說明等級會改變最終傷害。'][n])+link('https://x.com/elementalstory/status/'+(n===2?'2135676570807443775':'2136387725490290799'),'官方公告 ↗'):'')+
+ (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 樣本 · 已核對貼文與標籤，未驗證隊伍可重現性。</small>'+'<small>左右滑動比較隊伍 · 點圖看完整裝備</small><div class="photos">'+list.map(card).join('')+'</div>':'<small>這次抽樣沒有對應貼文。</small>')+
  '<div class="row">'+btn('hard',hard?'✓ 高難關卡 · 點此移除':'＋ 加入高難關卡',hard?'on':'')+'</div>'+
  (hard?'<b>我的實戰</b>'+row('res',states,r.result)+'<small>'+(r.result!=null?'已記錄「'+states[r.result]+'」 · 僅此預覽裝置':'僅記在此預覽裝置')+'</small>'+(r.result===2?op('team','卡在哪裡？','用範例水隊試試換位診斷'):''):'')+
- (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 樣本 · 已核對貼文與標籤，未驗證隊伍可重現性。</small>'+list.slice(0,2).map(u=>link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')).join('')+(list.length>2?more('看其餘 '+(list.length-2)+' 則',list.slice(2).map(u=>link(u,'@'+u.split('/')[3]+' ↗')).join('')):''):'<small>這次抽樣沒有對應貼文。</small>')+
  (s?more('站內紀錄常見角色',s.u.slice(0,4).map(([i,c])=>op('id'+i,esc(N(i)),c+' 次 · '+(CM[i]?.o?'持有':'未標持有'))).join('')):'<small>站內尚無完整關卡資料，敵方數值與掉落待補。</small>')
 }
 function team(){
@@ -83,6 +99,13 @@ d.onclick=e=>{
  const k=e.target.closest('button')?.dataset.m
  if(!k)return
  e.stopPropagation()
+ if(k.startsWith('pic')){
+ photoOffset=d.querySelector('.photos').scrollLeft;previousY=d.scrollTop;const id=k.slice(3),u=reports[groups[n]].find(u=>u.endsWith('/'+id))
+ d.querySelector('header button').dataset.m='backpic'
+ d.querySelector('article').innerHTML='<p>通關裝備 · 點圖返回</p><button class="fullpic" data-m="backpic"><img alt="完整通關圖" referrerpolicy="no-referrer" data-fallback="'+id+'" src="/assets/clear/'+id+'.jpg"></button>'+link(u,'@'+u.split('/')[3]+' · 查看原文 ↗')
+ d.scrollTop=0;return
+ }
+ if(k==='backpic'){render();d.querySelector('.photos').scrollLeft=photoOffset;d.scrollTop=previousY;return}
  if(k==='close')return d.close()
  if(k.startsWith('id')){d.close();return show(0,'#'+k.slice(2))}
  if(k==='hard'||k.startsWith('res')){
