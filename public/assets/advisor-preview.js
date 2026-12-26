@@ -53,6 +53,26 @@ body [data-coach]{margin:10px 0 2px;background:#792e26!important;color:#fff2cf!i
 #mentor .stageHero>img{position:absolute;width:44%;right:-1%;top:50%;transform:translateY(-50%);visibility:hidden}
 #mentor .ready>img{visibility:visible}
 #mentor .ready .sigil{visibility:hidden}
+#mentor .lineup{margin:8px 0}
+#mentor .lineup .party{margin:6px 0}
+#mentor .lineup .party button{border-radius:9px;font-weight:bold;font-size:.82rem;background:#fffaee;color:#923325;border-color:#c68b67;padding:2px 0}
+#mentor .lineup .party button.st0{color:#285739;background:#ebf2d7;border-color:#8a9e66}
+#mentor .lineup .ic{--s:min(12vw,52px)}
+#mentor .fixBox{display:grid;grid-template-columns:36% 1fr;gap:8px;align-items:center;margin-bottom:8px}
+#mentor .slice{position:relative;aspect-ratio:225/292;overflow:hidden;border-radius:9px;background:#4d3020}
+#mentor .slice img{position:absolute;width:400%;max-width:none;top:-135%}
+#mentor .pickName{display:flex;align-items:center;text-align:left;font-size:.84rem;width:100%;gap:6px;padding:3px;margin:3px 0;line-height:1.2}
+#mentor .pickName .ic{--s:38px;margin:0}
+#mentor .findbar{margin-top:9px}
+#mentor .comparison{border-top:1px solid #c39359;padding:10px 0;margin-top:10px;font-size:.93rem}
+#mentor .shapeBox{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:5px}
+#mentor .puzzle{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:min(100%,126px);margin-top:auto;padding:5px;background:#fff8e7;border-radius:8px}
+#mentor .puzzle i{aspect-ratio:1;border-radius:4px}
+#mentor .photos{align-items:flex-start}
+#mentor .lineup summary{font-size:.88rem}
+#mentor .lineup details{margin-top:6px}
+#mentor .lineup{overflow-wrap:anywhere}
+#mentor .proof{min-width:0}
 #mentor button:active{transform:translateY(1px)}
 `
 document.head.append(css)
@@ -67,9 +87,89 @@ const row=(k,L,v)=>'<div class="row">'+L.map((x,i)=>btn(k+i,x,i===v?'on':'')).jo
 const note=x=>'<div class="call">'+x+'</div>',more=(x,y)=>'<details><summary>'+x+'</summary>'+y+'</details>',link=(x,y)=>'<a target="_blank" rel="noopener noreferrer" href="'+x+'">'+y+'</a>'
 const menu=()=>op('raid','高難關卡與通關紀錄','官方公告、玩家配隊、我的戰績','Ⅰ')+op('team','幫我配隊或找敗因','最穩隊與最快隊，先試換一格','Ⅱ')+op('grow','誰進化後最有感？','比較目前型態和進化後的評分','Ⅲ')+op('plan','今天先做哪三件事？','依照你有的時間安排','Ⅳ')+op('miss','我可能漏打了哪一關？','比對站內通關隊與持有清單','Ⅴ')+op('new','新角色能補哪個位置？','水隊換人前後比較','Ⅵ')
 const backup={"2136709248113672376": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-DlbtN_9pgWtiJAzC0IOaDm4YlZXbaKqjMcyWix3S7y4KGEw-Y6RrwgDfM8LKPQ8-yMkr335s9_tWEHk39_sF4Axo4Q8H-SuDSg2NGbQM0kZl6Uq4Ute82I3wqXJzfabeWG3JnWrsCZaScgm9NFs2_g==", "2136708242382475771": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-qapwDg45b8oUYR4RriB1GS9QQzrFfzI1bWPZ3g77yLramdDTZ9NF8c2PkcmP5ye9lTz9PYnpKZnPIZihQ-q62fcLUzfYRdhWYk-3RQZsSTkL7oDscdtcRYPor4jGZJPiFoVKpTY8WSf_cLdL4wQDRQ==", "2136678330338574780": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-dNk_mr5mYgYC9SRIg3JzylC5poCc5cGqgPs_8lKFW3mcCqnlqzYJglqotbH62dkoXVRT_u7QYZWGMMxfIVlOoYzB2Vp4YLju-sa9bo_YuzAdtcU2yQ9ZFdJjUhOMjBocXWTEVOBNpxyFog7ENAcwOw==", "2136673919990149469": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-tuwAV5Rxq_8m91F1_YNs2Y7wSj3QsT-zBpekd_KsKyuvLJO9mX3mQpRKMD6Amse6LB17lYB3DQhJMjF3Utb3emp1lpI41aCum5bfOkXXZiQNkxrqMOEcYkrweNlpT4fXyTVdp9k15DqqgtYOotDbCQ==", "2136654088372978146": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-oOgPlCLMWNOGU_KU6Iiu4yc1X8DmOWTQzn_Koy0BUMo0LhCGSNHH8WQiALLxDG3eECnI180qBYAwPP8U0eFtV9XK5ZOx4tJCoUh2VjlVOgajRHPNdwYiKoHwIw6Z3bBFtHA35_hxTwJ9zTX6qBo48A==", "2136652550980108408": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-kTwYO36mLl4s5aTwInrIuV-7qeQAjfAyfQ3UXFotuBKvVIce6Wd0Xx-wbdPcsDsSanfd7uSm6q0VDatkzyTgeqorEwqTyJGrSUGyD32tI_TjsxxAyxkDxh9wWhMSwriW2frHywRDxX1jHRWtiDmmWw==", "2136532073372590568": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-1DwdHmrFDviahn_wFR1kwH4-P3HaoLzosgC9g1vvGnraGhkXfkE5v2bddyfkqp8lA1N5WnGD-WRGE-841fQUcycEYvZQOmwGZ54zW7L8a0HGLes1lnYZ_L-ExhEXdQSYevJixyX6jzyDCQluCCdVZA==", "2136521573674991880": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-nILO743f7UE2xRv8-O3zVaC_UZt4q4aN9i_JB3r6PwJVfRZOSpLO__gpiVbvSd98tSwJpslKPRrkL7NdYofueQuHbLOtf0I6SFbCBPXYvOQaKEFqO-J90n72hLMtjWf_YNoaOktObSec7tYQkG8Lqw==", "2136502256312979595": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-pjFJu1f3EDdOB1r1f4RUlHOcbVZpOmswWPmg01ySQUdWiqBn4JUbLIBVxnOkq3jl3yS95Vo8_bk_zumlxVC1t_iFFqkFvez5tduPvyAgiS188zNDSGuzy20cCLvgXVpHx7pag6Ud2xBNbQCYToEkNg==", "2136491072364953795": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-oRCNmSVf9qbH02DaxTaHGpf4M0Ongi81jeP8DvF6UC5k4GuHpnUlhLOnVzPAOQkA74DZ1Me8ejY0Xau_iZl8QDcdR2QcuEsvVbSsAQ-L-FHTecQMtVWiR7g-s9QVj-J37Jm2KIlPx0LYUOKmypZkJQ==", "2136470434107511073": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-s-RvvQT-lu61fWc1AG7-2IBxXwZxNGIjSTyeHi9E12NPks8JYvrZYCp2N-ByRP8ajwhn30iASJfo8rVWvyc63Tnnzd-5owzqgQtO83Gk0jH9iUwykSo8IT-Nt8419FV0NMZK_4ke6bGh9--5JnEAbw==", "2136646384275312916": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-2hfpkGFpJi1YqteHL0PvlqqDLsuSW3PMtS4c7vlGsAfdtyubp-RgV4Ryx7dAI6WoMbCVdU_-YUXfZFNDP0Q4G0exUey_t8RbWqruYPC51EG2gzreQX4MdWWul3ankcwBLGACN5WGTWvdWQvulQGG7A==", "2136495316086235451": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-O1V_T-wpVgKIvaBuf_4hlqbFdS6uPq2oOmDRizVCoJKqqH_uU9XfwsuoQHszgKeqAE6Ajuhpo7FO3_Ft2N5fFC50waT2EZGHhEmkjvhiNyJb4AKRtV1PWz5lQC8CUNbjZIBNAnBWOjyh-yimPI12uQ==", "2136732445697523952": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-AAuOvujuS9VVB1FzwUqwUt6EmDEW94qFXGgmcTnfwQv4dPQcfpXOpehzd5122AzsX0dh7iJr9Le80bzfbbwbM4LM2CjgztoNnrSdfj345Px5EECZHtJte_3UdCsYe9GmKgbj14ZtwdZSW2v6i8IYkQ==", "2136631002839777696": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-_vldAseEW0NEaZYFJhgVE6UFjxRDfudsZHAK-vHIE8IKnXMbSb8nyNT4za9sPhYs4MVX8JZ1X7Lw0OKIz8qIzsv0-jffRVeN-Z3wG4wfBBNEQJZPnDg7JG5uGa8mz933KS02gUgG9tqumtcBSWLftw=="}
+const examples={"2136709248113672376": {"m": ["5903", "5913", "5826", "5816"], "a": ["5781", "5721", "5760", "5518"], "w": ["978", "965", "545", "365", "985", "514"], "near": [["5903", "5673", "5834"], ["5913", "5928", "5843"], ["5826", "5816", "5838"], ["5816", "5936", "5569"]]}, "2136708242382475771": {"m": ["5826", "5936", "5569", "5816"], "a": ["5721", "5781", "5760", "5518"], "w": ["796", "938", "79", "923", "794", "743", "514"], "near": [["5826", "5816", "5838"], ["5936", "5659", "5843"], ["5569", "5936", "5816"], ["5816", "5936", "5569"]]}, "2136678330338574780": {"m": ["5826", "5659", "5559", "5816"], "a": [null, "5518", null, "5626"], "w": ["633", "925", "938", "680", "838", "365", "514"], "near": [["5826", "5816", "5838"], ["5659", "5834", "5843"], ["5559", "5826", "5702"], ["5816", "5936", "5569"]]}, "2136673919990149469": {"m": ["5984", "5928", "5904", "5826"], "a": ["5781", "5721", "5589", "5518"], "w": ["923", "925", "79", "838", "514", "846", "365", "938"], "near": [["5984", "5263", "5843"], ["5928", "5913", "5263"], ["5904", "5936", "5838"], ["5826", "5816", "5838"]]}, "2136654088372978146": {"m": ["5903", "5843", "5826", "5816"], "a": ["5781", "5760", "5721", "5723"], "w": ["796", "755", "79", "633", "514"], "near": [["5903", "5834", "5673"], ["5843", "5659", "5928"], ["5826", "5816", "5838"], ["5816", "5936", "5569"]]}, "2136652550980108408": {"m": ["5913", "5928", "5905", "5826"], "a": ["5721", "5984", "5781", "5687"], "w": ["2", "922", "985", null, "947", "965", "950", "938"], "near": [["5913", "5928", "5926"], ["5928", "5913", "5826"], ["5905", "5936", "5904"], ["5826", "5816", "5838"]]}, "2136532073372590568": {"m": ["5903", "5913", "5936", "5816"], "a": ["k5081", "5721", "5781", "5518"], "w": ["79", "925", "978", "796", "695", "938", "846"], "near": [["5903", "5673", "5834"], ["5913", "5928", "5263"], ["5936", "5905", "5904"], ["5816", "5826", "5838"]]}, "2136521573674991880": {"m": ["5838", "5928", "5826", "5816"], "a": ["5694", "5721", "5760", "5518"], "w": ["877", "853", "794", "838", "796", "365", "514"], "near": [["5838", "5826", "5904"], ["5928", "5913", "5843"], ["5826", "5816", "5838"], ["5816", "5936", "5569"]]}, "2136502256312979595": {"m": ["5838", "5905", "5816", "5826"], "a": [null, "5694", "5518", "5721"], "w": ["545", "838", "514", "902"], "near": [["5838", "5826", "5816"], ["5905", "5936", "5673"], ["5816", "5904", "5936"], ["5826", "5816", "5838"]]}, "2136491072364953795": {"m": ["5263", "5984", "5904", "5700"], "a": ["4870", "5761", "5760", "5580"], "w": ["978", "902", "12", "563", "408", "938", "298"], "near": [["5263", "5913", "5838"], ["5984", "5659", "5843"], ["5904", "5936", "5838"], ["5700", "5816", "5936"]]}, "2136470434107511073": {"m": ["5816", "5559", "5659", "5904"], "a": ["5694", "k5081", "5760", "5518"], "w": ["514", "978", "633", "545", "365", "997", "1007"], "near": [["5816", "5834", "5659"], ["5559", "5919", "5826"], ["5659", "5843", "5936"], ["5904", "5838", "5826"]]}, "2136646384275312916": {"m": ["5838", "5837", "5659", "5826"], "a": ["4601", null, null, null], "w": ["848", "853", "900", "365", "689", "633", "298"], "near": [["5838", "5904", "5826"], ["5837", "5936", "5569"], ["5659", "5843", "5838"], ["5826", "5816", "5838"]]}, "2136495316086235451": {"m": ["5834", "5838", "5826", "5816"], "a": [], "w": [], "near": [["5834", "5673", "5903"], ["5838", "5843", "5659"], ["5826", "5816", "5838"], ["5816", "5936", "5569"]]}, "2136732445697523952": {"m": ["5752", "5702", "5673", "5727"], "a": ["5518", null, "5222", null], "w": ["545", "772", "729", "475", "835", "934", "937"], "near": [["5752", "5834", "5659"], ["5702", "5559", "5263"], ["5673", "5834", "5903"], ["5727", "5834", "5673"]]}, "2136631002839777696": {"m": ["5919", "5988", "5987", "5926"], "a": ["5781", "5721", "5518", "5588"], "w": ["572", "772", "78", "545", "824", "845", "937"], "near": [["5919", "5936", "5673"], ["5988", "5913", "5263"], ["5987", "5673", "5263"], ["5926", "5913", "5928"]]}},patterns={"5752": "000000030000333333030000000000", "4387": "000000404040404040404040000000", "5838": "004000044400004000044400004000", "5659": "004000044400004000044400004000", "5244": "033300033300003000003000003000", "5263": "004000044400044400004000004000", "1210": "000000333330000000333330000000", "5843": "004000044400004000044400004000", "4385": "002000002000222220002000002000", "5904": "004000044400044400004000004000", "3173": "004000044400044400004000000000", "5073": "004000044400004000044400004000", "4384": "000000011100011100011100000000", "5816": "000000040400040400040400000000", "3918": "004000004000044400004000004000", "3014": "004000044400004000004000004000", "5455": "066600066600006000006000006000", "5385": "055500055500005000005000005000", "4406": "044400044400004000004000004000", "5559": "000000000000044400000000000000", "2993": "000000022220000000022220000000", "5761": "001000011100011100001000001000", "4231": "004000044400004000044400004000", "5569": "004000044400004000044400004000", "4386": "000000303030303030303030000000", "5522": "003000033300003000003000003000", "5928": "004000044400044400004000004000", "5988": "003000033300003000003000003000", "4388": "055500005000055500005000005000", "1243": "000000044400040400044400000000", "5608": "000000040000444444040000000000", "3066": "033300000000000000000000033300", "5826": "004000044400004000044400004000", "5727": "033300033300003000003000003000", "5913": "004000044400044400004000004000", "5702": "000000030000333333030000000000", "564": "000000030030333333030030000000", "2485": "222220222220222220222220000000", "5456": "000000010000111111010000000000", "5837": "004000044400004000044400004000", "2280": "033300003000003000003000003000", "5241": "033300033300003000003000003000", "5936": "004000044400044400004000004000", "5673": "000000030000333333030000000000", "5404": "004000044400004000004000004000", "567": "000000444440040400444440000000", "4296": "000000400004400004400004000000", "5905": "004000044400044400004000004000", "5984": "004000044400004000044400004000", "570": "000000555550505050555550000000", "5834": "004000044400004000044400004000", "5919": "003000033300003000033300003000", "5700": "044400044400004000004000004000", "5703": "000000030000333333030000000000", "2877": "000000404040404040404040000000", "558": "011100100010100010100010011100", "5926": "003000033300003000033300003000", "3588": "004000004000044400004000004000", "5989": "003000033300003000003000003000", "5847": "005000055500005000055500005000", "5987": "003000033300003000003000003000", "5903": "004000044400044400004000004000"}
+let corrections={},slotKey='',slotIndex=0,origin=0
+try{corrections=JSON.parse(localStorage.getItem('mentor.edits1'))||{}}catch{}
+const members=k=>examples[k].m.map((id,i)=>corrections[k+':'+i]??id)
+function state(id){
+ const c=CM[id]
+ if(!c)return 4
+ if(!c.o)return 3
+ if(String(c.o)===id)return 0
+ const now=c.f.find(x=>x[0]===c.o),goal=c.f.find(x=>x[0]===id)
+ return now&&goal&&now[3]<goal[3]?1:2
+}
+function cost(k){
+ const a=members(k).map(state)
+ return (a.includes(4)?1000:0)+a.filter(x=>x>0).length*10+a.reduce((x,y)=>x+y,0)
+}
+function equipment(k){
+ const {w,a}=examples[k],missing=w.filter(i=>i&&W[i]&&!W[i].o).map(i=>W[i].n)
+ const aids=a.filter(i=>i&&!DB.MYS.some(x=>x.i===i)).map(i=>DB.SUP.find(x=>x.i===i)?.n||N(i))
+ const unknown=w.filter(i=>!W[i]).length+a.filter(i=>!i).length
+ return !w.length&&!a.length?'<small>圖中未顯示武器或輔助</small>':more('缺武器 '+missing.length+' · 缺輔助 '+aids.length+' · 待辨識 '+unknown,
+ ['武器','輔助'].map((v,i)=>'<p>'+v+'未標持有<br>'+esc((i?aids:missing).join('、')||'無')+'</p>').join('')+'<small>依持有標記比對，未核對武器等級、數量、能力卡與寶石。</small>')
+}
+function lineup(k){
+ const a=members(k),count=a.filter(x=>state(x)===0).length
+ return '<div class="lineup"><b>'+(a.includes('?')?'辨識待確認':count===4?'角色齊全':count+' / 4 隻符合')+'</b><div class="party">'+a.map((x,i)=>btn('check'+k+':'+i,(x==='?'?'？':mi(x))+['已持有','需進化','異型態','缺角','待確認'][state(x)],'st'+state(x))).join('')+'</div><small>點頭像看替代角或修正辨識</small>'+equipment(k)
+}
+function shape(i){
+ const p=patterns[i]
+ return '<div class="shapeBox">'+mi(i)+esc(N(i))+(p?'<div class="puzzle">'+[...p].map(x=>'<i style="background:'+['#e8dac3','#bd3622','#2579aa','#367c42','#d89b1a','#783388','#57504b'][x]+'"></i>').join('')+'</div>':'<small>形狀待確認</small>')+'</div>'
+}
+function mask(i){
+ const points=[...(patterns[i]||'')].flatMap((x,j)=>x==='0'?[]:[[j%6,Math.floor(j/6),x]])
+ const x=Math.min(...points.map(p=>p[0])),y=Math.min(...points.map(p=>p[1]))
+ return points.map(([a,b,c])=>[a-x,b-y,c].join(',')).join('|')
+}
+const exact=(a,b)=>mask(a)&&mask(a)===mask(b)
+function recommend(id){
+ const c=CM[id],m=members(slotKey)
+ if(!c)return note('先確認角色，再比對替代方案。')
+ const common=j=>c.tg.filter(t=>CM[j].tg.includes(t))
+ const score=j=>common(j).length/(new Set(c.tg.concat(CM[j].tg)).size||1)
+ const choices=DB.CH.filter(x=>x.o&&x.a===c.a&&x.b!==c.b&&!m.some(j=>CM[j]?.b===x.b)&&x.tg.length).map(x=>x.o).filter(j=>score(j)>0).sort((a,b)=>score(b)-score(a)||Number(!!exact(id,b))-Number(!!exact(id,a)))
+ const available=choices.filter(j=>patterns[j]).slice(0,3)
+ for(const j of choices)if(available.length<3&&!available.includes(j))available.push(j)
+ const upgrades=DB.CH.filter(x=>x.o&&x.a===c.a&&x.b!==c.b&&!m.some(j=>CM[j]?.b===x.b)).flatMap(x=>x.f.map(f=>f[0])).filter(j=>state(j)===1&&score(j)>0).sort((a,b)=>score(b)-score(a)).slice(0,2)
+ function compare(j){
+  const matches=m.flatMap((x,i)=>i!==slotIndex&&exact(x,j)?[i+1]:[])
+  const gap=c.tg.filter(t=>!common(j).includes(t))
+  return '<div class="comparison"><div class="row">'+shape(id)+shape(j)+'</div><b>'+esc(common(j).join('、'))+'</b> 功能相近<br>'+(gap.length?'未確認能補上 '+esc(gap.join('、')):'技能倍率與發動限制仍要核對')+note((exact(id,j)?'原角與候選同色同形。':'')+(matches.length?'可與第 '+matches.join('、')+' 格共用第 3 技珠形，其餘待確認。':'與隊友能否同時發動待確認。'))+btn('id'+j,'看候選技能 ›')+'</div>'
+ }
+ const other=reports[groups[n]].filter(u=>u.split('/').pop()!==slotKey&&!cost(u.split('/').pop()))
+ return (state(id)===1?note('已持有較早型態，先查能否進化成原角。'):'')+(other.length?btn('another'+other[0].split('/').pop(),'查看另一隊角色齊全的通關圖 ›'): '<small>同關其他通關圖暫無四隻都齊的隊伍。</small>')+
+ '<h2>持有替代候選</h2><small>同屬性、功能相近，優先列有圖形的角色。左為原角，右為候選，均顯示第 3 技。功能標籤可能涵蓋其他型態，尚未驗證能否通關。</small>'+
+ (available.map(compare).join('')||note('目前沒有可比較的候選。'))+
+ (upgrades.length?more('進化後再考慮 · '+upgrades.length,upgrades.map(compare).join('')):'')
+}
+function matchOption(x){
+ return btn('use'+x,mi(x)+'<span>'+esc(N(x))+'<small>No.'+x+'</small></span>','pickName')
+}
+function inspectSlot(){
+ const x=members(slotKey)[slotIndex],sample=examples[slotKey]
+ d.querySelector('header button').dataset.m='returnTeam'
+ d.querySelector('article').innerHTML='<h2>第 '+(slotIndex+1)+' 格 · '+(x==='?'?'待確認':esc(N(x)))+'</h2><div class="fixBox"><div class="slice"><img alt="原圖第 '+(slotIndex+1)+' 格" src="/assets/clear/'+slotKey+'.jpg" style="left:-'+slotIndex*100+'%"></div><div>'+sample.near[slotIndex].map(matchOption).join('')+'</div></div><small>左為通關原圖，右為樣本內相似的 3 隻。點選即可修正。</small><div class="findbar"><input id="queryUnit" type="search" placeholder="搜尋角色名稱或編號" aria-label="搜尋角色名稱或編號">'+btn('unknown','待確認')+'</div><div id="unitMatches"></div>'+btn('restore','還原這一格')+recommend(x)
+ d.scrollTop=0
+}
+function returnTeam(key=slotKey){
+ render()
+ const el=d.querySelector('[data-m="pic'+key+'"]').closest('.proof')
+ d.querySelector('.photos').scrollLeft=el.offsetLeft-el.parentElement.firstElementChild.offsetLeft
+ d.scrollTop=origin
+}
+function revise(value){
+ const key=slotKey+':'+slotIndex
+ if(value&&value!=='?'&&members(slotKey).some((a,i)=>i!==slotIndex&&CM[a]?.b===CM[value]?.b)){alert('這隻角色已在其他格，請再核對原圖。');return}
+ if(value)corrections[key]=value
+ else delete corrections[key]
+ try{localStorage.setItem('mentor.edits1',JSON.stringify(corrections))}catch{alert('這次修正只保留到重新整理。')}
+ returnTeam()
+}
 function card(u){
  const id=u.split('/').pop()
- return '<section class="proof"><button data-m="pic'+id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="'+id+'" src="/assets/clear/'+id+'.webp" alt="通關隊伍 · 點開看完整裝備"></button>'+link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')+'</section>'
+ return '<section class="proof"><button data-m="pic'+id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="'+id+'" src="/assets/clear/'+id+'.webp" alt="通關隊伍 · 點開看完整裝備"></button>'+lineup(id)+link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')+'</section>'
 }
 d.addEventListener('error',e=>{
  const img=e.target
@@ -107,15 +207,21 @@ function banner(x){
  return '<div class="stageHero"><div><b>'+esc(x.title)+'</b><div>'+esc(x.level||x.s?.g||'')+'</div></div>'+badge(x)+(x.id?'<img decoding="async" referrerpolicy="no-referrer" alt="'+esc(x.title)+' 頭目立繪" src="'+RI+'QuestMonster/monster_'+x.id+'.png">':'')+'</div><small>'+esc(x.full)+'</small>'
 }
 d.addEventListener('load',e=>{if(e.target.matches('.stageHero>img'))e.target.parentElement.classList.add('ready')},true)
-d.oninput=e=>{if(e.target.id==='findStage'){searchText=e.target.value;updateList()}}
-d.addEventListener('keydown',e=>{if(e.target.id==='findStage'){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.target.blur();const cards=d.querySelectorAll('.stageCard');if(cards.length===1)cards[0].click()}}})
+d.oninput=e=>{
+ if(e.target.id==='queryUnit'){
+ const q=norm(e.target.value.replace(/^#/,''))
+ d.querySelector('#unitMatches').innerHTML=q?Object.keys(CM).filter(j=>j===q||norm(N(j)).includes(q)).slice(0,12).map(matchOption).join('')||'<small>沒有符合的角色</small>':''
+ return
+ }
+ if(e.target.id==='findStage'){searchText=e.target.value;updateList()}}
+d.addEventListener('keydown',e=>{if(e.target.id==='queryUnit')e.stopPropagation();if(e.target.id==='findStage'){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.target.blur();const cards=d.querySelectorAll('.stageCard');if(cards.length===1)cards[0].click()}}})
 function raid(){
  const key=stages[n],s=catalog[n].s
  const r=book[key]||{},hard=isHard(catalog[n])
- const list=reports[groups[n]]||[]
+ const list=[...(reports[groups[n]]||[])].sort((a,b)=>cost(a.split('/').pop())-cost(b.split('/').pop()))
  return banner(catalog[n])+
  (n<3?note(['官方確認新增高難版。玩家以 RE:CHALLENGE 標記，對應關係待核對。','這是復刻一般版，通關隊與高難版分開看。','先看攻擊手等級。官方說明等級會改變最終傷害。'][n])+link('https://x.com/elementalstory/status/'+(n===2?'2135676570807443775':'2136387725490290799'),'官方公告 ↗'):'')+
- (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 樣本 · 已核對貼文與標籤，未驗證隊伍可重現性。</small>'+'<small>左右滑動比較隊伍 · 點圖看完整裝備</small><div class="photos">'+list.map(card).join('')+'</div>':'<small>這次抽樣沒有對應貼文。</small>')+
+ (list.length?'<p><b>玩家通關分享 · '+list.length+' 則</b></p><small>12/26 人工核對樣本 · 依角色準備成本排序，未驗證通關。</small>'+'<small>左右滑動比較隊伍 · 點圖看完整裝備</small><div class="photos">'+list.map(card).join('')+'</div>':'<small>這次抽樣沒有對應貼文。</small>')+
  '<div class="row">'+btn('hard',hard?'✓ 高難關卡 · 點此移除':'＋ 加入高難關卡',hard?'on':'')+'</div>'+
  (hard?'<b>我的實戰</b>'+row('res',states,r.result)+'<small>'+(r.result!=null?'已記錄「'+states[r.result]+'」 · 僅此預覽裝置':'僅記在此預覽裝置')+'</small>'+(r.result===2?op('team','卡在哪裡？','用範例水隊試試換位診斷'):''):'')+
  (s?more('站內紀錄常見角色',s.u.slice(0,4).map(([i,c])=>op('id'+i,esc(N(i)),c+' 次 · '+(CM[i]?.o?'持有':'未標持有'))).join('')):'<small>站內尚無完整關卡資料，敵方數值與掉落待補。</small>')
@@ -149,6 +255,12 @@ d.onclick=e=>{
  const k=e.target.closest('button')?.dataset.m
  if(!k)return
  e.stopPropagation()
+ if(k.startsWith('check')){const [id,j]=k.slice(5).split(':');slotKey=id;slotIndex=+j;origin=d.scrollTop;inspectSlot();return}
+ if(k==='returnTeam')return returnTeam()
+ if(k.startsWith('another'))return returnTeam(k.slice(7))
+ if(k.startsWith('use'))return revise(k.slice(3))
+ if(k==='restore')return revise(null)
+ if(k==='unknown')return revise('?')
  if(k.startsWith('stage')){n=+k.slice(5);atY=d.scrollTop;page='detail';render();return}
  if(k==='backlist'){page='raid';render();d.scrollTop=atY;return}
  if(k.startsWith('filter')){pick=+k.slice(6);updateList();return}
