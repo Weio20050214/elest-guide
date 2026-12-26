@@ -140,24 +140,45 @@
     });
   }
 
-  async function ensureSpriteIndex(onProgress) {
-    if (SPRITE_INDEX) return SPRITE_INDEX;
-    if (INDEX_PROMISE) return INDEX_PROMISE;
+  async function earlierForms(CM){
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),6500);
+    try {
+      const r=await fetch("/assets/evolution-icons.json",{signal:ctrl.signal});
+      if(!r.ok)return [];
+      const {forms}=await r.json();
+      const out=[];
+      for(const [id,f] of Object.entries(forms)){
+        if(!/^\d+$/.test(id)||CM[id]||!CM[f.parent]||!/^[a-zA-Z0-9+/=]+$/.test(f.icon))continue;
+        out.push({...f,id,url:"data:image/webp;base64,"+f.icon});
+      }
+      return out;
+    } catch {return [];} finally {clearTimeout(timer);}
+  }
 
+  async function ensureSpriteIndex(onProgress, inventoryOnly=false) {
+    if (SPRITE_INDEX && (inventoryOnly || !SPRITE_INDEX.inventoryOnly)) return SPRITE_INDEX;
+    if (INDEX_PROMISE) {
+      const current=await INDEX_PROMISE;
+      if(inventoryOnly||!current.inventoryOnly) return current;
+    }
     INDEX_PROMISE = (async () => {
       const { DB, CM, ASM, W, N } = B();
-      const sheets = ["M0", "M1", "M2", "M3", "W0", "W1"];
+      const sheets = inventoryOnly?["M0","M1","M2","M3"]:["M0","M1","M2","M3","W0","W1"];
       const loaded = {};
-      if (onProgress) onProgress(5, "載入官方精靈圖庫（0/6）…");
-      for (let i = 0; i < sheets.length; i++) {
-        const nm = sheets[i];
-        loaded[nm] = await loadImage("/assets/sprites/" + nm + ".webp");
-        if (onProgress) onProgress(5 + Math.round(((i + 1) / sheets.length) * 45), "載入官方精靈圖庫（" + (i + 1) + "/6）…");
+      let count=0, lastYield=performance.now();
+      const extras=earlierForms(CM);
+      onProgress?.(5,"載入頭像圖庫…");
+      await Promise.all(sheets.map(async nm=>{
+        loaded[nm]=await loadImage("/assets/sprites/"+nm+".webp");
+        onProgress?.(5+Math.round(45*++count/sheets.length),"載入頭像圖庫（"+count+"/"+sheets.length+"）…");
+      }));
+      const forms=new Map();
+      for(const f of await extras){
+        try{f.img=await loadImage(f.url);forms.set(f.id,f);}catch{}
       }
-
-      const mKeys = Object.keys(DB.mp).filter((id) => CM[id] || ASM[id]);
-      const mRgb = new Float32Array(mKeys.length * RGB_DIM_M);
-      const mEdge = new Float32Array(mKeys.length * EDGE_DIM_M);
+      const mKeys = Object.keys(DB.mp).filter(id=>CM[id]||ASM[id]).concat([...forms.keys()]);
+      const mRgb = new Float32Array(inventoryOnly?0:mKeys.length * RGB_DIM_M);
+      const mEdge = new Float32Array(inventoryOnly?0:mKeys.length * EDGE_DIM_M);
       const mMeta = new Array(mKeys.length);
       const faceCanvas = document.createElement("canvas");
       faceCanvas.width=faceCanvas.height=16;
@@ -172,41 +193,45 @@
 
       for (let i = 0; i < mKeys.length; i++) {
         const id = mKeys[i];
-        const v = DB.mp[id];
+        const alias=forms.get(id);
+        const v = alias?0:DB.mp[id];
         const sheetName = "M" + ((v / 784) | 0);
         const q = v % 784;
         const cx = (q % 28) * 56;
         const cy = ((q / 28) | 0) * 56;
-        const feat = extractFeaturesFromRect(loaded[sheetName], cx, cy, 56, 56, false);
+        const source=alias?.img||loaded[sheetName];
+        const feat = inventoryOnly?null:extractFeaturesFromRect(source, cx, cy, 56, 56, false);
         detailCtx.clearRect(0,0,28,28);
-        detailCtx.drawImage(loaded[sheetName],cx+12,cy+12,32,32,0,0,28,28);
+        detailCtx.drawImage(source,cx+12,cy+12,32,32,0,0,28,28);
         detailPixels.set(detailCtx.getImageData(0,0,28,28).data,i*28*28*4);
-        faces.set(faceVector(faceCtx,loaded[sheetName],cx,cy,56),i*220);
-        mRgb.set(feat.rgb, i * RGB_DIM_M);
-        mEdge.set(feat.edge, i * EDGE_DIM_M);
-        const ch = CM[id];
+        faces.set(faceVector(faceCtx,source,cx,cy,56),i*220);
+        if(feat){mRgb.set(feat.rgb,i*RGB_DIM_M);mEdge.set(feat.edge,i*EDGE_DIM_M);}
+        const ch = CM[alias?.parent||id];
         const sup = ASM[id];
         mMeta[i] = {
           id: String(id),
           kind: ch ? "character" : "assist",
           baseId: ch ? String(ch.b) : String(id),
-          rarity: +(ch?.r || sup?.r || 0),
+          earlier:alias?.url,
+          rarity: +(alias?.stars || ch?.r || sup?.r || 0),
           element: +(ch?.a || sup?.a || 0), species: +(ch?.sp || 0),
-          formId: String(id),
-          name: N(id) || (sup ? sup.n : id),
+          formId: String(alias?.parent||id),
+          name: alias?.name || N(id) || (sup ? sup.n : id),
         };
-        if (i % 150 === 0 && onProgress) {
-          onProgress(50 + Math.round((i / mKeys.length) * 35), "建立角色與助攻視覺索引（" + i + "/" + mKeys.length + "）…");
+        if ((i%16===0 && performance.now()-lastYield>10) || i%400===0) {
+          onProgress?.(50 + Math.round((i / mKeys.length) * 35), "建立角色與助攻視覺索引（" + i + "/" + mKeys.length + "）…");
           await new Promise((r) => setTimeout(r, 0));
+          lastYield=performance.now();
         }
       }
 
-      const wKeys = Object.keys(DB.wp).filter((id) => W[id]);
+      const wKeys = inventoryOnly?[]:Object.keys(DB.wp).filter((id) => W[id]);
       const wRgb = new Float32Array(wKeys.length * RGB_DIM_W);
       const wEdge = new Float32Array(wKeys.length * EDGE_DIM_W);
       const wMeta = new Array(wKeys.length);
 
       for (let i = 0; i < wKeys.length; i++) {
+        if(i%32===0 && performance.now()-lastYield>10){await new Promise(r=>setTimeout(r,0));lastYield=performance.now();}
         const id = wKeys[i];
         const v = DB.wp[id];
         const sheetName = "W" + ((v / 784) | 0);
@@ -226,7 +251,7 @@
       }
 
       if (onProgress) onProgress(100, "視覺索引建置完成！");
-      SPRITE_INDEX = { detailPixels,detailCtx,faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
+      SPRITE_INDEX = { inventoryOnly,detailPixels,detailCtx,faces,faceCtx,mRgb, mEdge, mMeta, wRgb, wEdge, wMeta };
       return SPRITE_INDEX;
     })();
 
@@ -603,7 +628,7 @@
     }
     verifyDetail(index,img,box,top);
     if(!top.length || top[0].conf<64 || top[0].detail<0.60) return [];
-    for(const [i,c] of top.entries()) c.review=i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species || !box.rarity || box.rarity!==c.rarity;
+    for(const [i,c] of top.entries()) c.review=!!c.earlier || i!==0 || c.conf<75 || c.detail<0.73 || c.conf-(top[1]?.conf||0)<9 || !box.species || !c.species || !box.rarity || box.rarity!==c.rarity;
     return top;
   }
 
@@ -1312,6 +1337,7 @@
 
   function renderSpriteHtml(cand) {
     const { mi, wi } = B();
+    if(cand.earlier) return '<img width="46" height="46" alt="" src="'+cand.earlier+'">';
     return cand.kind === "weapon" ? wi(cand.baseId) : mi(cand.formId || cand.id || cand.baseId);
   }
 
@@ -1328,7 +1354,8 @@
         renderReviewList();
         return;
       }
-      const index = await ensureSpriteIndex((pct, txt) => setProgress(pct * 0.65, txt));
+      const justInventory=ST.scope!=="weapon"&&ST.images.every(im=>im.boxes.length&&im.boxes.every(b=>b.inventory));
+      const index = await ensureSpriteIndex((pct, txt) => setProgress(pct * 0.65, txt),justInventory);
       const rawResults = [], unmatched=[];
       let totalBoxes = 0;
       ST.images.forEach((im) => { totalBoxes += im.boxes.length; });
@@ -1356,7 +1383,7 @@
               cropUrl: makeCropDataUrl(im.img, box),
               candidates: cands,
               pickIdx: 0,
-              checked: !owned && (box.inventory ? !top.review : top.conf>=52),
+              checked: !top.earlier && !owned && (box.inventory ? !top.review : top.conf>=52),
               rarity:box.rarity, isNew: !!box.isNew,
               face: box.inventory ? faceVector(index.faceCtx,im.img,box.x,box.y,box.w) : null,
               formId: top.formId || top.baseId,
@@ -1536,6 +1563,7 @@
         const curSt = r.weaponStage || (wObj && wObj.o) || 1;
         extraCtrl = '<select data-rwep="' + r.uid + '" aria-label="武器突破階段">' + [1, 2, 3, 4, 5].map((st) => '<option value="' + st + '" ' + (st === curSt ? "selected" : "") + '>突破 ' + ROMAN[st] + '</option>').join("") + '</select>';
       }
+      if(c.earlier) extraCtrl='<div class="sc-note"><a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">Wiki 進化前</a> · 勾選後將標記圖鑑的「'+esc(B().N(c.formId))+'」，請確認型態。</div>'+extraCtrl;
       const candPills = r.candidates.map((cd, ci) => '<button type="button" class="sc-cand ' + (ci === r.pickIdx ? "on" : "") + '" data-rcand="' + r.uid + ',' + ci + '">' + renderSpriteHtml(cd) + '<span>' + esc(cd.name) + ' (' + cd.conf + '%)</span></button>').join("");
       parts.push('<div class="sc-rev-item ' + (r.checked ? "checked" : "") + ' ' + (owned ? "owned" : "") + '">' +
         '<input type="checkbox" class="sc-rev-chk" data-rchk="' + r.uid + '" ' + (r.checked ? "checked" : "") + '>' +
@@ -1815,7 +1843,7 @@
       const c = r.candidates[r.pickIdx];
       r.formId = c.formId || c.baseId;
       r.weaponStage = c.kind === "weapon" ? (c.weaponStage || 1) : null;
-      r.checked = !isItemCurrentlyOwned(c);
+      r.checked = !c.earlier && !isItemCurrentlyOwned(c);
       renderReviewList();
     });
 
