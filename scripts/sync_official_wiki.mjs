@@ -6,7 +6,7 @@
  *  1. 官方 Wiki（https://elementalstory.com/monster_<ID>/ 與 /weapon_<ID>/）
  *     從資料庫目前最大 ID + 1 往後逐號檢查，找到新角色／武器／輔助專用角色時，
  *     「只新增、不覆寫」地附加到 public/assets/db.v9.js（DB.CH / DB.WE / DB.SUP / DB.NM / DB.AA）。
- *  2. 官方 X（@elementalstory）盡力抓取（免金鑰公開端點，可選用官方 API），失敗只記錄、不讓流程失敗。
+ *  2. 官方 X（@elementalstory）盡力抓取（免費帳號索引與 X 公開嵌入驗證），失敗只記錄、不讓流程失敗。
  *  3. note.com/elest_altema（RSS，備援公開創作者 API）與 Altema エレスト（https://altema.jp/elesto/）最新更新，
  *     失敗時保留上次成功保存的項目，不讓流程失敗。
  *  4. 官方 NEWS（https://elementalstory.com/feed/ RSS，備援 /category/news-all/）
@@ -57,6 +57,8 @@ function parseArgs(argv) {
     else if (a === "--delay") o.delay = Math.max(0, Number(next()));
     else if (a === "--miss-limit") o.missLimit = Math.max(1, Number(next()));
     else if (a === "--gap-lookback") o.gapLookback = Math.max(0, Number(next()));
+    else if (a === "--x-sweep") o.xOnly=o.sweep=true;
+    else if (a === "--x-only") o.xOnly=true;
     else if (a === "--skip-wiki") o.skipWiki = true;
     else if (a === "--skip-news") o.skipNews = true;
     else if (a === "--summary") o.summary = next();
@@ -617,71 +619,6 @@ async function fetchOfficialNews() {
   return { ok: false, endpoint: null, items: [], attempts };
 }
 
-function extractTweetsFromJson(obj, out) {
-  if (!obj || typeof obj !== "object") return;
-  if (obj.legacy?.full_text && obj.core?.user_results?.result) {
-    extractTweetsFromJson({ ...obj.legacy, id_str: obj.rest_id || obj.legacy.id_str, user: obj.core.user_results.result }, out);
-  }
-  if (Array.isArray(obj)) {
-    for (const x of obj) extractTweetsFromJson(x, out);
-    return;
-  }
-  const id = obj.id_str || (typeof obj.id === "string" && /^\d{8,}$/.test(obj.id) ? obj.id : null);
-  const text = obj.full_text || obj.text;
-  if (id && typeof text === "string" && (obj.created_at || obj.user)) {
-    const screen = obj.user?.screen_name || obj.user?.username || obj.user?.legacy?.screen_name || obj.user?.core?.screen_name;
-    if (screen && /^\d{8,}$/.test(id) && String(screen).toLowerCase() === "elementalstory") {
-      const d = obj.created_at ? new Date(obj.created_at) : null;
-      out.push({
-        source: "official-x",
-        title: text.replace(/\s+/g, " ").slice(0, 80),
-        text: text,
-        date: taipeiFromDate(d),
-        url: "https://x.com/elementalstory/status/" + id,
-      });
-    }
-  }
-  for (const v of Object.values(obj)) if (v && typeof v === "object") extractTweetsFromJson(v, out);
-}
-
-function parseXHtmlTimeline(html) {
-  const out = [];
-  const next = html.match(/<script[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/);
-  if (next) {
-    try {
-      extractTweetsFromJson(JSON.parse(next[1]), out);
-    } catch {}
-  }
-  if (!out.length && /^\s*[\[{]/.test(html)) {
-    try {
-      extractTweetsFromJson(JSON.parse(html), out);
-    } catch {}
-  }
-  const seen = new Set();
-  return out.filter((t) => (seen.has(t.url) ? false : (seen.add(t.url), true)));
-}
-
-// 僅接受官方帳號本人發佈的貼文；授權只傳給 api.x.com，不跟隨轉址。
-async function xApiTimeline(token, attempts) {
-  async function get(path) {
-    const endpoint = "https://api.x.com/2/" + path;
-    const res = await fetch(endpoint, {
-      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
-      redirect: "error", signal: AbortSignal.timeout(15000)
-    });
-    attempts.push({ endpoint, status: res.status });
-    if (!res.ok) throw new Error("X API HTTP " + res.status);
-    return (await res.json()).data;
-  }
-  const user = await get("users/by/username/elementalstory");
-  if (!user || !/^\d+$/.test(user.id) || user.username?.toLowerCase() !== "elementalstory") return [];
-  const posts = await get("users/" + user.id + "/tweets?max_results=10&exclude=retweets,replies&tweet.fields=created_at,author_id");
-  if (!Array.isArray(posts)) return [];
-  return posts.filter(p => p.author_id === user.id && /^\d+$/.test(p.id) && p.text && Date.parse(p.created_at))
-    .map(p => ({ source: "official-x", title: p.text.replace(/\s+/g," ").slice(0,80),
-      date: taipeiFromDate(new Date(p.created_at)), url: "https://x.com/elementalstory/status/" + p.id }));
-}
-
 // Search results supply IDs only. Never publish a reply, search snippet or
 // guide annotation as an official post. Validate authorship with X oEmbed.
 const profile = "https://x.com/elementalstory";
@@ -714,22 +651,66 @@ function parseEmbed(id, data) {
   if(ms>Date.now()+300000)return null;
   return {source:"official-x",url,title:Array.from(body).slice(0,72).join(""),date:taipeiFromDate(new Date(ms)),verifiedBy:"x-oembed"};
 }
-async function verifiedEmbeds(attempts) {
-  const refs=new Set();
-  await Promise.all(["from:elementalstory","#エレスト","@elementalstory","エレスト","エレスト公式"].map(async q=>{
-    const endpoint="https://search.yahoo.co.jp/realtime/search?p="+encodeURIComponent(q);
+// Discover IDs only. Pin both the official user ID and handle. An entry
+// remains pending until X itself confirms the author and the exact link.
+const accountSearch="https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory";
+const accountId="2903364398";
+const days30=30*86400000;
+function readPage(body,first){
+  const json=first?JSON.parse(body.match(/<script[^>]*id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/)?.[1]||"null")?.props?.pageProps?.pageData:JSON.parse(body);
+  const timeline=json?.timeline;
+  if(!Array.isArray(timeline?.entry))throw Error("timeline format");
+  return timeline;
+}
+function matchesAccount(row){
+  return row?.screenName?.toLowerCase()==="elementalstory"&&String(row.userId)===accountId&&typeof row.id==="string"&&/^\d{18,20}$/.test(row.id)&&String(row.url).split("?")[0].toLowerCase()===profile+"/status/"+row.id;
+}
+function recent(id){
+  if(!/^\d{18,20}$/.test(id))return false;
+  const age=Date.now()-(Number(BigInt(id)>>22n)+1288834974657);
+  return age>=-300000&&age<=days30;
+}
+async function collectAccount(previous,deep){
+  const attempts=[],refs=new Set(),seen=new Set();
+  let cursor="",scanned=0,pages=0,end=false,interrupted=false,overlap=false;
+  const known=new Map((previous?.items||[]).filter(i=>i.source==="official-x"&&i.verifiedBy==="x-oembed"&&i.url.startsWith(profile+"/status/")).map(i=>[i.url.split("/").pop(),i]));
+  for(const id of previous?.sources?.officialX?.pending||[])if(recent(id))refs.add(id);
+  for(let n=0;n<40;n++){
+    const endpoint=n?"https://search.yahoo.co.jp/realtime/api/v1/pagination?p=id%3Aelementalstory&rkf=3&b="+scanned+"&oldestTweetId="+cursor:accountSearch;
     try{
-      const r=await httpGet(endpoint,{timeoutMs:17000,retries:0});
-      const ids=r.status===200?officialIds(r.body):[];
-      ids.forEach(id=>refs.add(id));
-      attempts.push({endpoint,status:r.status,candidates:ids.length});
-    }catch{attempts.push({endpoint,error:"搜尋來源暫時無法使用"});}
-  }));
-  // Existing citations may serve as seeds only after independent validation.
-  const source=path.join(ROOT,"public/index.html");
-  if(fs.existsSync(source))for(const m of fs.readFileSync(source,"utf8").matchAll(/https:\/\/x\.com\/elementalstory\/status\/(\d{18,20})/g))refs.add(m[1]);
-  const ids=[...refs].sort().reverse().filter(id=>Date.now()-(Number(BigInt(id)>>22n)+1288834974657)<30*86400000).slice(0,16);
-  const items=[], statuses={};
+      const r=await httpGet(endpoint,{timeoutMs:18000,retries:0});
+      if(r.status!==200)throw Error("HTTP "+r.status);
+      const timeline=readPage(r.body,n===0),rows=timeline.entry;
+      if(!rows.length){end=!!n;interrupted=!n;break}
+      const valid=rows.filter(matchesAccount);
+      if(!valid.length)throw Error("account not found");
+      const ids=valid.map(i=>i.id);
+      if(ids.every(id=>seen.has(id)))throw Error("pagination stalled");
+      for(const id of ids){
+        seen.add(id);
+        if(recent(id))refs.add(id);
+        if(known.has(id))overlap=true;
+      }
+      scanned+=rows.length;pages++;
+      cursor=rows.at(-1).id;
+      if(!/^\d{18,20}$/.test(cursor))throw Error("invalid cursor");
+      if(!recent(cursor)||Number(timeline.head?.totalResultsAvailable)===rows.length){end=true;break}
+      if(!deep&&overlap&&n>=1)break;
+      await sleep(500);
+    }catch(e){interrupted=true;attempts.push({endpoint:accountSearch,error:String(e.message).slice(0,60)});break}
+  }
+  attempts.push({endpoint:accountSearch,pages,scanned,unique:seen.size,deep,end,overlap,interrupted});
+  if(deep||!pages){
+    for(const q of ["#エレスト","@elementalstory","エレスト"]){
+      const endpoint="https://search.yahoo.co.jp/realtime/search?p="+encodeURIComponent(q);
+      try{
+        const r=await httpGet(endpoint,{timeoutMs:13000,retries:0});
+        if(r.status===200)for(const id of officialIds(r.body))if(recent(id))refs.add(id);
+      }catch{}
+    }
+  }
+  const ids=[...refs].filter(id=>!known.has(id)).sort().reverse();
+  const pending=new Set(ids),items=[],statuses={};
   for(let i=0;i<ids.length;i+=3){
     await Promise.all(ids.slice(i,i+3).map(async id=>{
       try{
@@ -737,39 +718,20 @@ async function verifiedEmbeds(attempts) {
         const res=await fetch(ep,{redirect:"error",signal:AbortSignal.timeout(14000),headers:{accept:"application/json"}});
         statuses[res.status]=(statuses[res.status]||0)+1;
         if(res.ok){
-          const item=parseEmbed(id,await res.json());
-          if(item)items.push(item);
-        }
+          const data=await res.json(),item=parseEmbed(id,data);
+          if(item){items.push(item);pending.delete(id)}
+          else if(!seen.has(id)&&data.author_url)pending.delete(id);
+        }else if(!seen.has(id)&&[403,404,410].includes(res.status)&&!previous?.sources?.officialX?.pending?.includes(id))pending.delete(id);
       }catch{statuses.error=(statuses.error||0)+1}
     }));
-    if(statuses[429])break;
-    if(i+3<ids.length)await sleep(400);
+    if(statuses[429]||statuses.error>=6)break;
+    if(i+3<ids.length)await sleep(650);
   }
   items.sort((a,b)=>b.date.localeCompare(a.date));
   attempts.push({endpoint:embedEndpoint,statuses,items:items.length});
-  return {ok:!!items.length,partial:true,endpoint:embedEndpoint,items,attempts};
-}
-async function fetchOfficialX() {
-  const attempts = [];
-  const token = process.env.X_BEARER_TOKEN?.trim();
-  if (token && process.env.ENABLE_X_API === "true") {
-    try {
-      const items = await xApiTimeline(token, attempts);
-      if (items.length) return { ok: true, endpoint: attempts.at(-1).endpoint, items, attempts };
-    } catch {
-      attempts.push({ endpoint: "https://api.x.com/", error: "官方 API 暫時無法使用，檢查授權、額度及連線" });
-    }
-  }
-  const ep = "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory";
-  try {
-    const res = await fetch(ep, { headers: { "user-agent": UA }, redirect: "manual", signal: AbortSignal.timeout(15000) });
-    const items = res.status === 200 ? parseXHtmlTimeline(await res.text()).slice(0,20) : [];
-    attempts.push({ endpoint: ep, status: res.status, items: items.length });
-    if (items.some(i=>Date.parse(i.date)>Date.now()-3*86400000)) return { ok: true, endpoint: ep, items, attempts };
-  } catch {
-    attempts.push({ endpoint: ep, error: "公開時間軸連線失敗" });
-  }
-  return verifiedEmbeds(attempts);
+  const verified=refs.size-ids.length+items.length;
+  const pinned=new Set([...(previous?.sources?.officialX?.unavailable||[]),...seen]);
+  return {ok:verified>0,partial:true,endpoint:accountSearch,items,attempts,verified,pages,pending:[...pending],unavailable:[...pending].filter(id=>pinned.has(id)),interrupted:interrupted||(!end&&(deep||!overlap)),deep,end};
 }
 
 // ---------------------------------------------------------------- note.com（elest_altema）＋ Altema（altema.jp/elesto）
@@ -994,19 +956,24 @@ function buildNewsFile(prev, news, x, syncedAt, note = null, altema = null) {
   const fresh = [...x.items, ...news.items];
   const byUrl = new Map();
   for (const it of fresh) byUrl.set(it.url, it);
-  // 保留先前抓到、但這次來源沒回傳的舊 X 貼文（X 常常抓不到），最多保留 60 則
+  // 保留先前抓到、但這次來源沒回傳的舊 X 貼文（X 常常抓不到），按最近 30 天保留
   for (const it of prevItems) if (!byUrl.has(it.url) && it.source === "official-x" && (!x.ok || x.partial) && (!x.ok || Date.parse(it.date)>Date.now()-30*86400000)) byUrl.set(it.url, it);
   // 官方 NEWS 這次失敗時，保留上次存下的官方 NEWS
   for (const it of prevItems) if (!byUrl.has(it.url) && it.source === "official-news" && !news.ok) byUrl.set(it.url, it);
   const ordered=[...byUrl.values()].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-  let xCount=0;
-  const items=ordered.filter(it=>it.source==="official-news"||++xCount<=40);
+  const items=ordered;
   const sources = {
     officialNews: { ok: news.ok, endpoint: news.endpoint, count: news.items.length, attempts: news.attempts },
     officialX: {
       ok: x.ok,
       partial: !!x.partial && x.ok,
-      verifiedCount: x.items.length,
+      verifiedCount: x.verified??x.items.length,
+      pending: x.pending??prev?.sources?.officialX?.pending??[],
+      unavailable:x.unavailable??prev?.sources?.officialX?.unavailable??[],
+      pages:x.pages||0,
+      interrupted:!!x.interrupted,
+      checkedAt:syncedAt,
+      lastSweepAt:x.deep&&x.end&&x.ok?syncedAt:prev?.sources?.officialX?.lastSweepAt||null,
       newestAt: items.find(i=>i.source==="official-x")?.date || null,
       endpoint: x.endpoint,
       count: items.filter(i => i.source === "official-x").length,
@@ -1076,6 +1043,17 @@ function newsContentKey(obj) {
 // ---------------------------------------------------------------- main
 async function main() {
   const syncedAt = taipeiNow();
+  const prev=readJsonIfExists(OPT.newsOut);
+  if(OPT.xOnly){
+    if(!prev?.sources||!prev?.items)throw Error("Missing prior feed");
+    const x=await collectAccount(prev,!!OPT.sweep);
+    const next=buildNewsFile(prev,{ok:false,items:[]},x,syncedAt);
+    const old=prev.sources.officialX, state=next.sources.officialX;
+    const changed=OPT.sweep||x.items.length||old.ok!==state.ok||old.interrupted!==state.interrupted||JSON.stringify(old.pending)!==JSON.stringify(state.pending)||!old.checkedAt||Date.parse(syncedAt)-Date.parse(old.checkedAt)>6*3600000;
+    console.log(JSON.stringify({added:x.items.length,pending:state.pending.length,pages:x.pages,verified:x.verified,interrupted:x.interrupted,latest:state.newestAt}));
+    if(changed&&!OPT.dryRun)fs.writeFileSync(OPT.newsOut,JSON.stringify({...prev,items:next.items,sources:{...prev.sources,officialX:state}},null,2)+"\n");
+    return;
+  }
   const summary = { syncedAt, dryRun: OPT.dryRun, wiki: null, news: null, writes: [] };
   const parsedDb = readDb(OPT.db);
   if (!parsedDb.roundTrip) {
@@ -1167,11 +1145,11 @@ async function main() {
   if (!OPT.skipNews) {
     const [news, x, note, altema] = await Promise.all([
       fetchOfficialNews().catch(()=>({ok:false,endpoint:null,items:[],attempts:[{error:"公告暫時無法使用"}]})),
-      fetchOfficialX().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String(e) }] })),
+      collectAccount(prev,true).catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String(e) }] })),
       fetchNoteElestAltema().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String((e && e.message) || e) }] })),
       fetchAltemaElest().catch((e) => ({ ok: false, endpoint: null, items: [], attempts: [{ error: String((e && e.message) || e) }], maintenance: false })),
     ]);
-    const prev = readJsonIfExists(OPT.newsOut);
+
     if (news.ok && news.items.length) await fillOfficialNewsImages(news.items, prevSourceItems(prev, "officialNews", "official-news"));
     for (const it of news.items) if (it.image === undefined) it.image = null;
     for (const it of note.items || []) if (it.image === undefined) it.image = null;
