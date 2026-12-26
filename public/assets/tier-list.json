@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-26T04:49:41+08:00",
-  "checkedAt": "2026-12-26T16:24:19+08:00",
+  "checkedAt": "2026-12-27T00:38:32+08:00",
   "activeSource": "note-elest-altema",
   "sources": [
     {
@@ -10,9 +10,9 @@
       "title": null,
       "lastUpdated": null,
       "ok": false,
-      "status": 503,
+      "status": 403,
       "used": false,
-      "note": "Altema 顯示「臨時メンテナンスのお知らせ」（臨時維護中）"
+      "note": "HTTP 403 Access Denied"
     },
     {
       "key": "note-elest-altema",
