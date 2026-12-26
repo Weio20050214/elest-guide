@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T06:48:35+08:00",
+  "updatedAt": "2026-12-26T16:23:46+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,22 +11,57 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2026-12-26T06:48:35+08:00"
+      "lastSuccessAt": "2026-12-26T16:23:46+08:00"
     },
     "officialX": {
-      "ok": false,
-      "endpoint": null,
-      "count": 0,
+      "ok": true,
+      "partial": true,
+      "verifiedCount": 16,
+      "newestAt": "2026-12-26T12:00:00+08:00",
+      "endpoint": "https://publish.x.com/oembed",
+      "count": 16,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://syndication.twitter.com/srv/timeline-profile/screen-name/elementalstory",
           "status": 429,
           "items": 0
+        },
+        {
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88%E5%85%AC%E5%BC%8F",
+          "status": 200,
+          "candidates": 2
+        },
+        {
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=from%3Aelementalstory",
+          "status": 200,
+          "candidates": 0
+        },
+        {
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88",
+          "status": 200,
+          "candidates": 0
+        },
+        {
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%23%E3%82%A8%E3%83%AC%E3%82%B9%E3%83%88",
+          "status": 200,
+          "candidates": 1
+        },
+        {
+          "endpoint": "https://search.yahoo.co.jp/realtime/search?p=%40elementalstory",
+          "status": 200,
+          "candidates": 16
+        },
+        {
+          "endpoint": "https://publish.x.com/oembed",
+          "statuses": {
+            "200": 16
+          },
+          "items": 16
         }
       ],
-      "note": "官方 X 本輪未取得新貼文。官方 NEWS 和站內引用分開顯示。",
-      "lastSuccessAt": null
+      "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
+      "lastSuccessAt": "2026-12-26T16:23:46+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -39,6 +74,21 @@
           "endpoint": "https://note.com/elest_altema/rss",
           "status": 200,
           "items": 14
+        },
+        {
+          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=1",
+          "status": 200,
+          "items": 6
+        },
+        {
+          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
+          "status": 200,
+          "items": 6
+        },
+        {
+          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=3",
+          "status": 200,
+          "items": 2
         }
       ],
       "items": [
@@ -155,7 +205,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
         }
       ],
-      "lastSuccessAt": "2026-12-26T06:48:35+08:00"
+      "lastSuccessAt": "2026-12-26T16:23:46+08:00"
     },
     "altema": {
       "ok": false,
@@ -198,6 +248,34 @@
   },
   "items": [
     {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136673359232643547",
+      "title": "#エレスト × #青ブタ 【コラボ召喚A】では 「★6 ガールフレンド 桜島麻衣」 「★6 おでかけシスター 梓川花楓」 「★6 おるすばん妹 ",
+      "date": "2026-12-26T12:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136478321869554106",
+      "title": "／ 🎊超大感謝祭キャンペーン開催中🎊 年末カウントダウンログインボーナス スタート！ ＼ 2026年もあとわずか！ 年越しまで、毎日のログインで",
+      "date": "2026-12-25T23:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136477065474097412",
+      "title": "／ 超大感謝祭キャンペーン開催中🎊 「超大感謝くじ」がもらえる デイリーミッションがスタート！ ＼ 毎日のライフ消費で、くじを集めよう🎫 🎯1日",
+      "date": "2026-12-25T23:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136386488371916935",
+      "title": "／ 🎊超大感謝祭キャンペーン開催中🎊 🎫「超大感謝くじ」開催‼️ ＼ 年末年始は、エレストで運だめし🍀 🎁開催記念で、くじ3枚を全員にプレゼント",
+      "date": "2026-12-25T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
       "source": "official-news",
       "title": "WEBストアでお得にGET！「クリスマスホリデーパック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/25(金)18:00にWEBスト…",
@@ -211,6 +289,62 @@
         "公式サイト"
       ],
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20261225/header.jpg"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136025588054048769",
+      "title": "／ 🎄究極融合 解禁！🎄 「★6 究極聖夜のロリーナ」登場！ #エレスト ＼ クリスマスイブの今夜、「★6 聖夜のロリーナ」がついに究極融合✨ ",
+      "date": "2026-12-24T17:06:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135753546339659792",
+      "title": "／ 【★6出現率30倍！】 クリスマス限定で特別な召喚が開催中🎄 ＼ 強力なモンスターをたくさん仲間にするチャンスだよ✨ この機会をお見逃しなく",
+      "date": "2026-12-23T23:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135752288300069063",
+      "title": "／ 🎊超大感謝祭キャンペーン開催中🎊 🎄12/24(木)だけの1日限定🎄 💎クリスタル24個プレゼント！ ＼ 今日はクリスマスイブ！ 24日にち",
+      "date": "2026-12-23T23:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135716338014531837",
+      "title": "【あいことばを入力してアイテムGET！】 WEBストアにて「あいことば（キャンペーンコード）」を入力すると、アイテムを受け取ることができる機能が",
+      "date": "2026-12-23T20:37:09+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135676570807443775",
+      "title": "／ 「★6 プロキオンのレベルオーダーの試練 （コンテ不可）」【Hard/Very Hard】登場！ ＼ 攻撃するモンスターのLv.によって、最",
+      "date": "2026-12-23T17:59:08+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135665628120006778",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第36回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 後半戦開始‼️ 超",
+      "date": "2026-12-23T17:15:39+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135662697534353451",
+      "title": "/／#エレスト × #青ブタ 「おるすばん妹 梓川かえで【Extra2】」 攻略編成投稿キャンペーン開催‼️ \\＼ クリア編成をゲーム内からXに",
+      "date": "2026-12-23T17:04:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135662445943505134",
+      "title": "#エレスト × #青ブタ ✨おひとり様1回限定✨ コラボ限定「★6 サンタクロース 岩見沢寧々」キャラ＆武器パック キャラパックでは最初から強化",
+      "date": "2026-12-23T17:03:00+08:00",
+      "verifiedBy": "x-oembed"
     },
     {
       "source": "official-news",
@@ -228,6 +362,27 @@
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20261223/header.jpg"
     },
     {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135571112427942070",
+      "title": "＼毎日💎クリスタル／ 期間中、ログインで毎日💎クリスタルもらえるよ✨ 12/23(水)は💎12個！ ログインして今日のうちに 🎁ボックスから受け",
+      "date": "2026-12-23T11:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135337060596580842",
+      "title": "本日21時30分から！#エレスト宣伝大使 のVTuberかしこまり (@kashikomari_ch)さんが #エレスト のゲーム配信を行うよー",
+      "date": "2026-12-22T19:30:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2135299324816851101",
+      "title": "＼🎁全員に称号交換券プレゼント／ 新機能「カスタムプロフィール」の実装を記念して 「称号交換券」×4をプレゼント🎁 交換所の「称号交換所」で好き",
+      "date": "2026-12-22T17:00:05+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
       "source": "official-news",
       "title": "WEBストアでお得にクリスタルGET！「新モンスター登場記念パック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/21(月)18:00にWEBスト…",
@@ -241,6 +396,13 @@
         "公式サイト"
       ],
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20261221/header.png"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2134788271318470683",
+      "title": "【運営より】 予定通り、8:00よりサーバーメンテナンスを開始いたしました。 終了予定時刻は18:00です。 ※メンテナンス時間は予告なく変更と",
+      "date": "2026-12-21T07:09:20+08:00",
+      "verifiedBy": "x-oembed"
     },
     {
       "source": "official-news",
