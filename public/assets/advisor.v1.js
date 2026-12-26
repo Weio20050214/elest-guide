@@ -264,7 +264,7 @@ document.addEventListener('click',e=>{
 refreshFeed()
 document.addEventListener('click',e=>{
  if(!e.target.closest('[data-clear-stage]')||AQ.run)return
- Object.assign(AQ,configFor({i:-1,full:''}),{stageLabel:'',scoreTrial:false})
+ Object.assign(AQ,configFor({i:999999,full:''}),{stageLabel:'',scoreTrial:false})
  aRe()
 })
 
