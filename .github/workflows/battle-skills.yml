@@ -1,0 +1,27 @@
+name: Index official battle skills
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/mp_scan.py']
+permissions:
+  contents: write
+concurrency: battle-skill-index
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 scripts/mp_scan.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f public/assets/battle-skills.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Index official MP conditions and skill triggers'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
