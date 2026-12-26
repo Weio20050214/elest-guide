@@ -1756,7 +1756,7 @@ var fo=false;let cur=0,sel=TABS.map(()=>({})),shown=60,list=[];
 let HS=[],hi=0,stk=[],hOK=true;
 const base=s=>JSON.stringify([s.cur,s.q,s.sel]);
 function fold(h){const d=document.createElement('div');d.innerHTML=h;let o='',c=null;[...d.childNodes].forEach(n=>{const x=n.outerHTML??esc(n.textContent);if(n.tagName=='H2'){if(c)o+=c+'</div></details>';c=`<details class="c"${o?'':' open'}><summary style="display:block"><b>${n.innerHTML}</b></summary><div class="bd">`}else if(c)c+=x;else o+=x});return o+(c?c+'</div></details>':'')}
-function snap(){const h=document.querySelector('header').offsetHeight,a=[...document.querySelectorAll('#l>details')].find(d=>d.getBoundingClientRect().bottom>h);return{cur,uxId:window.uxId,q:$('#q').value,sel:JSON.parse(JSON.stringify(sel)),shown,y:scrollY,op:[...document.querySelectorAll('#m details[open]')].map(d=>[...document.querySelectorAll('#m details')].indexOf(d)),an:a&&scrollY>5?[a.dataset.n,a.getBoundingClientRect().top]:null,stk:stk.map(x=>[...x]),dy:$('#db').scrollTop}}
+function snap(){const details=Array.from(document.querySelectorAll('#m details'));const h=document.querySelector('header').offsetHeight,a=[...document.querySelectorAll('#l>details')].find(d=>d.getBoundingClientRect().bottom>h);return{cur,uxId:window.uxId,q:$('#q').value,sel:JSON.parse(JSON.stringify(sel)),shown,y:scrollY,op:details.flatMap((d,i)=>d.open?[i]:[]),an:a&&scrollY>5?[a.dataset.n,a.getBoundingClientRect().top]:null,stk:stk.map(x=>[...x]),dy:$('#db').scrollTop}}
 function save(){HS[hi]=snap()}
 function push(){hi++;HS.length=hi;HS[hi]=snap();if(hOK)try{history.pushState({i:hi},'')}catch(e){hOK=false}btn()}
 function btn(){$('#bk').classList.toggle('on',hi>0&&!stk.length)}
@@ -1781,18 +1781,18 @@ function show(k,q){const x=find(k,q);if(!x){save();cur=k;shown=60;sel[k]={};$('#
 function draw(){const on=stk.length>0;$('#dw').classList.toggle('on',on);document.body.style.overflow=on?'hidden':'';if(!on){$('#db').innerHTML='';return}const e=stk[stk.length-1],r=e[0]=='z'?null:TABS[e[0]].r(find(...e));$('#db').innerHTML=r?`<div class="dt">${r[0]}</div>${r[1]()}`:zpage(e[1]);const p=stk.length>1?nmOf(stk[stk.length-2]):TABS[cur].n;$('#dbk').textContent='← 返回'+(p?'「'+p+'」':'');$('#dc').textContent=stk.length>1?`第 ${stk.length} 層`:''}
 $('#dbk').onclick=()=>back();$('#dx').onclick=()=>back(stk.length);$('#dw').onclick=e=>{if(e.target.id=='dw')back(stk.length)};$('#bk').onclick=()=>back();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&stk.length){e.preventDefault();back()}});
-function setTab(k,q){clearTimeout(tq);save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;sel[k]={}}render();scrollTo(0,0);push()}
+function setTab(k,q){clearTimeout(quickTimer);clearTimeout(tq);save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;sel[k]={}}render();scrollTo(0,0);push()}
 function render(){
  if([8,9,11,12,14,7].includes(cur))try{localStorage.setItem('elestRecent',JSON.stringify([cur,...uxRecent().filter(i=>i!==cur)].slice(0,4)))}catch{}
 $('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
  if(t.page&&!raw){const cacheable=![4,6,15,16].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
- if(t.page){const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw).length]:null).filter(Boolean);$('#m').innerHTML=`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+t.page();return}
+ if(t.page){const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);$('#m').innerHTML=`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+t.page();return}
  list=flt(t,sel[cur],raw);
- const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw).length]:null).filter(x=>x&&x[1]):[];
+ const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw,true).length]:null).filter(x=>x&&x[1]):[];
  $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div><div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
  if((cur!==0||!window.pageDetail)&&(list.length==1||(raw[0]=='#'&&list.length))){const d=$('#l details');if(d)d.open=true}}
-function flt(t,s,raw){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
- if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));L=[...L].sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
+function flt(t,s,raw,countOnly=false){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
+ if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
 function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary class="${cur===0?'uxCard':''}">${cur===0?uxHead(x):t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
 function body(d){if(d.dataset?.uxguide){uxGuideOpen(d);return}if(d.dataset?.stage!==undefined&&!d.querySelector('.bd')){d.insertAdjacentHTML('beforeend',uxStageBody(DB.SG[+d.dataset.stage]));pics(d.querySelector('.bd'));return}if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${cur===0?'<div hidden class="uxOrigin">'+chHead(list[d.dataset.n]).replace(mi(list[d.dataset.n].b),'')+'</div>':''}${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open){body(e.target);if(cur===8&&e.target.dataset.stage===undefined)pics(e.target)}},true);
@@ -1824,7 +1824,17 @@ box.innerHTML=h||`<div class="gempty">找不到「${esc(raw)}」，按 Enter 可
 document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c'&&window.pageDetail&&cur!==16&&CM[p[1]]&&!document.querySelector('#tl-root')){window.uxId=CM[p[1]].b;setTab(16,'')}else if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{if(cur!==8)return;document.querySelectorAll('#m details[data-uxguide]').forEach(uxGuideOpen);const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){let dt=hs.closest('details');while(dt){dt.open=true;dt=dt.parentElement?.closest('details')}hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
 $('#q').addEventListener('focus',()=>{if($('#q').value.trim())gsRender($('#q').value)});
 $('#q').addEventListener('keydown',e=>{if(e.key=='Escape')$('#gsd')?.classList.remove('on');else if(e.key=='Enter'){$('#gsd')?.classList.remove('on');shown=60;render()}});
-let tq;$('#q').addEventListener('input',()=>{gsRender($('#q').value);clearTimeout(tq);tq=setTimeout(()=>{shown=60;render()},180)});try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();if(new URLSearchParams(location.search).get('page')==='farm')cur=14;else if(new URLSearchParams(location.search).get('page')==='news')cur=13;else cur=15;render();HS[0]=snap();
+let tq,quickTimer;
+function searchInput(e){
+ clearTimeout(quickTimer);clearTimeout(tq);
+ if(e.isComposing)return;
+ const q=$('#q').value;
+ if(!q)gsRender('');else quickTimer=setTimeout(()=>{if($('#q').value===q && document.activeElement===$('#q'))gsRender(q)},65);
+ tq=setTimeout(()=>{if($('#q').value===q){shown=60;render()}},200)
+}
+$('#q').addEventListener('input',searchInput);
+$('#q').addEventListener('compositionend',searchInput);
+try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();if(new URLSearchParams(location.search).get('page')==='farm')cur=14;else if(new URLSearchParams(location.search).get('page')==='news')cur=13;else cur=15;render();HS[0]=snap();
 
 let _fbRemoteApplying=false;
 function _fbNotifySave(reason){if(_fbRemoteApplying)return;if(typeof window.__elestCloudSave==='function')window.__elestCloudSave(reason)}
@@ -1922,7 +1932,7 @@ window.__elestScannerBridge={
 };
 </script>
 <script type="module" src="/assets/firebase-sync.v2.js"></script>
-<script src="/assets/scanner.v1.js?v=20261226stars"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js"></script><script src="/assets/tier-list.v1.js"></script>
+<script src="/assets/scanner.v1.js?v=20261226evo"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js"></script><script src="/assets/tier-list.v1.js"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
 <script>(()=>{
