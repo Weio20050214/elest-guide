@@ -1,0 +1,23 @@
+name: 部署頭像辨識與全選
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/guide-all-1226.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  hosting:
+    if: github.event.before == '2e84c636dee1b2e1128e92e1b3fe86ff250bf0ee'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
