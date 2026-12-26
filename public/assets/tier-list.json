@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-26T04:49:41+08:00",
-  "checkedAt": "2026-12-26T04:49:41+08:00",
+  "checkedAt": "2026-12-26T16:24:19+08:00",
   "activeSource": "note-elest-altema",
   "sources": [
     {
@@ -25,7 +25,7 @@
       "used": true,
       "imageCount": 18,
       "transcriptionMatch": true,
-      "note": "Altema 維護中，改用 Altema 官方 note 的「最強キャラランキング」。榜單為圖片，內容取自已逐張人工核對的轉錄；圖片組合與核對時完全相同。"
+      "note": "Altema 主站未提供可核對的完整榜單，改用 Altema 官方 note 的「最強キャラランキング」。榜單為圖片，內容取自已逐張人工核對的轉錄；圖片組合與核對時完全相同。"
     }
   ],
   "quest": {
