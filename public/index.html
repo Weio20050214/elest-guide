@@ -385,7 +385,13 @@ body>header{z-index:12}
 body.night #news-feed-panel :is(.nf-title,.nf-meta,.nf-empty,.nf-pill,.nf-card){background:var(--card);color:var(--ink)}
 body.night #news-feed-panel .nf-tabs button{color:var(--ink);background:var(--card)}
 body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
-.nf-status{padding:10px 12px;border-left:3px solid var(--jade);background:var(--soft);border-radius:6px;font-size:15px}.nf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}#news-feed-panel .nf-actions a{font-size:15px;color:var(--jade)}#news-feed-panel [data-xtarget]:empty{display:none}</style></head><body class="rpg">
+.nf-status{padding:10px 12px;border-left:3px solid var(--jade);background:var(--soft);border-radius:6px;font-size:15px}.nf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}#news-feed-panel .nf-actions a{font-size:15px;color:var(--jade)}#news-feed-panel [data-xtarget]:empty{display:none}</style><style>
+#guideChooser,.draftBody{margin:12px 0;min-width:0}
+#guideChooser summary,[data-draft]>summary{cursor:pointer;padding:12px 0;font-weight:700}
+.draftRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:10px}
+.draftRows>div{padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+#guidePick,.draftRows select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:44px;font-size:16px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:8px}
+</style></head><body class="rpg">
 <header><div class="top"><h1>エレスト 評級與配裝</h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">📷 截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">✨ 自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
@@ -447,7 +453,76 @@ return `<h2>能力卡</h2><p>每支隊伍下面都有建議。這裡是總整理
 <h2>怎麼選</h2><ol><li><b>先放這關的對策。</b>束縛、塔、核心、異常珠，隊伍自己擋不住的才帶。</li><li><b>自隊顏色的珠子出現率。</b>50 隊裡有 38 隊帶。</li><li><b>女性或男性攻擊力。</b>Lv50 是 +150，比屬性攻擊力的 +120 高。</li><li><b>主攻站的那一格攻擊力。</b>Lv1 就 +100，Lv50 是 +200，只加一隻。</li><li>還有格子再放減少別色珠子、屬性攻擊力。</li></ol><h2>先升哪張</h2><ol><li><b>塔破壞卡，一次專心練一張。</b>交換所每個月有上限，分散練會每張都不夠用。<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1408733322921906336" target="_blank" rel="noopener">玩家建議</a>慢慢換也能到 Lv3，Lv4、Lv5 要花很久。</li><li><b>第一張練ゲイルタワーブレイカー（風塔，木的 6 層用），再來シェイド（闇塔）。</b>這兩座<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1252213352764014643" target="_blank" rel="noopener">玩家說</a>越高越好，木的 6 層<a href="https://discord.com/channels/1135516105234993152/1222860541689729034/1251724487129436160" target="_blank" rel="noopener">塔放的位置特別難處理</a>。ブレイズ（火塔）1～2 級就夠。グレイシャル（水塔）和ブライト（光塔）有對的角色可以不帶。</li><li><b>目標先到 Lv3。</b>蜃気楼の塔 6 層的<a href="https://discord.com/channels/1135516105234993152/1222860541689729034/1359859408439480512" target="_blank" rel="noopener">玩家建議</a>是塔卡 Lv3 以上，再加高等級的珠色出現率。冰化、樹縛、燃燒這三張看隊伍，不一定要。</li><li><b>練卡的同時先挑戰水的 6 層。</b><a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1366051234657734737" target="_blank" rel="noopener">玩家建議</a> 6 層從火或水開始。木角色夠強的話，水的那座不帶塔卡也能過。</li></ol><p><b>哪裡拿：</b>活動交換所的アビリティカード交換券、隊伍的ギフトチケット 交換所、エレパス 關卡（<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1356612640490786909" target="_blank" rel="noopener">玩家回覆</a>）。每次活動先換交換券。塔破壞效果也會出現在ジェム 上。</p><p><b>第 7 層另外算</b>（アルテマ note）：</p><ul><li><b>光 7 層 真究極レイザヴォール</b>：能力卡 2 格一定要放「ブライトタワーブレイカー」和「絶光ピース上限数増加」。累計連擊 150，會心要超過 300%（<a href="https://note.com/elest_altema/n/naee629601000" target="_blank" rel="noopener">アルテマ note</a>）。</li><li><b>木 7 層 真究極ヴェルハインド</b>：建議グレード G1 以上，累計連擊盾 300，會心 300% 以上（<a href="https://note.com/elest_altema/n/n81985f3c0746" target="_blank" rel="noopener">アルテマ note</a>）。</li><li><b>闇 7 層 真究極ディザルクス</b>：シェイドタワーブレイカー 必帶，會心 250%，50 連擊以下傷害無效（<a href="https://note.com/elest_altema/n/nb122955733e8" target="_blank" rel="noopener">アルテマ note</a>）。</li></ul><h2>容易白帶的卡</h2><ul><li><b>掉落類：</b>グランバトル 裡無效，かけら 和モンスター 都一樣（<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1460552990401368200" target="_blank" rel="noopener">2026/1 玩家回覆</a>）。</li><li><b>クエスト岩減少：</b>只減開場的岩石，BOSS 後來放的不算。</li><li><b>ガード 類：</b>玩家說減傷不會相加，只取最高的那個，所以卡和寶石不用重複湊（<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1248834234727006248" target="_blank" rel="noopener">2024/6 討論</a>）。</li></ul><p>「ピース操作時間延長」對オート 沒用，你不用帶。攻擊力卡是直接加數字，角色攻擊力越高，占的比例越小，所以別為了它花掉太多マナ。</p>
 <p class="sub">格子數：第 3 格 ランク100，第 4 格 ランク150。ガード 系（特定種族減傷）可在グランバトル 交換所「その他」換，每週 5 次。<a href="https://altema.jp/elesto/osusumeabica" target="_blank" rel="noopener">アルテマ</a>（搜尋摘要）</p>
 ${[1,2,3,4,5].map(k=>`<h2>${K[k]}</h2><div class="tw"><table><tr><th></th><th>卡片</th><th>效果</th><th>你有</th><th>過關隊</th></tr>${T.filter(x=>x[1][4]==k).map(([i,c])=>`<tr><td>${ki(i)}</td><td>★${c[2]} ${esc(c[0])}</td><td>${esc(c[1])}</td><td>${c[6]?`Lv${c[6]}／${c[3]}`:''}</td><td>${c[5]?c[5]+' 隊':''}</td></tr>`).join('')}</table></div>`).join('')}<p class="sub">效果是官方 Wiki 圖鑑的 Lv1～滿級數值：<a href="https://elementalstory.com/category/ability-card-category-1/" target="_blank" rel="noopener">來源</a>。「你有」是 2026/12/23 截圖的等級，之後有升級請跟我說。</p>`}
-function team(k){const t=DB.T[k],tm=t.t?`，通關 ${t.t/60|0} 分 ${t.t%60} 秒`:'';return `<div class="tm"><div class="row"><b>最大傷害 ${t.d}</b><span class="g">傷害 ${t.g} 級</span><span class="sub">${esc(t.s)}；同關 ${t.n} 隊中第 ${t.r}${tm}</span><a href="${t.u}" target="_blank" rel="noopener">原貼文</a></div><div class="mem">${t.m.map((m,x)=>`<div>${mi(m)}<br>${cl(m)}${t.lv?`<div class="sub">Lv${t.lv[x]}</div>`:''}<div class="sm">${t.w[x].map(wi).join('')}${t.a[x]?mi(t.a[x]):''}</div></div>`).join('')}</div>${t.c?`<div class="cdb"><b>這隊帶的能力卡</b>${cRow(t.c.map(i=>[i,'']))}</div>`:''}</div>`}
+// Build a candidate lineup from a recorded clear, retaining owned forms.
+function guideDraft(k,preferred=[]){
+ const ref=DB.T[k],source=ref.m.map(i=>CM[i]),available=DB.CH.filter(c=>c.o),used=new Set(source.filter(c=>c?.o).map(c=>c.b));
+ const ownedForm=c=>String(formOf(c,false));
+ const members=source.map((c,j)=>{
+   if(!c)return null;
+   if(c.o)return {c,id:ownedForm(c),orig:true,roles:c.tg};
+   const choices=[];
+   for(const x of available){
+     if(used.has(x.b)||x.a!=c.a)continue;
+     const roles=x.tg.filter(t=>c.tg.includes(t));
+     if(!roles.length)continue;
+     const id=ownedForm(x),base=DB.AU[ref.m[j]],u=DB.AU[id];
+     const shape=base?.h?.[2]&&base.h[2]===u?.h?.[2];
+     const score=roles.length*20+roles.filter(r=>r!=='主攻').length*6+(shape?12:0)+(x.sp==c.sp?2:0)+(x.f.find(z=>z[0]==id)?.[2]||0)/10;
+     choices.push({id,c:x,roles,score,shape});
+   }
+   choices.sort((a,b)=>b.score-a.score);
+   const pick=choices.find(x=>x.id===preferred[j])||choices[0];
+   if(!pick)return null;
+   used.add(pick.c.b);return {...pick,choices:choices.slice(0,8)};
+ });
+ const tags=new Set(members.flatMap(m=>m?.c.tg||[]));
+ const missed=[...new Set(source.flatMap(c=>c?.tg||[]))].filter(t=>!tags.has(t));
+ const shapes=members.map(m=>m&&DB.AU[m.id]?.h?.[2]);
+ const known=shapes.length===4&&shapes.every(v=>v&&/^(?:[0-5][0-4])+$/.test(v));
+ const fit=known&&shapes.some(s=>shapes.every(h=>s===h||inn(h,s)));
+ return {members,missed,known,fit};
+}
+function guideDraftHtml(k,preferred){
+ const ref=DB.T[k],{members,missed,known,fit}=guideDraft(k,preferred);
+ return '<div class="draftRows">'+members.map((m,j)=>{
+   const title=esc(N(ref.m[j]));
+   if(!m)return '<div><b>'+title+'</b><p>缺少同屬性、同定位人選</p></div>';
+   const other=m.orig&&m.id!=ref.m[j];
+   return '<div><div class="sub">'+(m.orig?(other?'已持有其他型態':'已持有'):'替代 '+title)+'</div><div class="row">'+mi(m.id)+cl(m.id)+'</div><small>'+esc(m.roles.join(' · '))+(m.shape?' · 技三同形':'')+'</small>'+
+     (m.choices?.length>1?'<select data-slot="'+j+'" aria-label="第 '+(j+1)+' 格替代人選">'+m.choices.map(x=>'<option value="'+esc(x.id)+'" '+(m.id===x.id?'selected':'')+'>'+esc(N(x.id))+'</option>').join('')+'</select>':'')+'</div>';
+ }).join('')+'</div><p>原隊定位'+(missed.length?'還缺「'+esc(missed.join('、'))+'」':'都有人能補上')+'。</p><p class="sub">'+(!known?'技能形狀資料不足。':fit?'四個技能三可共用同一形狀。':'單一技能三形狀無法涵蓋全隊，需另排珠。')+' 依持有型態與定位推薦，未計入關卡封鎖、裝備與技能條件。</p>'+
+ (members.every(m=>m&&DB.AU[m.id])?'<button class="ch" data-draft-test="'+k+'">帶入自動配隊試算</button>':'')+'<span role="status"></span>';
+}
+function guideChoice(idx){
+ const opts=DB.T.map((t,k)=>({t,k,n:t.m.filter(id=>CM[id]?.o).length})).sort((a,b)=>b.n-a.n||a.t.s.localeCompare(b.t.s));
+ const k=idx??opts[0].k;
+ return '<details class="box no-pi" id="guideChooser"><summary><b>用我的角色替換過關隊</b></summary><p class="sub">按持有角色數排序。從一支實戰隊開始，調整缺少的隊員。</p><select aria-label="選擇過關隊" id="guidePick">'+opts.map(x=>'<option value="'+x.k+'" '+(x.k===k?'selected':'')+'>'+x.n+'/4　'+esc(x.t.s)+' · 第 '+x.t.r+' 隊</option>').join('')+'</select><div id="guidePicked">'+team(k)+'</div></details>';
+}
+document.addEventListener('toggle',e=>{
+ const d=e.target;
+ if(d.open&&d.matches?.('details[data-draft]'))d.querySelector('.draftBody').innerHTML=guideDraftHtml(+d.dataset.draft);
+},true);
+function guidePrefs(d){const p=[];d.querySelectorAll('[data-slot]').forEach(s=>p[+s.dataset.slot]=s.value);return p}
+document.addEventListener('change',e=>{
+ const s=e.target;
+ if(s.id==='guidePick')document.getElementById('guidePicked').innerHTML=team(+s.value);
+ if(s.matches('[data-slot]')){
+   const d=s.closest('[data-draft]'),slot=s.dataset.slot;
+   d.querySelector('.draftBody').innerHTML=guideDraftHtml(+d.dataset.draft,guidePrefs(d));
+   d.querySelector('[data-slot="'+slot+'"]')?.focus({preventScroll:true});
+ }
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-draft-test]');if(!b)return;
+ const k=+b.dataset.draftTest,d=b.closest('[data-draft]'),{members}=guideDraft(k,guidePrefs(d));
+ const ids=members.map(m=>m?.id);
+ if(AQ.run||ids.some(i=>!i||!CM[i]?.o||!DB.AU[i])){b.nextElementSibling.textContent='請先確認持有清單及目前試算狀態。';return}
+ const stage=DB.T[k].s,meta=gim(stage);
+ Object.assign(AQ,{pin:ids,out:[],a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),bc:new Set((meta?.[2]||'').toString().split(',').filter(Boolean)),lv:lvS(stage)||0,m:0,all:0,pure:0,mix:0,res:null});
+ setTab(6,'');aRun();
+});
+
+function team(k){const t=DB.T[k],tm=t.t?`，通關 ${t.t/60|0} 分 ${t.t%60} 秒`:'';return `<div class="tm"><div class="row"><b>最大傷害 ${t.d}</b><span class="g">傷害 ${t.g} 級</span><span class="sub">${esc(t.s)}；同關 ${t.n} 隊中第 ${t.r}${tm}</span><a href="${t.u}" target="_blank" rel="noopener">原貼文</a></div><div class="mem">${t.m.map((m,x)=>`<div>${mi(m)}<br>${cl(m)}${t.lv?`<div class="sub">Lv${t.lv[x]}</div>`:''}<div class="sm">${t.w[x].map(wi).join('')}${t.a[x]?mi(t.a[x]):''}</div></div>`).join('')}</div>${t.c?`<div class="cdb"><b>這隊帶的能力卡</b>${cRow(t.c.map(i=>[i,'']))}</div>`:''}<details class="no-pi" data-draft="${k}"><summary>持有 ${t.m.filter(i=>CM[i]?.o).length}/4　查看替代隊員</summary><div class="draftBody"></div></details></div>`}
 // 素材狀態：1 有、0 缺、-1 清單沒記（★4 以下）；武器編號和角色編號會重複，用名字分辨
 const mW=(j,t)=>W[j]&&t.startsWith(W[j].n+' Lv')?W[j]:null;
 const mSt=(j,t)=>{const w=mW(j,t);if(w){const x=DB.WE.find(q=>q.i==j);return x&&x.o&&x.o>=+t.split(' Lv')[1]?1:0}return CM[j]?(CM[j].o?1:0):-1};
@@ -692,6 +767,7 @@ function poolEntry(c,fid,all){const i=String(fid),u=DB.AU[i]||DB.AU[c.i.find(x=>
 function pool(all){const r=[];DB.CH.forEach(c=>{if(!c.o&&!all)return;const e=poolEntry(c,formOf(c,all),all);if(e)r.push(e)});return r}
 function tops(T){const s=[...new Set(T.flatMap(c=>c.h))];return s.filter(a=>!s.some(b=>b!=a&&inn(a,b)&&!inn(b,a)))}
 function* gen(a,L,O){const g=L.filter(c=>c.a==a&&!wash(c,a)),ps=new Set(O.pin),pin=L.filter(c=>ps.has(c.id));
+ if(ps.size===4){if(pin.length===4&&pin.some(c=>c.a===a)&&(O.mix!==1||pin.every(c=>c.a===a))&&pin.every(c=>!wash(c,a)))yield pin;return}
  const solo=c=>{let m=0;for(const h of c.h){const e=tev([c],h,O);m=Math.max(m,e.tot>0?Math.log10(e.tot):0,Math.log10(e.amp*10)*2)}return c.sc/8+m*.5+lg(DB.UP.u[c.id])*.6+(O.bc.some(k=>has(c.c.reduce((x,y)=>x|y),k[2]))?1.5:0)+(ps.has(c.id)?99:0)};
  g.forEach(c=>c._=solo(c));g.sort((x,y)=>y._-x._);const m=g.slice(0,20);
  for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)for(let k=j+1;k<m.length;k++)for(let l=k+1;l<m.length;l++)yield[m[i],m[j],m[k],m[l]];
@@ -1401,7 +1477,7 @@ function dbPage(){
 }
 function auto(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${AQ[k]==v?'on':''}" data-aq="${k},${v}" aria-pressed="${AQ[k]==v}">${n}</button>`).join('');const at5=[[1,'火'],[2,'水'],[3,'木'],[4,'光'],[5,'闇']];
 const sfFlt=`<div><span>打法</span>${g('sfMode',[[0,'0 回合先制（不轉珠）'],[1,'1 回合快攻（轉珠／操作開始自動技）']])}</div><div><span>波數</span>${g('sfWave',[[0,'單波'],[1,'多波']])}</div><div><span>貫通</span>${g('sfPen',[[0,'不需要'],[1,'必帶貫通']])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全屬性混搭']].concat(at5))}</div><div><span>敵人屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>刷法偏好</span>${g('sfPref',[[0,'火力優先'],[1,'加速'],[2,'掉落率優先']])}</div><div><span>關卡類型</span>${g('sfStage',[[0,'一般／試練'],[1,'グランバトル'],[2,'天上界']])}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`;
-return `<h2>自動配隊</h2><p>用「持有清單」裡勾選的角色和武器當場計算，沒有的不會出現。清單有變，再按一次就會重算。</p>
+return `<h2>自動配隊</h2>${guideChoice()}<p>用「持有清單」裡勾選的角色和武器當場計算，沒有的不會出現。清單有變，再按一次就會重算。</p>
 <div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div><div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`<div><span>取捨</span>${g('pure',[[0,'照老玩家比例'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
 ${AQ.pin.length?`<p>一定要放：${AQ.pin.map(i=>`<button class="ch on" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}${AQ.out.length?`<p>不要放：${AQ.out.map(i=>`<button class="ch" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}
 <p><button class="go" data-as>${AQ.run?'停止':'開始配隊'}</button>${AQ.run||AQ.m?'':' <button class="ch" data-rt>8 種族各配一隊</button>'} <span id="am" class="sub" role="status">${esc(AQ.msg)}</span></p>
