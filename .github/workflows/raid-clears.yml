@@ -1,0 +1,58 @@
+name: High difficulty stages and player clears
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/raid-clears.yml'
+      - 'scripts/sync_raid_reports.py'
+      - 'public/assets/advisor.v1.js'
+permissions:
+  contents: write
+concurrency:
+  group: update-wiki-and-deploy
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify integration
+        run: |
+          node --check public/assets/advisor.v1.js
+          grep -q 'advisor.v1.js' public/index.html
+          grep -q 'firebase-sync.v2.js' public/index.html
+      - name: Collect and validate public clear screenshots
+        id: scan
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/raids"
+          "$RUNNER_TEMP/raids/bin/pip" install --quiet "Pillow>=11,<14"
+          "$RUNNER_TEMP/raids/bin/python" scripts/sync_raid_reports.py
+      - name: Save snapshots
+        id: persist
+        run: |
+          test -f public/assets/raid-feed.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f public/assets/raid-feed.json public/assets/clear
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update public raid reports and verified images'
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish guide
+        if: steps.persist.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ELEST_GUIDE_WEI }}
+          channelId: live
+          projectId: elest-guide-wei
+      - if: steps.scan.outcome == 'failure'
+        run: exit 1
