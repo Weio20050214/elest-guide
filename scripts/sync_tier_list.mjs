@@ -14,7 +14,7 @@
  *
  * 用法：node scripts/sync_tier_list.mjs [--dry-run]
  * 零額外套件：只用 Node.js 內建 fetch / fs / path。
- * 只在榜單內容（來源、階級、角色、對應 dbId）實際改變時才改寫 public/assets/tier-list.json。
+ * 每次保存檢查時間和來源狀態，未取得新榜時保留已核對的內容。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -234,7 +234,8 @@ async function fetchAltema() {
     const p = parseAltemaRanking(r.body);
     info.title = p.title || null;
     info.lastUpdated = p.lastUpdated;
-    if (p.quest && p.arena) { info.ok = true; return { info, parsed: p }; }
+    const complete=rows=>rows && ["SSS","SS","S"].every(rank=>rows.some(t=>t.rank===rank&&t.entries.length));
+    if (complete(p.quest) && complete(p.arena)) { info.ok = true; return { info, parsed: p }; }
     info.note = "頁面可讀取，但找不到クエスト／アリーナランキング表格";
   }
   return { info, parsed: null };
@@ -244,15 +245,21 @@ async function fetchAltema() {
 /* note.com */
 async function discoverNoteKey() {
   const r = await get(NOTE_RSS, { accept: "application/rss+xml,application/xml;q=0.9,*/*;q=0.8" });
-  if (r.status !== 200) return { key: NOTE_RANK_KEY, rssStatus: r.status };
-  for (const it of r.body.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+  if (r.status === 200) for (const it of r.body.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const t = stripTags((it[1].match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
     const l = stripTags((it[1].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "");
     if (/最強キャラランキング/.test(t) && !/アリーナ最強パーティ/.test(t)) {
-      const k = (l.match(/\/n\/(n[0-9a-f]+)/) || [])[1];
+      const k = (l.match(/^https:\/\/note\.com\/elest_altema\/n\/(n[0-9a-f]+)$/) || [])[1];
       if (k) return { key: k, rssStatus: r.status, title: t };
     }
   }
+  // The article can leave the RSS window. Look up the same editor's
+  // recent publications before falling back to the last verified link.
+  try {
+    const feed=JSON.parse(fs.readFileSync(path.join(ROOT,'public/assets/official-news.json'),'utf8'));
+    const rank=feed.sources.noteElestAltema.items.find(i=>/最強キャラランキング/.test(i.title)&&/^https:\/\/note\.com\/elest_altema\/n\/n[0-9a-f]+$/.test(i.url));
+    if(rank)return {key:rank.url.split('/').pop(),rssStatus:r.status};
+  } catch {}
   return { key: NOTE_RANK_KEY, rssStatus: r.status };
 }
 function noteSections(body) {
@@ -274,6 +281,9 @@ async function fetchNote() {
   if (r.status !== 200) { info.note = "HTTP " + r.status; return { info, note: null }; }
   let data;
   try { data = JSON.parse(r.body).data; } catch { info.note = "JSON 解析失敗"; return { info, note: null }; }
+  if(data?.user?.urlname!=="elest_altema"||data.key!==d.key||!data.name?.includes("最強キャラランキング")){
+    info.note="無法核對攻略團隊或榜單文章";return {info,note:null};
+  }
   const body = String(data.body || "");
   info.title = data.name || null;
   info.lastUpdated = data.publish_at ? taipeiFrom(data.publish_at) : null;
@@ -374,7 +384,7 @@ async function main() {
         activeSource = "note-elest-altema";
         questTiers = NOTE_TRANSCRIPTION.quest.map((t) => ({ rank: t.rank, entries: t.names.map((name) => ({ name, altemaUrl: null })) }));
         arenaTiers = NOTE_TRANSCRIPTION.arena.map((t) => ({ rank: t.rank, entries: t.names.map((name) => ({ name, altemaUrl: null })) }));
-        note.info.note = "Altema 維護中，改用 Altema 官方 note 的「最強キャラランキング」。榜單為圖片，內容取自已逐張人工核對的轉錄；圖片組合與核對時完全相同。";
+        note.info.note = "Altema 主站未提供可核對的完整榜單，改用 Altema 官方 note 的「最強キャラランキング」。榜單為圖片，內容取自已逐張人工核對的轉錄；圖片組合與核對時完全相同。";
       } else {
         noteChanged = true;
         warnings.push("note.com 的最強キャラランキング圖片已更新或文章已更換，圖片內容需要重新人工核對；本次不猜測新榜單。");
@@ -424,16 +434,16 @@ async function main() {
     next = { updatedAt: checkedAt, checkedAt, activeSource, sources, quest, arena, unmatched };
   } else if (prev && prev.quest && prev.arena) {
     preserved = true;
-    next = { ...prev, checkedAt, sources, preservedFromPrevious: true, ...(noteChanged ? { noteChanged: true } : {}) };
+    next = { ...prev, checkedAt, sources, preservedFromPrevious: true, noteChanged };
   } else {
     next = null;
   }
 
   const changed = !!next && !preserved && contentKey(next) !== contentKey(prev);
   let wrote = false;
-  if (next && !preserved) {
+  if (next) {
     if (!changed && prev) next.updatedAt = prev.updatedAt || next.updatedAt;
-    if (changed && !DRY) {
+    if (!DRY) {
       fs.writeFileSync(OUT_PATH, JSON.stringify(next, null, 2) + "\n");
       wrote = true;
     }
