@@ -1,0 +1,61 @@
+import os;os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../public'))
+from playwright.sync_api import sync_playwright
+import json,threading,http.server
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+pw=sync_playwright().start()
+b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox'])
+t=b.new_page(viewport=dict(width=390,height=844))
+t.set_default_timeout(45000)
+t.on('pageerror',lambda e:print('ERROR',e))
+t.on('dialog',lambda d:(print(d.message),d.dismiss()))
+t.route('https://**',lambda r:r.abort())
+t.set_default_timeout(25000)
+t.set_default_timeout(60000)
+errs=[]
+t.on('pageerror',lambda e:errs.append(str(e)))
+t.goto('http://127.0.0.1:%s/'%srv.server_port)
+print(t.evaluate("""async()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)},a=Aid46,all=asl(),ids=Object.keys(a.rules);
+ ok(ids.length===46&&ids.every(j=>all.includes(j)),'roster');
+ const get=(j,opts={},el=3,p=6)=>a.get(String(j),{p,a:el},el,opts);
+ const strict={sfMode:0,strict:true},tap={sfMode:0,strict:false};
+ for(const id of ids)for(const mode of [strict,tap,{sfMode:1},{mp:1},{mp:2}]){
+  for(const el of [1,2,3,4,5,9])for(const p of [1,4,5,6,7]){
+   const x=get(id,mode,el,p);if(x)ok(Number.isFinite(x.u)&&Array.isArray(x.ops),id)
+  }
+ }
+ for(const j of [5838,4908,5386,5456,5917,5894,5703])ok(!get(j,tap,4,4),j);
+ for(const j of [5761,5385,5987,4911,5988,5985,5919,5593,5697])ok(!get(j,strict),j);
+ ok(get(5988,tap).u===5&&get(5988,tap,1,1).u===3,'heal');
+ ok(!get(5559,{},1,7)&&get(5559).ops[0][3]===3&&!get(5793)&&get(5793,{},1,7).ops[0][3]===1,'EX hosts');
+ ok(get(5109,{bsp:4},3,5).ops[0][2]===100&&get(5109,{bsp:4}).ops[0][2]===75&&!get(5109).ops.length,'killer');
+ ok(!get(5672)&&get(4838,{},2).ops.length&&!get(4838,strict,5).w,'weather');
+ ok(a.combo([get(5987).ops,get(5761).ops,get(5385).ops])===15&&get(5987,{},4).ops[0][1]===3,'combos');
+ ok(get(5626,{turn:10})&&!get(5626,{turn:11}),'expiry');
+ ok(!get('k5081',{mp:2})&&get('k5081',{mp:1})&&!get('k5081',{mp:0}),'MP');
+ const T=pool(0).filter(c=>c.a===3&&c.id!=='4910').slice(-4),O={boss:2,combo:85,bc:[],V:AVO};
+ const P=tops(T).filter(p=>tev(T,p,O).tot>0&&!tev(T,p,O).best.capped).sort((a,b)=>tev(T,b,O).tot-tev(T,a,O).tot)[0];
+ const ratios=[[],['5626'],['4910'],['5626','4910']].map(list=>tev(T,P,O,list.map((j,i)=>sfAssistOps(j,T[i],3))).tot);
+ ok(ratios[3]>Math.max(...ratios.slice(0,3))&&Math.abs(ratios[3]/ratios[2]-3.5)<1e-6,'stack');
+ const pick=equip(T,P,{...O,mp:2,xa:new Set(['5626'])});ok(!pick.as.includes('5626')&&!pick.as.includes('k5081'),'exclusions');
+ await Battle.load();
+ const selections=[];
+ for(const mp of [1,2]){
+  const team=['5522','5919','5988','5987'].map(id=>pool(0).find(c=>c.id===id));
+  const pattern=tops(team).sort((a,b)=>tev(team,b,O).tot-tev(team,a,O).tot)[0];
+  const r=equip(team,pattern,{...O,mp,mpReady:true});
+  ok(new Set(r.as.filter(Boolean)).size===r.as.filter(Boolean).length&&!r.as.some(j=>team.some(c=>c.id===j)),'duplicate');
+  if(mp===2)ok(!r.as.includes('k5081'),'MP leak');
+  selections.push(r.as)
+ }
+ Object.assign(AQ,{a:3,boss:2,sfMode:0,sfPen:0,all:0,pin:['5987','5832']});
+ const r=sfBuild().teams[0],damage=as=>sfDmg({...r,as}).cells[1].total;
+ ok(damage([])===damage(['5626','4910'])&&damage(r.as)>damage([]),'cap and EX');
+ ok(a.guide().includes('皐月れもん')&&a.info(['5626']).includes('10 回合'),'notes');
+ return [ids.length,ratios,selections,r.as,damage([]),damage(r.as)]
+}"""))
+assert not errs,errs
+b.close()

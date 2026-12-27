@@ -800,7 +800,7 @@ const TABS=[
 {n:'角色',L:DB.CH,k:c=>c.i.join(' #')+' '+c.f.map(f=>f[1]).join(' ')+c.s.join(' ')+(c.sk?c.sk.map(s=>s.slice(1).flat(2).join(' ')).join(' '):'')+c.tg.join(' ')+c.q.t,id:c=>c.i,r:c=>[chHead(c),()=>chBody(c)],
  F:[['等級',[5,4,3,2,1],(c,v)=>tierOf(c)==v],['屬性',[1,2,3,4,5,9],(c,v)=>c.a==v,v=>AT[v]],['定位',ALLT,(c,v)=>c.tg.includes(v)],['種族',[1,2,3,4,5,6,7,9],(c,v)=>c.sp==v,v=>SP[v]],['性別',[2,1,3,0],(c,v)=>c.x===v,v=>SX[v]],['取得',['now','free','trial','event','gacha','season','collab','unk'],(c,v)=>c.q.k==v,v=>KN[v]],['其他',['持有','適合オート','有實戰隊','競技場榜','有評價'],(c,v)=>({持有:!!c.o,適合オート:c.au==2,有實戰隊:!!c.tm,競技場榜:!!c.ar,有評價:c.f.some(f=>f[4])}[v]),0,1]]},
 {n:'輔助',L:DB.SUP,k:s=>s.i+' '+s.n+s.z+s.j,id:s=>[s.i],r:sup,F:[['等級',[5,4,3],(s,v)=>s.t==v],['屬性',[1,2,3,4,5,9],(s,v)=>s.a==v,v=>AT[v]],['其他',['我現在可用','有實戰數據'],(s,v)=>v=='我現在可用'?s.o:s.u>0,0,1]],
- pre:()=>assistTraining("full")+`<p>這裡是「裝在主角色身上的アシスト」。實戰前六名全是付費的ボーグ，沒有也能通關。想找「上場當輔助」的角色，到角色頁用定位篩選增幅、強化、上限。</p><details class="c"><summary style="display:block"><b>你目前可用的輔助（${DB.MYS.length} 隻）</b></summary><div class="bd">${DB.MYS.map(s=>`<div class="it">${mi(s.i)}<div>${T(s.t)} ${esc(s.n)}<div class="sub">${esc(s.z)}</div></div></div>`).join('')}</div></details>`},
+ pre:()=>assistTraining("full")+Aid46.guide()+`<p>這裡是「裝在主角色身上的アシスト」。實戰前六名全是付費的ボーグ，沒有也能通關。想找「上場當輔助」的角色，到角色頁用定位篩選增幅、強化、上限。</p><details class="c"><summary style="display:block"><b>你目前可用的輔助（${DB.MYS.length} 隻）</b></summary><div class="bd">${DB.MYS.map(s=>`<div class="it">${mi(s.i)}<div>${T(s.t)} ${esc(s.n)}<div class="sub">${esc(s.z)}</div></div></div>`).join('')}</div></details>`},
 {n:'武器',L:DB.WE,k:w=>w.i+' '+w.n+w.s.join(' ')+w.sk.map(x=>x[0]).join(' ')+w.ab.flat().join(' ')+w.pt.flat().join(' ')+w.q.t,id:w=>[w.i],r:wep,
  F:[['滿突等級',[5,4,3,2,1],(w,v)=>w.t5==v],['未突破等級',[5,4,3,2,1],(w,v)=>w.t1==v],['屬性',[1,2,3,4,5,9],(w,v)=>w.a==v,v=>AT[v]],['稀有度',[6,5,4],(w,v)=>w.r==v,v=>'★'+v],['功能',['再連鎖','補','強化','減傷','回血','破核','貫通','上限','PT'],(w,v)=>w.s.join().includes(v),v=>({補:'補珠',上限:'傷害上限'}[v]||v)],['其他',['持有','PT 強','現在拿得到','未突破就能用','有實戰數據'],(w,v)=>({持有:!!w.o,'PT 強':!!w.p,現在拿得到:['now','yes','hard'].includes(w.q.k),未突破就能用:w.t1>=3,有實戰數據:w.u>0}[v]),0,1]],
  pre:()=>`<p>★4 的バイソクン（10pt）能讓部分關卡オート時演出加速，${W[545].u} 位玩家的合格隊伍裡有它。你持有，刷關隊放一把。</p><p>天上界的★6 武器（虚空の天体、星界の瞳孔、巨歴の荊冠、ドラゴンエンゲージ 等）是實戰最常用的一群，但 V 之前技能是「謎」，要做就做到底。</p>`},
@@ -910,7 +910,148 @@ const PM4=(a=>{const o=[],f=(s,l)=>l.length?l.forEach((x,i)=>f([...s,x],l.filter
 function seat(T,P,O,sup){const e=tev(T,P,{...O,V:AV},sup),d=[...T.keys()].sort((x,y)=>(x==e.best?.i)-(y==e.best?.i)||e.dm[x]-e.dm[y]),W={...O,V:AVO},R=[];
  for(const p of PM4){if(T.length<4&&p.some(k=>k>=T.length))continue;const q=p.map(k=>d[k]),z=tev(q.map(k=>T[k]),P,W,sup&&q.map(k=>sup[k]));R.push({q,v:z.tot,r:!z.best||z.best.i==q.length-1})}
  const top=(L,f)=>L.reduce((B,x)=>!B||x.v>B.v*f?x:B,null),A=top(R,1.01),B=top(R.filter(x=>x.r),1.01);return B&&B.v*1.15>=A.v?B.q:A?A.q:d}
-function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=O.combo||85;
+// Assist effects. Weights only break ties or prioritize mechanics, never multiply damage.
+const Aid46=(()=>{
+const rules={
+5761:['轉珠','連擊 +5'],
+5838:['回合末','光宿主才會全隊小補並解除蓄積毒、燒傷與不利輔助'],
+5837:['敵出現','全盤轉光，非光隊避用'],
+5559:['造成傷害','人類自身 EX 75%，每回合最多 3 次'],
+5984:['敵出現','光宿主全盤轉光'],
+5971:['受封鎖','自身 50% 防綁，不能保證解關'],
+k5081:['大戰開場／珠連擊後','各色初始上限與上限極限各 +15，每次珠連擊結束上限成長量 +5，沒有直接補 MP'],
+4560:['普攻','自身普攻變全體，單體傷害不變'],
+4909:['受擊','全隊減傷 10%'],
+4908:['回合末','單體火攻並破壞 1 個核心，未提供攻擊倍率'],
+5385:['轉珠','連擊 +2'],
+5109:['常駐','自身對惡魔 +75%，神族改為 +100% 並全隊防綁'],
+5626:['戰鬥開始','前 10 回合全隊攻擊強化可疊加，暫估強化倍率加 2.5，待實測'],
+5386:['回合末','光珠越多，全隊回復越多'],
+5387:['異常珠攻擊','25% 防毒、麻痺、混亂珠，非保證'],
+4910:['常駐','木屬隊員傷害 +17%，可疊加，受單擊上限限制'],
+5972:['常駐／戰鬥開始','自身防部分封技與封能力，火宿主開場轉火天氣'],
+5919:['回合開始','木宿主使木天氣 Lv +5，純先制不生效'],
+5456:['回合末','火珠不超過 8 顆才重排盤面'],
+4912:['常駐','自身 HP、攻擊力各 +222'],
+4911:['操作開始','合計清除 1 顆毒、麻痺、混亂、旋風或凍結珠'],
+5793:['造成傷害','機械自身 EX 100%，每回合最多 1 次'],
+5987:['轉珠','木宿主連擊 +8，其餘 +3'],
+4838:['常駐／回合開始','自身技能攻擊 +50%，武器冷卻縮短 1 回合，闇宿主縮短 2 回合並於回合開始轉闇天氣'],
+5593:['回合開始','轉火天氣，火天氣時火隊員減傷'],
+5791:['敵出現','闇宿主使敵方下一擊受傷 ×2，限 1 次。微幅提高增幅的比例未知，未另加倍率'],
+5698:['常駐／回合末','提高水珠出現率，回合末依水珠量全隊回血'],
+5369:['常駐','神族防部分封技，首回合防貫通僅競技場'],
+5917:['瀕死／回合末','惡魔撐至下回合末，期間無法回復，回合末隨機一橫列轉闇'],
+5833:['戰鬥開始','自身 5 回合防增益解除，全隊固定減傷 100，競技場為 2500'],
+5894:['回合末','自身技能形狀位置生成 3 顆火珠'],
+5726:['每回合','無屬宿主讓其他隊員各擋 1 次單體攻擊'],
+5988:['操作前','全隊回復 30% HP，人類宿主改為 50%'],
+5366:['常駐','闇敵輸出 −15%，同類不疊加'],
+5672:['僅競技場','闇宿主 HP +50%，不納入 PvE'],
+5985:['操作開始','水宿主合計清除最多 7 顆毒、麻痺、混亂、旋風或凍結珠'],
+5986:['機關','人類更容易削減光塔耐久，限光塔用途'],
+5697:['操作前','2 顆火珠轉水'],
+5782:['常駐','惡魔宿主使惡魔隊員技能攻擊 +75%，同類不疊加'],
+5608:['受擊','自身擋 1 次傷害，固定及比例等傷害除外'],
+5280:['落珠','提高闇珠出現率'],
+5241:['任務結算','Rank 經驗 +5%，人類宿主 +10%，不增加傷害'],
+5239:['常駐','光敵輸出 −15%，闇宿主改為 −30%，同類不疊加'],
+5703:['回合末','火、水、光、闇各 1 顆轉木'],
+5522:['機關','加速破壞多數核心及裂岩'],
+5410:['異常珠攻擊','50% 防麻痺珠，非保證']
+};
+for(const j in rules)DB.AS[j]??=[['',[],0,0,0]];
+DB.AS['4910']=[['',[['s',4,17,'a3',0]],0,0,0]];
+DB.AS['4912']=[['',[['s',9,222,0,0]],0,0,0]];
+DB.AS['5919']=[['a3',[],0,0,0]];
+DB.AS['4911']=[['',[],32,0,0]];
+for(const j of ['5761','5385','5987'])for(const q of DB.AS[j]){
+ q[1]=[['combo',j==='5761'?5:j==='5385'?2:q[0]==='a3'?8:3]];q[2]=2
+}
+function get(j,c,d,O={}){
+ const a=c.a,p=c.p,fast=O.sfMode!=null, puzzle=!fast||O.sfMode===1,tap=!fast||!O.strict,end=!fast,mp=O.mp===1;
+ const L=DB.AS[j]||[],q=L.find(x=>x[0]&&x[0]!=='!'&&x[0].split(',').some(k=>k[0]==='a'?a==+k.slice(1):p==+k.slice(1)))||L.find(x=>!x[0]||x[0]==='!');
+ if(!q||!rules[j]&&q[4]&&q[4]!=d)return null;
+ let ops=q[1],bits=q[2],u=0,w=0;
+ switch(j){
+ case '5761':case '5385':case '5987':if(!puzzle)return null;u=ops[0][1]*.4;break;
+ case '5838':if(!end)return null;u=7;break;
+ case '5837':case '5984':if(!puzzle||d!==4)return null;u=3;break;
+ case '5971':case '5387':case '5410':if(!end)return null;u=1;break;
+ case 'k5081':if(!mp||!end||O.scaleMP===false)return null;u=15;break;
+ case '4560':if(!O.multiNormal)return null;u=3;break;case '5672':return null;
+ case '4909':case '5608':case '5726':case '5833':if(!end)return null;u=j==='4909'?6:4;break;
+ case '4908':if(!end)return null;u=O.bc?.some(x=>x[0]==='co')?6:1;break;
+ case '5109':if(O.bsp!==4)ops=[];if(p===5&&end)u=2;break;
+ case '5626':if(O.turn>10)return null;break;
+ case '5386':if(!end)return null;u=d===4?5:1;bits=256;break;
+ case '5972':if(a===1)w=1;u=w===d?4:end?2:0;break;
+ case '5919':if(!tap)return null;w=3;u=d===3?6:0;break;
+ case '5456':case '5894':case '5703':if(!end||d!==(j==='5703'?3:1))return null;u=j==='5456'?1:4;break;
+ case '4911':case '5985':if(!tap)return null;u=j==='4911'?1:5;break;
+ case '4838':if(tap&&a===5)w=5;u=end?(a===5?2:1):0;break;
+ case '5593':if(!tap||d!==1)return null;w=1;u=5;break;
+ case '5791':if(O.na||a!==5)return null;break;
+ case '5698':case '5280':if(!puzzle||d!==(j==='5698'?2:5))return null;u=end?4:1;break;
+ case '5369':if(!puzzle)return null;u=1;break;
+ case '5917':if(!end)return null;u=d===5?5:1;bits=64;break;
+ case '5988':if(!tap)return null;u=p===6?5:3;break;
+ case '5366':case '5239':if(!end||O.boss!==(j==='5366'?5:4))return null;u=j==='5239'&&a===5?10:5;break;
+ case '5986':if(!O.towerLight||!puzzle)return null;u=10;break;
+ case '5697':if(!tap||d!==2)return null;u=3;break;
+ case '5241':if(!fast||O.sfStage===1)return null;u=p===6?2:1;break;
+ case '5522':if(!puzzle)return null;u=2;break;
+ }
+ return {j,ops,bits,u,w}
+}
+const combo=s=>(s||[]).reduce((v,l)=>v+(l?.find(x=>x[0]==='combo')?.[1]||0),0);
+function choose(T,O,at,d,locked,measure,by={}){
+ const mem=new Set(T.flatMap(c=>[c.id,...(CM[c.id]?.i||[]).map(String)]));
+ const ids=(O.all?Array.from(new Set([...asl(),...Object.keys(rules),'4870'])):asl()).filter(j=>!mem.has(j)&&!O.xa?.has(j)&&!locked.includes(j)&&j!=='4870');
+ const opts=T.map((c,i)=>locked[i]?[]:ids.map(j=>get(j,{...c,a:at[i]},d,O)).filter(x=>x&&(x.ops.length||x.u||x.bits)));
+ const cache=new Map(),bc=(O.bc||[]).filter(x=>!by[x[0]]),fast=O.sfMode!=null;
+ function score(arr){
+  const as=arr.map((x,i)=>x?.j||locked[i]),so=arr.map(x=>x?.ops||null);
+  let bits=0,u=0;const weather=new Set(),board=new Set();
+  arr.forEach(x=>{if(!x)return;bits|=x.bits;u+=x.u;if(x.w)weather.add(x.w);if(['5837','5984'].includes(x.j))board.add(x.j)});
+  if(weather.size>1||board.size>1)return -Infinity;
+  const shared=[],local=arr.map(x=>{
+   if(!x||!x.ops.length&&!x.w)return '';
+   if(['4910','5626','5782','5761','5385','5987','5919','5593','5972'].includes(x.j)){
+    shared.push(x.j+'-'+(x.ops[0]?.[1]||x.w));return ''
+   }return x.j
+  });
+  const k=local.join('/')+';'+shared.sort().join(',');
+  if(!cache.has(k))cache.set(k,measure(as,so));
+  return Math.log1p(cache.get(k))+bc.filter(x=>has(bits,x[2])).length*2+u*(fast||O.pure?.000001:O.mp===1?.003:.0005)
+ }
+ let arr=T.map(()=>null),v=score(arr);
+ // Compare marginal gains across every open seat, then try replacements and paired swaps.
+ for(let pass=0;pass<T.length+2;pass++){
+  let next=arr;
+  function test(a){let z=score(a);if(z>v+1e-10){v=z;next=a}}
+  for(let i=0;i<T.length;i++){
+   if(locked[i]||pass<T.length&&arr[i])continue;
+   for(const x of opts[i]){
+    const k=arr.findIndex(y=>y?.j===x.j);if(k===i)continue;
+    const a=arr.slice();a[i]=x;
+    if(k>=0){if(pass<T.length)continue;a[k]=arr[i]?opts[k].find(y=>y.j===arr[i].j):null;if(arr[i]&&!a[k])continue}
+    test(a)
+   }
+  }
+  arr=next
+ }
+ return arr
+}
+function info(as){
+ const rows=as.map((j,i)=>rules[j]?'<li>第 '+(i+1)+' 格 · '+esc(N(j))+' ｜ '+rules[j].join(' · ')+'</li>':'').join('');
+ return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害，南瓜採暫估值。</div></details>':''
+}
+function guide(){const owned=new Set(asl());return '<details class="c"><summary>46 隻輔助的時機與限制</summary><div class="bd">'+Object.entries(rules).map(([j,x])=>'<p><b>'+esc(N(j))+'</b> '+(owned.has(j)?'可用':'未持有或未解鎖')+' · '+x.join(' · ')+'</p>').join('')+'</div></details>'}
+return {rules,get,choose,combo,info,guide}
+})();
+
+function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=(O.combo??85)+Aid46.combo(sup);
  T.forEach((c,i)=>{if(!c.v)return;const m={};T.forEach((o,j)=>{if(j!=i)m[o.a]=(m[o.a]||0)+1});const b=Object.entries(m).sort((x,y)=>y[1]-x[1])[0];if(b&&b[1]>=2)at.fill(+b[0])});
  const cnt={};at.forEach(a=>cnt[a]=(cnt[a]||0)+1);const dom=+Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0][0];
  const fd=T.map(c=>{let f=[0,1,2].filter(k=>inn(c.h[k],P));return c.f==1?f:c.f==2?f.slice(-2):f.slice(-1)});
@@ -940,14 +1081,23 @@ function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=O.combo||85;
  // 輪70：自己同一招「先攻擊後增幅」吃不到；次數由各攻擊共用，大的先用
  const grp=A=>{let M=1,s=1;for(const[v,,k]of A)k==1?s+=v-1:M=Math.max(M,v);return M*s};
  const see=(m,i,k)=>m[4]<0||m[3]!=i||m[4]<k||m[4]==k&&m[5]||VV.ord==2&&m[4]!=k;
- const amp=(am,h,i,k,p0)=>{const A=am.filter(m=>see(m,i,k)),tA=grp(A.filter(m=>!m[1]&&m[2]!=2))*A.reduce((r,m)=>m[2]==2?r*m[0]:r,1),Cm=A.filter(m=>m[1]&&m[2]!=2);if(!Cm.length)return tA;let r=0,p=0;for(const l of[...new Set(Cm.map(m=>m[1]))].sort((x,y)=>x-y).concat(1/0)){const e=Math.min(l-p0,h);if(e>p){r+=(e-p)*grp(Cm.filter(m=>m[1]-p0>=e));p=e}}return tA*r/h};
+ const amp=(am,h,i,k,p0,credit)=>{const A=am.filter(m=>see(m,i,k)),tA=grp(A.filter(m=>!m[1]&&m[2]!=2))*A.reduce((r,m)=>m[2]==2?r*m[0]:r,1),Cm=A.filter(m=>m[1]&&m[2]!=2);if(!Cm.length){credit?.(h,tA,0);return tA}let r=0,p=0;for(const l of[...new Set(Cm.map(m=>m[1]))].sort((x,y)=>x-y).concat(1/0)){const e=Math.min(l-p0,h);if(e>p){const times=grp(Cm.filter(m=>m[1]-p0>=e));credit?.(e-p,times*tA,p);r+=(e-p)*times;p=e}}return tA*r/h};
  let tot=0,best=null,mh=0,used=0;const dm=T.map(()=>0),Q=[],ue=T.map(()=>0),all=VV.ord?null:mk(null);
  T.forEach((c,i)=>{for(const k of fd[i]){const a=c.t[k];if(!a)continue;const g=all||mk([i,k]),Z=g.S[i],s=Z.s,cp_=Math.max(0,Math.min(1,(s[0]+5-(O.cn?O.cn-100:0))/100)),cm=O.cn?cp_*(1+s[1]/100)+(1-cp_)*.05:1+cp_*s[1]/100,mu=a[1]>1;let h=(a[1]+(mu?s[7]:0))*(a[3]>0?1+Math.min(a[4],combo/a[3]|0):a[3]<0?Math.min(a[4],combo):1+a[2]);
   let cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm,raw=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*a[0]*(a[6]&&a[6]!=dom?.02:1)*Z.b*(1+s[4]/100)*cm*1.5;
   if(O.boss&&at[i]<6)raw*=ABT[at[i]]==O.boss?2:ABT[O.boss]==at[i]&&O.boss<4?.5:1;
   if(O.cp)cap=Math.min(cap,1e7);Q.push({i,k,h,cap,raw,g,Z,x:h*Math.min(raw*amp(g.am,h,i,k,0),cap)})}});
- Q.sort((x,y)=>y.x-x.x);
- for(const z of Q){const{i,k,h,cap,Z}=z,m=amp(z.g.am,h,i,k,used),raw=z.raw*m;used+=h;let ex=1;for(const q of Z.e)ex+=q[0]*Math.max(0,Math.min(q[1]-ue[i],h))/h;ue[i]+=h;const d=h*Math.min(raw,cap)*ex*(O.lv&&T[i].lv<O.lv?(O.lv<=110?.05:.01):1);tot+=d;dm[i]+=d;mh=Math.max(mh,h);if(!best||d>best.d)best={d,i,k,h,capped:raw>cap,m,Z}}
+ Q.sort((x,y)=>key(x.i,x.k)-key(y.i,y.k));
+ for(const z of Q){const{i,k,h,cap,Z}=z;
+  let damage=0,capped=false;
+  const m=amp(z.g.am,h,i,k,used,(count,mult,offset)=>{
+    const raw=z.raw*mult,one=Math.min(raw,cap);capped||=raw>=cap;
+    damage+=one*count;
+    for(const [fraction,max] of Z.e)damage+=one*fraction*Math.max(0,Math.min(max-ue[i]-offset,count))
+  });
+  used+=h;ue[i]+=h;
+  const d=damage*(O.lv&&T[i].lv<O.lv?(O.lv<=110?.05:.01):1);
+  tot+=d;dm[i]+=d;mh=Math.max(mh,h);if(!best||d>best.d)best={d,i,k,h,capped,m,Z}}
  let bits=0;T.forEach((c,i)=>{bits|=c.c[0];if(c.vs&&c.vs===O.boss)bits|=128;fd[i].forEach(k=>bits|=c.c[k+1])});
  return{tot,best,dm,fd,lk,dom,at,bits,mh,amp:best?best.m:1,b:best?best.Z.b:0,cap:best?best.Z.s[2]:0,cr:best?best.Z.s[0]:0}}
 const has=(b,l)=>l.some(k=>b>>BIT[k]&1);
@@ -999,11 +1149,10 @@ function equip(T,P,O){O={...O,V:AVO};T=seat(T,P,O).map(i=>T[i]);let e=tev(T,P,O)
  const ers=new Set(),D=e.dom>5?0:e.dom-1,WL=DB.WE.filter(w=>w.o&&DB.AW[w.i]&&!(O.xw&&O.xw.has(w.i)));
  for(let r=0;r<2;r++)for(const i of ord){const c=T[i];if(r>=c.w)continue;let B=null;for(const w of WL){if(used.has(w.i))continue;const u=DB.AW[w.i];if(!canW(c,u))continue;const s=w.o-1,rule=CombatRules.w[w.i]?.[s]||[...u.c[s],0],on=!(rule[2]&1)&&((r===0&&c.id==="5988"&&e.fd[i].includes(0))||inn(u.h,P)||(c.y==2&&e.fd[i].length>0)||(c.y==1&&e.fd[i].includes(2)));let v=(on?u.s[s][D]:0)+(rule[2]&2?0:u.b[s][D])+Battle.weapon(w,s,c,on,O,e,i);const wb=(on?rule[0]:0)|rule[1],fix=O.bc.filter(x=>!by[x[0]]&&has(wb,x[2]));v+=fix.length*12;const ek=on&&u.k?u.k[s]:[];if(ek.length&&ek.every(x=>ers.has(x)))v-=4.5;if(!fix.length&&on&&(u.c[s][0]&1)&&i!=ord[0])v-=3.5;if(O.na&&on&&w.sk.some(x=>/受到的傷害[變增]/.test(x[0])))v-=3.5;if(!B||v>B.v)B={v,w,wb,fix,on,ek}}
   if(B&&B.v>=0){used.add(B.w.i);B.ek.forEach(x=>ers.add(x));ws[i].push([B.w.i,B.w.o,B.on?1:0]);bits|=B.wb;B.fix.forEach(x=>by[x[0]]=B.w.n)}}
- const mem=new Set(T.flatMap(c=>[c.id,...CM[c.id].i.map(String)])),AL_=asl().filter(j=>!mem.has(j)&&!(O.xa&&O.xa.has(String(j)))),uj=new Set();
- for(const i of ord){let B=null;for(const j of AL_){if(uj.has(j))continue;const L=DB.AS[j];let q=L.find(x=>x[0]&&x[0]!='!'&&x[0].split(',').some(k=>k[0]=='a'?e.at[i]==+k.slice(1):T[i].p==+k.slice(1)))||L.find(x=>x[0]=='!'||x[0]==='');if(!q||q[4]&&q[4]!=e.dom)continue;so[i]=q[1];const z=tev(T,P,O,so);so[i]=null;const fix=O.bc.filter(x=>!by[x[0]]&&has(q[2],x[2]));const v=(e.tot>0?Math.log10(z.tot/tev(T,P,O,so).tot):0)*3+q[3]*.12+fix.length*3+lg(SUU(j))*.05;if(!B||v>B.v)B={v,j,q,fix}}
-  if(B&&B.v>.1){uj.add(B.j);as[i]=B.j;so[i]=B.q[1];bits|=B.q[2];B.fix.forEach(x=>by[x[0]]='輔助 '+N(B.j))}}
+ const picks=Aid46.choose(T,{...O,scaleMP:O.mp===1&&O.mpReady&&Battle.profile(T,e,O.boss||ABT[e.dom]).scale>0},e.at,e.dom,as,(_,ops)=>tev(T,P,O,ops).tot,by);
+ picks.forEach((x,i)=>{if(!x)return;as[i]=x.j;so[i]=x.ops;bits|=x.bits;for(const q of O.bc)if(!by[q[0]]&&has(x.bits,q[2]))by[q[0]]='輔助 '+N(x.j)});
  const o=seat(T,P,O,so);e=tev(o.map(i=>T[i]),P,O,o.map(i=>so[i]));
- return{T:o.map(i=>T[i]),ws:o.map(i=>ws[i]),as:o.map(i=>as[i]),e,P,by,bits,miss:O.bc.filter(c=>c[0]=='cp'?e.mh<10:CRN[c[0]]?e.cr+5<CRN[c[0]]:!by[c[0]]),s:rate(e,bits,O,o.map(i=>T[i]))}}
+ return{T:o.map(i=>T[i]),ws:o.map(i=>ws[i]),as:o.map(i=>as[i]),e,P,by,bits,miss:O.bc.filter(c=>c[0]=='cp'?e.mh<10:CRN[c[0]]?e.cr+5<CRN[c[0]]:!by[c[0]]),s:rate(e,bits,O,o.map(i=>T[i]))+(O.pure?0:picks.reduce((v,x)=>v+(x?.u||0),0)*(O.mp===1?.001:.0002))}}
 let SUU_=null;const SUU=j=>{if(!SUU_){SUU_={};DB.SUP.forEach(x=>SUU_[x.i]=x.u||0)}return SUU_[j]||0};
 function asl(){return DB.MYS.map(x=>String(x.i)).filter(i=>DB.AS[i]&&(!CM[i]||CM[i].o===i))}
 // 種族限制：rc 只能用、rx 不能用
@@ -1231,11 +1380,13 @@ function report(r){
   const empty=j>=0&&r.ws[j].length===0
   const ordered=r.T.map(c=>c.id).join()==='5522,5919,5988,5987'
   const group=ordered&&(use||empty)?rows.filter(x=>x[3]&&Boolean(x[2])===use):[]
-  const ref=group.length===2?'<p><b>同站位、滿卡'+(use?'＋腰帶':'、空武器')+'參考 '+mean(group).toFixed(2)+' 兆</b><br>兩場範圍 '+Math.min(...group.map(x=>x[4]/10000)).toFixed(2)+'～'+Math.max(...group.map(x=>x[4]/10000)).toFixed(2)+' 兆。其他裝備、輔助與等級需自行核對。</p>':''
+  const ref=group.length===2?'<p><b>同站位、滿卡'+(use?'＋腰帶':'、空武器')+'參考 '+mean(group).toFixed(2)+' 兆</b><br>兩場範圍 '+Math.min(...group.map(x=>x[4]/10000)).toFixed(2)+'～'+Math.max(...group.map(x=>x[4]/10000)).toFixed(2)+' 兆。輔助未逐格核對。其他裝備、輔助與等級需自行核對。</p>':''
   html=ref+'<div class="box"><b>美東美織 · 同四人 AUTO 實測</b><p>'+(rows.length>1?'滿卡＋腰帶 '+full.toFixed(2)+' 兆（2 場平均）<br>滿卡卸腰帶 '+bare.toFixed(2)+' 兆（2 場平均）<br>少兩張攻擊卡＋腰帶 '+low.toFixed(2)+' 兆（1 場）':mean(rows).toFixed(2)+' 兆（1 場，少兩張攻擊卡'+(rows[0][2]?'':'、第 3 格空武器')+'）')+'</p><p class="sub">'+(curve?'實測木 MP '+curve.join(' → ')+'。':'此組未記錄 MP。')+' 歷史配置可能與下方裝備及站位不同，非預測傷害。</p></div>'
  }
  if(r.battleMode===1&&ready){
   const p=profile(r.T,r.e,AQ.boss||ABT[r.e.dom])
+  if(r.as.includes('k5081')){p.start+=15;p.limit+=15;notesAid()}
+  function notesAid(){html+='<p class="sub">コロボーグル已計入兩項上限，每次珠連擊結束時上限成長另加 5。實際 MP 仍要靠消珠累積。</p>'}
   const notes=r.T.map((c,i)=>{
    const x=data['m'+c.id]
    let tags=[]
@@ -1251,7 +1402,7 @@ function report(r){
    }
    return tags.length?esc(N(c.id))+' · '+tags.join('、'):''
   }).filter(Boolean)
-  html+='<details><summary>MP 技能與裝備核對</summary><p class="sub">'+(notes.join('<br>')||'未找到可確認的 MP 技能')+'<br>同屬性初始上限加成約 +'+p.start+'，最大上限加成約 +'+p.limit+'。僅計可解析的角色條目，未計關卡基礎值、輔助及武器。</p></details>'
+  html+='<details><summary>MP 技能與裝備核對</summary><p class="sub">'+(notes.join('<br>')||'未找到可確認的 MP 技能')+'<br>同屬性初始上限加成約 +'+p.start+'，最大上限加成約 +'+p.limit+'。含已解析角色和輔助，不含關卡基礎值與武器。</p></details>'
  }
  return warn+html+review(r)
 }
@@ -1429,19 +1580,16 @@ function sfEquip(T,M,O){
   if(!best||!addW(n-1,best.w.i,'火力武器'))break;
  }
  const usedA=new Set();
- if(O.sfPen===1&&!penSrc&&sfOwnAs('4870',O.all)&&!mem.has('4870')){
+ if(O.sfPen===1&&!penSrc&&!O.xa?.has('4870')&&sfOwnAs('4870',O.all)&&!mem.has('4870')){
   as[0]='4870';usedA.add('4870');penSrc='輔助貫通（おばけボーグ 4870）';
  }
- if(sfOwnAs('5791',O.all)&&!mem.has('5791')){
-  for(let i=n-2;i>=0;i--){
-   const betweenAtk=T.slice(i+1,n-1).some(x=>sfHas(x.id,'atk'));
-   if(!betweenAtk&&T[i].a===5&&!as[i]){as[i]='5791';usedA.add('5791');break}
-  }
- }
- if(!as[n-1]){
-  if(M.p===6&&sfOwnAs('5559',O.all)&&!mem.has('5559')){as[n-1]='5559';usedA.add('5559')}
-  else if(M.p===7&&sfOwnAs('5793',O.all)&&!mem.has('5793')){as[n-1]='5793';usedA.add('5793')}
- }
+ const at=T.map(c=>c.a),dom=at.slice().sort((a,b)=>at.filter(x=>x===b).length-at.filter(x=>x===a).length||a-b)[0];
+ const probe={T,ws,O,probe:true};
+ const picks=Aid46.choose(T,O,at,dom,as,list=>{
+   probe.as=list;const cells=sfDmg(probe).cells;
+   return cells.reduce((s,x)=>s+x.total,0)/cells.length
+ });
+ picks.forEach((x,i)=>{if(x)as[i]=x.j});
  return{ws,as,penSrc,notes};
 }
 
@@ -1498,7 +1646,7 @@ function sfScore(T,eq,O){
  }
  const wStarts=new Set([...T.map(c=>SF[c.id]?.role.includes('weatherB')?SF[c.id].w:0),...eq.ws.flat().map(x=>weatherAt(x[0],x[1]))].filter(Boolean));
  if(T.some(c=>SF[c.id]?.weatherBuff&&wStarts.has(SF[c.id].weatherBuff)))s+=10;
- if(eq.as.includes('5791'))s+=15;
+ 
  if(O.sfPen===1){if(eq.penSrc)s+=40;else return -9999}
  if(O.boss&&ABT[M.a]===O.boss)s+=6;
  if(O.sfStage===2&&T.some(c=>c.id==='4053'))s+=12;
@@ -1531,7 +1679,7 @@ function sfRankTeams(results){
 }
 function sfRankWhy(r){const b=r.O&&r.O.boss;const m=b>=1&&b<=5?'對'+AT[b]+'預估 '+sfFmt(r.rd):'五屬性平均預估 '+sfFmt(r.rd);const t='高傷害門檻 '+sfFmt(r.rankTh||0)+'（候選傷害中位數）';return m+'；'+t+(r.O&&r.O.sfPen===1?'；必帶貫通：只列貫通隊，依傷害排序':'；火力優先按估算排序，貫通另標')}
 function sfBuild(){
- const O={a:AQ.a,boss:AQ.boss,rc:[...AQ.rc],rx:[...AQ.rx],pin:[...AQ.pin],out:[...AQ.out],all:AQ.all,lv:AQ.lv,before:AQ.sfMode===3,strict:AQ.sfMode>=2,sfMode:AQ.sfMode>=2?0:AQ.sfMode,sfWave:AQ.sfWave,sfPen:AQ.sfPen,sfPref:AQ.sfPref,sfStage:AQ.sfStage};
+ const O={a:AQ.a,boss:AQ.boss,rc:[...AQ.rc],rx:[...AQ.rx],pin:[...AQ.pin],out:[...AQ.out],all:AQ.all,lv:AQ.lv,xa:AQ.xa,bsp:AQ.bsp,mp:AQ.sfStage===1?1:2,before:AQ.sfMode===3,strict:AQ.sfMode>=2,sfMode:AQ.sfMode>=2?0:AQ.sfMode,sfWave:AQ.sfWave,sfPen:AQ.sfPen,sfPref:AQ.sfPref,sfStage:AQ.sfStage};
  const L=pool(O.all).filter(c=>!O.out.includes(c.id)&&rOk(c,O));
  const has4870=sfOwnAs('4870',O.all);
  const canPenW=c=>(sfOwnWp('811',O.all)&&canW(c,DB.AW['811']))||(sfOwnWp('154',O.all)&&canW(c,DB.AW['154']));
@@ -1550,6 +1698,7 @@ function sfBuild(){
   mains=mains.slice(0,12);
  }
  const banners=[];
+ if(O.sfWave===1)banners.push({t:'i',h:'南瓜的 10 回合從戰鬥開始計算，換波不重置。以下估算為首波。'});
  if(!O.sfMode)banners.push({t:'i',h:O.before?'依玩家實測，ゼウス・アビス在敵方開場效果前發動技能 1。只計敵出現階段，不保證所有關卡同順序。':O.strict?'只計戰鬥開始與敵出現時的攻擊。其他角色與敵方技能的先後順序仍待實測。':'不轉珠包含操作開始自動技，可能需觸碰盤面。未計轉珠、操作結束武器與盤面連擊。只想完全不碰盤面請選「純先制」。'})
  if(O.sfStage===1){
   banners.push({t:'w',h:'<b>グランバトル規則提醒：</b>割合削血（如 復讐のクリームヒルト、炎樹のイリス EX）與掉落加成（角色、武器、能力卡）在グランバトル皆無效，已自動排除計分。'});
@@ -1657,7 +1806,7 @@ const SF_OPEN={
 // 敵出現時自動發動的技能（只取增益／增幅部分）
 const SF_OPENK={'4021':[0],'4022':[0],'5398':[0],'3454':[0],'5837':[0],'5174':[0],'5184':[0],'4053':[0],'5920':[1],'4353':[0],'5984':[0]};
 const SF_CHIP={'5725':{pct:70,not:2},'3198':{pct:10,not:4},'4121':{pct:10,not:4},'2644':{pct:10,dbl:1},'2558':{pct:20,vs:3}};
-function sfAssistOps(j,c,dom){const L=DB.AS[j];if(!L||!L.length)return[];const q=L.find(x=>x[0]&&x[0]!='!'&&x[0].split(',').some(k=>k[0]=='a'?c.a==+k.slice(1):c.p==+k.slice(1)))||L.find(x=>x[0]=='!'||x[0]==='');if(!q||q[4]&&q[4]!=dom)return[];return q[1]||[]}
+function sfAssistOps(j,c,dom,O={}){return Aid46.get(j,c,dom,O)?.ops||[]}
 const autoTap=c=>CombatRules.m[c.id]?.tap||[]
 const tapAttack=c=>autoTap(c).some(k=>c.t[k])
 for(const [id,rule] of Object.entries(CombatRules.m)){
@@ -1689,11 +1838,14 @@ function sfDmg(r){
  const cnt={};at.forEach(a=>cnt[a]=(cnt[a]||0)+1);const dom=+Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0][0];
  // 天氣：只有バトル開始時換的天氣趕得上開場；1 回合快攻時ターン開始時換的天氣也算
  const W=new Set(),turnW=new Set();
+ const aids=r.as.map((j,i)=>j&&Aid46.get(j,T[i],dom,O));
+ aids.forEach(x=>{if(x?.w)(x.j==='5972'?W:turnW).add(x.w)});
  T.forEach(c=>{const f=SF[c.id];if(!f)return;if(f.role.includes('weatherB')&&f.w)W.add(f.w);if(!O.strict&&f.turnWeather)turnW.add(f.turnWeather)});
  r.ws.flat().forEach(x=>{if(weatherAt(x[0],x[1]))W.add(weatherAt(x[0],x[1]))});
  // 1 回合：挑既有公式算出最高的排珠形狀
  let P=null,fd=T.map(()=>[]);
- if(mode===1){let best=-1;for(const p of tops(T)){const e=tev(T,p,{combo});if(e.tot>best){best=e.tot;P=p}}
+ if(mode===1){P=r.probe&&r.pattern;
+  if(!P){let best=-1;for(const p of tops(T)){const e=tev(T,p,{combo});if(e.tot>best){best=e.tot;P=p}}if(r.probe)r.pattern=P}
   if(P)fd=T.map(c=>{let f=[0,1,2].filter(k=>inn(c.h[k],P));return c.f==1?f:c.f==2?f.slice(-2):f.slice(-1)})}
  const cast=T.map(()=>new Set());
  T.forEach((c,i)=>{
@@ -1713,7 +1865,7 @@ function sfDmg(r){
   }
  });
  // 增益來源：能力（バトル開始時／敵出現時）＋自動發動或排出的技能＋輔助
- const S=T.map(()=>({b:1,B:{},x:1,e:[],s:[0,50,0,0,0,0,0,0,0,0,0],next:[],weather:[]})),am=[];let up=1;const srcNotes=[];
+ const S=T.map(()=>({b:1,B:{},x:1,e:[],s:[0,50,0,0,0,0,0,0,0,0,0],next:[],weather:[],N:{},skill:0})),am=[];let up=1;const srcNotes=[];
  const apply=(src,ops,kind,pos)=>{
   for(const o of ops||[]){
    if(o[0]=='b'&&o[3]&&!W.has(o[3])){
@@ -1725,10 +1877,15 @@ function sfDmg(r){
    else if(o[0]=='b'){
     const v=o[1]*(o[4]?1+Math.min(o[5],combo/o[4]|0):mode&&o[6]?2:1);
     for(let i=0;i<n;i++)if(hit(o[2],src,i,T,at)){
-     if((T[src].id==='5987'&&o[1]===50)||CombatRules.m[T[src].id]?.next===o[1]){S[i].next.push({pos,v});continue} // かえで：只強化「下一次」木攻擊
+     if(kind!=='a'&&((T[src].id==='5987'&&o[1]===50)||CombatRules.m[T[src].id]?.next===o[1])){S[i].next.push({pos,v});continue} // かえで：只強化「下一次」木攻擊
      const g=o[7]|0;if(g==1)S[i].b+=v;else S[i].B[g]=Math.max(S[i].B[g]||0,v)}
    }
-   else if(o[0]=='s'){if(o[4]&&o[4]!=dom)continue;for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at))S[i].s[o[1]]+=o[2]}
+   else if(o[0]=='s'){if(o[4]&&o[4]!=dom)continue;for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at)){
+    const z=S[i],key=o[1]+'|'+o[3]+'|'+o[5],v=o[5]?Math.max(0,o[2]-(z.N[key]||0)):o[2];
+    if(o[5])z.N[key]=(z.N[key]||0)+v;
+    z.s[o[1]]+=v;if(kind==='a'&&['4838','5782'].includes(r.as[src]))z.skill+=v
+   }}
+   else if(o[0]==='q'&&O.bsp==o[1]){for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at))S[i].s[4]+=o[2]}
    else if(o[0]=='e'){if(o[5]&&o[5]!=dom)continue;for(let i=0;i<n;i++)if(hit(o[4],src,i,T,at))S[i].e.push([o[1]*o[2]/100,o[3]])}
    else if(o[0]=='x'){if(combo>=o[2])for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at))S[i].x*=o[1]}
    else if(o[0]=='k'){for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at))S[i].s[4]+=0;S.forEach((z,i)=>{if(hit(o[3],src,i,T,at))(z.kill=z.kill||[]).push([o[1],o[2]])})}
@@ -1736,14 +1893,14 @@ function sfDmg(r){
   }
  };
  T.forEach((c,i)=>{apply(i,c.b,'b',i-0.5);if(c.id==='5919'&&cast[i].has(1))apply(i,[['s',0,100,'a3',0],['s',1,100,'a3',0]],'k',i)});
- T.forEach((c,i)=>[...cast[i]].sort((a,b)=>a-b).forEach(k=>apply(i,c.k[k],'k',i+(!mode&&!O.strict&&autoTap(c).includes(k)&&!SF_OPENK[c.id]?.includes(k)?n:0))));
- r.as.forEach((j,i)=>{if(!j)return;const ops=sfAssistOps(j,T[i],dom);if(j==='4870'){for(let q=0;q<n;q++)S[q].s[10]+=50;return}apply(i,ops,'a',i)});
+ T.forEach((c,i)=>[...cast[i]].sort((a,b)=>a-b).forEach(k=>apply(i,c.k[k],'k',i+(SF_OPENK[c.id]?.includes(k)?0:!O.strict&&autoTap(c).includes(k)?n:mode?2*n:0))));
+ r.as.forEach((j,i)=>{if(!j)return;const ops=aids[i]?.ops;if(j==='4870'){for(let q=0;q<n;q++)S[q].s[10]+=50;return}apply(i,ops,'a',i)});
  S.forEach(z=>{z.b+=Object.values(z.B).reduce((q,v)=>q+v,0)});
  am.forEach(m=>m.v=1+(m.v-1)*up);
  // ルナ 技1：全隊攻擊追加水屬性
   const luna=T.some((c,i)=>c.id==='5837');
   // 武器被動／PT：裝在誰身上，誰的技能1（或第一擊）才吃倍率；屬性味方傷害是全隊光環
-  const WN=wid=>(DB.WE.find(w=>w.i===wid)||{}).n||wid;
+  const WN=wid=>r.probe?'':(DB.WE.find(w=>w.i===wid)||{}).n||wid;
   const gbNo=O.sfStage===1; // バイソクン 的技能1 PT 標「クエスト限定」
   const stOf=x=>O.all?5:(x[1]||1);
   const wMulOf=(A)=>{
@@ -1772,7 +1929,9 @@ function sfDmg(r){
  const grp=A=>{let M=1,s=1;for(const m of A)m.rep==1?s+=m.v-1:M=Math.max(M,m.v);return M*s};
  const cells=[];
  for(let boss=1;boss<=5;boss++){
-  const order=[...atks].sort((x,y)=>(+!!x.tap)-(+!!y.tap)||x.i-y.i||x.k-y.k);
+  if(r.probe&&O.boss>=1&&O.boss<=5&&O.boss!==boss)continue;
+  const phase=x=>x.tap||x.src==='操作開始自動技'?1:x.src==='轉珠技能'?2:0;
+  const order=[...atks].sort((x,y)=>phase(x)-phase(y)||x.i-y.i||x.k-y.k);
   const usedNext=new Set(),spent=T.map(()=>0);let total=0,capped=false;const parts=[];const ampUsed=am.map(()=>0);
   for(const A of order){
    const c=T[A.i],Z=S[A.i],s=Z.s;
@@ -1784,25 +1943,27 @@ function sfDmg(r){
    const cp_=Math.max(0,Math.min(1,(s[0]+5)/100)),cm=1+cp_*s[1]/100,mu=a[1]>1;
    let boost=Z.b+((A.tap||A.src!=='開場'&&!A.sneak)?Math.max(0,...Z.weather):0);
    // かえで 下一次木攻擊
-   Z.next.forEach((nx,q)=>{const key=A.i+':'+q;if(nx.pos<A.i+(A.tap?n:0)&&!usedNext.has(key)&&c.a===3){boost+=nx.v;usedNext.add(key)}});
+   Z.next.forEach((nx,q)=>{const key=A.i+':'+q;if(nx.pos<A.i+phase(A)*n&&!usedNext.has(key)&&c.a===3){boost+=nx.v;usedNext.add(key)}});
    let kill=0;(Z.kill||[]).forEach(([e,v])=>{if(e==boss)kill+=v});
    const WM=wMulOf(A);
-   const base=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*a[0]*(a[6]&&a[6]!=dom?.02:1)*boost*(1+(s[4]+kill)/100)*cm*1.5*WM.m;
+   const base=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*a[0]*(a[6]&&a[6]!=dom?.02:1)*boost*(1+(s[4]+kill-(A.sneak?Z.skill:0))/100)*cm*1.5*WM.m;
    const cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm;
    const ae=A.sneak?c.a:(c.a>=1&&c.a<=5?c.a:c.a);
    const hits=[{el:ae}];if(A.add)hits.push({el:A.add,extra:1});else if(luna)hits.push({el:2,extra:1});
-   let ex=1;for(const q of Z.e)ex+=q[0]*Math.max(0,Math.min(q[1]-spent[A.i],h))/h;spent[A.i]+=h;
+   let ex=1;
    let sub=0;const hitDesc=[];
    for(const H of hits){
     let d=0,ampSum=0,hc=false;
     for(let q=0;q<h;q++){
-     const act=am.filter((m,j)=>(m.pos<A.i+(A.tap?n:0))&&(!m.vs||m.vs==boss)&&(!m.lim||ampUsed[j]<m.lim));
+     const act=am.filter((m,j)=>(m.pos<A.i+phase(A)*n)&&(!m.vs||m.vs==boss)&&(!m.lim||ampUsed[j]<m.lim));
      const av=grp(act.filter(m=>m.rep!=2))*act.reduce((p,m)=>m.rep==2?p*m.v:p,1);
      act.forEach(m=>{const j=am.indexOf(m);if(m.lim)ampUsed[j]++});
      ampSum+=av;
      const em=sfElemMul(H.el,boss);
      const raw=base*av*em;if(raw>cap){hc=true;capped=true}
-     d+=Math.min(raw,cap)*ex*(O.lv&&c.lv<O.lv?(O.lv<=110?.05:.01):1);
+     let factor=1;for(const [f,limit] of Z.e)if(spent[A.i]<limit)factor+=f;
+     spent[A.i]++;if(!H.extra)ex+=(factor-1)/h;
+     d+=Math.min(raw,cap)*factor*(O.lv&&c.lv<O.lv?(O.lv<=110?.05:.01):1);
     }
     d+=A.flat&&!H.extra?A.flat:0;
     sub+=d;hitDesc.push({el:H.el,extra:!!H.extra,d,em:sfElemMul(H.el,boss),amp:ampSum/h,hc});
@@ -1812,14 +1973,16 @@ function sfDmg(r){
   }
   // 割合
   const chips=[];
-  if(O.sfStage!==1)T.forEach(c=>{const ch=SF_CHIP[c.id];if(!ch)return;if(ch.not&&boss==ch.not)return;if(ch.vs&&boss!=ch.vs)return;chips.push((ch.dbl&&boss==1?ch.pct*2:ch.pct)+'%')});
+  if(!r.probe&&O.sfStage!==1)T.forEach(c=>{const ch=SF_CHIP[c.id];if(!ch)return;if(ch.not&&boss==ch.not)return;if(ch.vs&&boss!=ch.vs)return;chips.push((ch.dbl&&boss==1?ch.pct*2:ch.pct)+'%')});
   cells.push({boss,total,capped,parts,chips});
  }
  if(mode===1&&P){
   // 1 回合快攻：直接用本檔既有的 tev 估算（含站位／種類發動順序、連結、輔助），再加上 tev 沒算的追加屬性與開場偷襲
-  const sup=r.as.map((j,i)=>j?sfAssistOps(j,T[i],dom):null);
+  const sup=aids.map(x=>x?.ops);
   cells.forEach(c=>{
-   const e=tev(T,P,{combo:85,boss:c.boss,lv:O.lv||0},sup);
+   const opening=c.parts.filter(p=>p.sneak||p.src==='開場'&&!fd[p.i].includes(p.k));
+   const remaining=sup.map((ops,i)=>ops?.filter(o=>o[0]!=='m'||!o[2]||!opening.some(p=>p.i>i)).map(o=>o[0]==='e'?[...o.slice(0,3),Math.max(0,o[3]-opening.filter(p=>p.i===i).reduce((v,p)=>v+p.h*p.hits.length,0)),...o.slice(4)]:o));
+   const e=tev(T,P,{combo:85,boss:c.boss,bsp:O.bsp,lv:O.lv||0,V:AVO},remaining);
    let extra=0;const exParts=[];
    c.parts.forEach(p=>{const x=p.hits.filter(h=>h.extra).reduce((q,h)=>q+h.d,0);if(x){extra+=x;exParts.push(p.name+' 追加屬性 '+sfFmt(x))}
     if(p.sneak){extra+=p.d;exParts.push(p.name+' 開場偷襲 '+sfFmt(p.d))}
@@ -1856,7 +2019,7 @@ function sfDmgHtml(r){
 const FM_SRC={'4021':'Altema 實測倍率（altema.jp/elesto/chara/3379）','4022':'Altema 實測倍率（altema.jp/elesto/chara/3379）','5398':'公式 Wiki 數值；技能倍率未標採推估','1869':'Altema 實測倍率（altema.jp/elesto/chara/1229）','5162':'Altema 實測技1/2（altema.jp/elesto/chara/1229）；技3 推估','2829':'Altema 實測技1/2（altema.jp/elesto/chara/1594）','3506':'Altema 實測技1（altema.jp/elesto/chara/1355）'};
 function fmHtml(c){const ch=CM[c.id];if(!ch||ch.i.length<=1)return '';const pen=c.c&&((c.c[0]|c.c[1]|c.c[2]|c.c[3])&1);const maxCap=Math.max(0,...(c.t||[]).map(x=>x?x[5]||0:0));const st='ATK '+c.q+(pen?'・貫通':'')+(maxCap>10?'・上限'+maxCap+'億':'')+(c._fb?'（沿用同系數值）':'');return '<div class="fm-sw" role="group" aria-label="'+esc(N(c.id))+' 型態切換">'+ch.i.map(fid=>{const on=String(fid)===String(c.id);return '<button class="fm-b'+(on?' on':'')+'" data-fm="'+ch.b+','+fid+'" aria-pressed="'+on+'">'+esc(formLbl(ch,fid))+'</button>'}).join('')+'</div><div class="fm-st" title="'+esc(FM_SRC[c.id]||'公式 Wiki 數值／未標倍率採本檔推估')+'">'+esc(st)+'</div>'}
 function aDmgBar(r){const e=r.e,b=e.best;const capTxt=b?(b.capped?'<span class="tg cap">觸頂</span>':'上限 +'+Math.round(e.cap)+'%'):'';const mainTxt=b?esc(N(r.T[b.i].id))+' 技'+(b.k+1)+'（'+b.h+'下）':'無攻擊技';return '<div class="a-dmg" data-raw="'+Math.round(e.tot)+'"><div class="ad-m"><span class="ad-l">單輪估算¹</span><b class="ad-v">'+sfFmt(e.tot)+'</b>'+capTxt+'</div><div class="ad-s">¹ 未含 MP 成長，非五回合總傷<br>主攻 '+mainTxt+'　｜　強化 ×'+sfX(e.b)+'　｜　增幅 ×'+sfX(e.amp)+'　｜　會心 +'+(e.cr+5)+'%</div></div>'}
-function recalcNormalTeam(r){const O={a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,combo:85,lv:AQ.lv,cp:AQ.bc.has('cp'),cn:crn(AQ.bc),na:AQ.bc.has('na')?1:0,V:AVO};let bestP=r.P,bestTot=-1;const sup=r.as.map((j,i)=>{if(!j||!DB.AS[j])return null;const L=DB.AS[j],q=L.find(x=>x[0]&&x[0]!='!'&&x[0].split(',').some(k=>k[0]=='a'?r.T[i].a==+k.slice(1):r.T[i].p==+k.slice(1)))||L.find(x=>x[0]=='!'||x[0]==='');return q?q[1]:null});for(const p of tops(r.T)){const ev=tev(r.T,p,O,sup);if(ev.tot>bestTot){bestTot=ev.tot;bestP=p}}r.P=bestP||r.P;r.e=tev(r.T,r.P,O,sup);r.miss=(r.O||[]).filter(c=>c[0]=='cp'?r.e.mh<10:CRN[c[0]]?r.e.cr+5<CRN[c[0]]:!r.by[c[0]]&&!cov(r.e,r.e.bits,c))}
+function recalcNormalTeam(r){const O={a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,combo:85,lv:AQ.lv,cp:AQ.bc.has('cp'),cn:crn(AQ.bc),na:AQ.bc.has('na')?1:0,V:AVO};let bestP=r.P,bestTot=-1;const pre=tev(r.T,r.P,O),sup=r.as.map((j,i)=>sfAssistOps(j,{...r.T[i],a:pre.at[i]},pre.dom,O));for(const p of tops(r.T)){const ev=tev(r.T,p,O,sup);if(ev.tot>bestTot){bestTot=ev.tot;bestP=p}}r.P=bestP||r.P;r.e=tev(r.T,r.P,O,sup);r.miss=(r.O||[]).filter(c=>c[0]=='cp'?r.e.mh<10:CRN[c[0]]?r.e.cr+5<CRN[c[0]]:!r.by[c[0]]&&!cov(r.e,r.e.bits,c))}
 function recalcSfTeam(r){const O=r.O,T=r.T;r.M=T[T.length-1];const M=r.M;let penSrc='';if(O.sfMode===0){if(sfHas(M.id,'penOpen'))penSrc='主攻開場貫通（'+N(M.id)+'）';else if(r.as.includes('4870'))penSrc='輔助貫通（おばけボーグ 4870）'}else{if(sfHas(M.id,'penOpen')||sfHas(M.id,'penSkill'))penSrc='主攻技能貫通（'+N(M.id)+'）';else if(r.as.includes('4870'))penSrc='輔助貫通（おばけボーグ 4870）';else if(r.ws[T.length-1].some(x=>x[0]==='811'||x[0]==='154'))penSrc='武器貫通（'+W[r.ws[T.length-1].find(x=>x[0]==='811'||x[0]==='154')[0]].n+'）'}r.penSrc=penSrc;const warns=[];if(O.sfMode===0&&!SF_OPEN[M.id])warns.push('目前切換的 <b>'+esc(N(M.id))+'</b> 沒有 0 回合開場攻擊，此型態無法在 0 回合先制出手。');if(O.sfPen===1&&!penSrc)warns.push('目前切換的 <b>'+esc(N(M.id))+'</b> 在此打法下沒有貫通來源。');const needAw=T.filter(c=>SF[c.id]?.unlock===1||CombatRules.m[c.id]?.openUnlock===1||(!O.strict&&(SF[c.id]?.unlockTap===1||CombatRules.m[c.id]?.tapUnlock===1))).map(c=>N(c.id));const needEx=T.filter(c=>SF[c.id]?.unlock===2||CombatRules.m[c.id]?.openUnlock===2||(!O.strict&&CombatRules.m[c.id]?.tapUnlock===2)||(O.sfStage===2&&SF[c.id]?.exStage===2)).map(c=>N(c.id));if(needAw.length)warns.push(needAw.join('、')+' 的開場效果需要先<b>覺醒</b>，請確認遊戲內已覺醒。');if(needEx.length)warns.push(needEx.join('、')+' 的相關效果需要先解放 <b>EX</b>，請確認遊戲內已解放。');const twUnits=T.filter(c=>SF[c.id]?.turnWeather&&O.strict).map(c=>N(c.id));if(twUnits.length)warns.push(twUnits.join('、')+' 的換天氣在「ターン開始時」，趕不上 0 回合開場攻擊。');if(O.sfMode===0&&SF[M.id]?.tgt==='one')warns.push('主攻 '+N(M.id)+' 的開場攻擊為<b>單體</b>，遇多敵波次會清不完，建議改用 1 回合快攻或全屬性混搭。');r.warns=warns}
 function switchFormLive(baseId,formId){const ch=CB[baseId];if(!ch||!ch.i.map(String).includes(String(formId)))return;const sy=window.scrollY;OD.forms[baseId]=String(formId);if(ch.o)OD.c[baseId]=String(formId);try{localStorage.setItem('elest_own',JSON.stringify(OD))}catch(e){oOK=false}oApply(true);_fbNotifySave('form');const ar=$('#ar');const openIdx=ar?[...ar.querySelectorAll('details')].map((d,idx)=>d.open?idx:-1).filter(x=>x>=0):[];if(AQ.m===2&&AQ.res&&Array.isArray(AQ.res.teams)){AQ.res.teams.forEach(r=>{let hit=false;r.T.forEach((c,i)=>{if(c.row===baseId){const ne=poolEntry(ch,formId,AQ.all);if(ne){r.T[i]=ne;hit=true}}});if(hit)recalcSfTeam(r)});if(ar){sfRankTeams(AQ.res.teams);ar.innerHTML=sfResultHtml(AQ.res)}}else if(AQ.m===0&&Array.isArray(AQ.res)){AQ.res.forEach(r=>{let hit=false;r.T.forEach((c,i)=>{if(c.row===baseId){const ne=poolEntry(ch,formId,AQ.all);if(ne){r.T[i]=ne;hit=true}}});if(hit)recalcNormalTeam(r)});if(ar)ar.innerHTML=AQ.res.map(aCard).join('')}if(ar&&openIdx.length){const ds=ar.querySelectorAll('details');openIdx.forEach(idx=>{if(ds[idx])ds[idx].open=true})}window.scrollTo(0,sy)}
 function sfCard(r,k){
@@ -1866,7 +2029,7 @@ function sfCard(r,k){
  const lvW=AQ.lv?(()=>{const L=r.T.filter(c=>c.lv<AQ.lv);return L.length?'<p><span class="g w">等級不夠 Lv'+AQ.lv+'</span> '+L.map(c=>esc(N(c.id))+'（Lv'+c.lv+(c.lv==99?' 以下':'')+'）').join('、')+'</p>':'<p><span class="g o">四隻都達到 Lv'+AQ.lv+'</span></p>'})():'';
  const memHtml=r.T.map((c,i)=>'<div><span class="sf-pos'+(i===3?' main':'')+'">'+slotLbl[i]+'</span><br>'+mi(c.id)+'<br>'+cl(c.id)+fmHtml(c)+'<div class="sf-role">'+esc(cDesc(c))+'</div><div class="sub">'+(r.ws[i].map(([w,s,nt])=>esc(W[w].n)+' '+RK[s-1]+(nt?'（'+esc(nt)+'）':'')).join('＋')||'自由武器格')+(r.as[i]?'<br><b>輔助</b> '+esc(N(r.as[i]))+(SFA[r.as[i]]?'（'+esc(SFA[r.as[i]].desc)+'）':''):'')+'</div><div class="sm">'+r.ws[i].map(x=>wi(x[0])).join('')+(r.as[i]?mi(r.as[i]):'')+'</div><div class="sm"><button class="ch" data-ap="'+c.id+'">固定</button><button class="ch" data-ax="'+c.id+'">不要</button></div></div>').join('');
  const warnHtml=r.warns.length?'<div class="sf-warn"><b>這隊要注意：</b><ul class="sf-ul">'+r.warns.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>':'';
- return '<div class="box"><div class="row"><b>速刷第 '+(k+1)+' 隊　'+at(M.a)+'</b><span class="g o">'+sfLabel(r)+'</span>'+(r.penSrc?'<span class="g o">貫通：'+esc(r.penSrc)+'</span>':'')+(r.tierLbl?'<span class="g sf-tier" data-tier="'+r.tier+'" title="'+esc(sfRankWhy(r))+'">'+esc(r.tierLbl)+'</span>':'')+(r.mono?'<span class="g">同屬性</span>':'<span class="g">混屬速刷</span>')+'</div><div class="mem">'+memHtml+'</div>'+timingHtml(r)+sfDmgHtml(r)+lvW+warnHtml+cdHtml(r.T.map(c=>c.id),{a:dom,main:3,np:O.sfMode===0?1:0,drop:(O.sfPref===2&&O.sfStage!==1)?1:0})+'</div>';
+ return '<div class="box"><div class="row"><b>速刷第 '+(k+1)+' 隊　'+at(M.a)+'</b><span class="g o">'+sfLabel(r)+'</span>'+(r.penSrc?'<span class="g o">貫通：'+esc(r.penSrc)+'</span>':'')+(r.tierLbl?'<span class="g sf-tier" data-tier="'+r.tier+'" title="'+esc(sfRankWhy(r))+'">'+esc(r.tierLbl)+'</span>':'')+(r.mono?'<span class="g">同屬性</span>':'<span class="g">混屬速刷</span>')+'</div><div class="mem">'+memHtml+'</div>'+timingHtml(r)+sfDmgHtml(r)+Aid46.info(r.as)+lvW+warnHtml+cdHtml(r.T.map(c=>c.id),{a:dom,main:3,np:O.sfMode===0?1:0,drop:(O.sfPref===2&&O.sfStage!==1)?1:0})+'</div>';
 }
 
 function sfResultHtml(res){
@@ -1894,7 +2057,7 @@ function missHtml(r){if(!r.miss.length)return'';const T=new Set(r.T.map(c=>CM[c.
 function aCard(r,k){const e=r.e,b=e.best;
 return `<div class="box"><div class="row"><b>${r.rk?SP[r.rk]+'隊':'第 '+(k+1)+' 隊'}　${at(e.dom)}</b>${r.real?`<span class="g o">你在${r.real.b?'「'+esc(r.real.b)+'」':'別的關卡'}打過 ${yi(r.real.d)}</span>`:r.calc?'<span class="g o">照這關條件重排</span>':''}${AQ.res.length>1?`<span class="g">估算火力：這幾隊中第 ${1+AQ.res.filter(q=>q.e.tot>e.tot).length}</span>`:''}${r.miss.length?`<span class="g w">擋不住：${r.miss.map(c=>c[1]).join('、')}</span>`:r.O.length&&!bcx(AQ.bc).length?'<span class="g o">BOSS 效果都有對策</span>':''}${bcx(AQ.bc).map(c=>`<span class="g w">解不掉：${c[1]}</span>`).join('')}</div>
 <div class="mem">${r.T.map((c,i)=>`<div>${mi(c.id)}<br>${cl(c.id)}${fmHtml(c)}<div class="sub">${r.ws[i].map(([w,s,f])=>esc(W[w].n)+' '+RK[s-1]+(f?'':'（技能排不出來）')).join('＋')||'沒有合適的武器'}${r.as[i]?`<br>輔助 ${esc(N(r.as[i]))}`:''}</div><div class="sm">${r.ws[i].map(x=>wi(x[0])).join('')}${r.as[i]?mi(r.as[i]):''}</div><div class="sm"><button class="ch" data-ap="${c.id}">固定</button><button class="ch" data-ax="${c.id}">不要</button></div></div>`).join('')}</div>
-${Battle.report(r)}${aDmgBar(r)}
+${Battle.report(r)}${aDmgBar(r)}${Aid46.info(r.as)}
 <p class="sub">${['同屬性隊，過關隊最常見的配法。','同屬性加無屬性角色。過關隊裡少見。','<b>混屬性隊</b>：1 兆以上的過關隊只有約 1% 這樣配。'+(r.T.some(c=>c.v)?'靠變屬性的角色把全隊變成同一屬性，少了他就不成立。':'')][mixN(r.T)]}</p>${lvHtml(r)}${missHtml(r)}${lackHtml(r.T.map(c=>c.id))}${cdHtml(r.T.map(c=>c.id),{a:e.dom,main:b?b.i:3,need:AQ.ck||[],cov:new Set(r.O.map(c=>c[0]).filter(c=>!r.miss.some(q=>q[0]==c)))})}<details class="c"><summary style="display:block"><b>為什麼這樣配、怎麼排</b></summary><div class="bd">${ptS(r)}<h3>排這個形狀</h3>${shp(r.P,e.dom)}<p>用${AT[e.dom]}珠排出來，會一起放：</p><ul>${r.T.map((c,i)=>`<li>${esc(N(c.id))}：${e.fd[i].length?'技能 '+e.fd[i].map(f=>f+1).join('、'):'這個形狀放不出技能，只提供能力'}${e.at[0]!==undefined&&c.a!=e.dom&&T_conv(r)?'（變成'+AT[e.dom]+'屬性）':''}</li>`).join('')}</ul>
 <h3>火力從哪來</h3><ul>${b?`<li>主攻 ${esc(N(r.T[b.i].id))} 的技能 ${b.k+1}，約打 ${b.h} 下${b.capped?'，此輪估算已觸頂，優先看上限與追擊':'，還沒到傷害上限'}</li>`:'<li>沒有主攻</li>'}<li>讓敵人受傷增加：約 ${e.amp.toFixed(1)} 倍</li><li>攻擊強化：約 ${e.b.toFixed(0)} 倍</li><li>會心率 +${e.cr}%，傷害上限 +${e.cap}%</li>${e.lk.length?`<li>連結：${e.lk.map(([i,v])=>esc(N(r.T[i].id))+' '+v+' 段').join('、')}</li>`:''}</ul>
 ${AQ.bc.size?`<h3>BOSS 效果的對策</h3><ul>${r.O.map(c=>`<li>${c[1]}：${r.by[c[0]]?esc(r.by[c[0]]):c[0]=='cp'&&e.mh>=10?'主攻打 '+e.mh+' 下':CRN[c[0]]?(e.cr+5>=CRN[c[0]]?'':'<b>不夠。</b>')+'主攻的會心率約 '+(e.cr+5)+'%':'<b>沒有對策</b>'}</li>`).join('')}${bcx(AQ.bc).map(c=>`<li>${c[1]}：貫通和解除補助都無效，<b>解不掉</b>，只能靠火力硬打</li>`).join('')}${AQ.bc.has('np')?'<li>貫通無效：貫通武器和技能在這關沒用</li>':''}${AQ.bc.has('nd')?'<li>解除補助無效：消除敵方強化的技能在這關沒用</li>':''}${AQ.bc.has('dc')?'<li>ドゥームコア：會破壞盤面或核心的角色、武器、輔助都沒排進來。「消去珠子」類的技能會不會打到它，沒查到，先小心。<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1247037163540058112" target="_blank" rel="noopener">Discord 玩家</a>也說 オモイカネ 開了 EX 就不能帶進這種關。不過闇 6 層ジェダル可以用オモイカネ 打破マーリン的死神コア，只是開了 EX 的オモイカネ 不能進ドゥームコア 關</li>':''}</ul>`:''}
@@ -2453,7 +2616,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=unlock1"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=assist46"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
