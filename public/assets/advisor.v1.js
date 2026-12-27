@@ -100,7 +100,7 @@ function state(id){
  const c=CM[id]
  if(!c)return 4
  if(!c.o)return 3
- if(String(c.o)===id)return 0
+ if(String(c.o)===String(id))return 0
  const now=c.f.find(x=>x[0]===c.o),goal=c.f.find(x=>x[0]===id)
  return now&&goal&&now[3]<goal[3]?1:2
 }
