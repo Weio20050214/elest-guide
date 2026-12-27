@@ -66,8 +66,12 @@ print(t.evaluate("""async()=>{
   ok(unit.checkedSkills.sources.length>0&&unit.h.length===3,'source and shape '+unit.id);
   for(const mp of [1,2]){
    const options={mp,boss:0,bc:[],V:AVO};
-   const normal=tev([unit],unit.h[2],options);
-   ok(Number.isFinite(normal.tot)&&normal.tot>=0,'quest estimate '+unit.id+' '+mp);
+   const patterns=tops([unit],options);
+   ok(patterns.length>0,'reviewed form has a playable skill '+unit.id);
+   for(const pattern of patterns){
+    const normal=tev([unit],pattern,options);
+    ok(normal.fd[0].length>0&&Number.isFinite(normal.tot)&&normal.tot>=0,'quest estimate '+unit.id+' '+mp);
+   }
    const speed=sfDmg({T:[unit],as:[null],ws:[[]],O:{...options,sfMode:1}});
    ok(speed.cells.length===5&&speed.cells.every(c=>Number.isFinite(c.total)&&c.total>=0),'speed estimate '+unit.id+' '+mp);
   }
@@ -275,6 +279,72 @@ print(t.evaluate("""async()=>{
   ok(hasPins(AQ.res.teams)&&AQ.res.teams[0].O.mp===(sfStage?1:2),'fourth batch in speed mode '+sfStage+' '+AQ.msg);
  }
  return {fourthBatchTeamModes:3, coverage:byId.size};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const byId=new Map(pool(false).map(unit=>[unit.id,unit]));
+ const pick=id=>byId.get(id);
+ const beastBoost=pick('385'),seer=pick('871'),wu=pick('3887'),doctor=pick('3035'),summer=pick('4428');
+ const guard=pick('373'),heal=pick('202'),converter=pick('136'),suzerain=pick('1809');
+ const O={boss:1,bc:[],V:AVO};
+ const speed=(T,pattern,options)=>sfDmg({T,pattern,probe:true,ws:T.map(()=>[]),as:T.map(()=>null),
+  O:{...O,...options,sfMode:1}}).cells.find(cell=>cell.boss===1);
+ const target=(host,opts)=>({...pick('106'),a:host.a,b:[],h:[host.h[0],'',''],...opts});
+ const neutralBuff={...beastBoost,k:[[],[],[]]};
+ ok(chBody(CM['202']).includes('20%')&&chBody(CM['373']).includes('33%'),'support values appear in character cards');
+ ok(!converter.t.some(Boolean)&&converter.h.filter(Boolean).length===1,'converter retains the single official non-damaging shape');
+ for(const mp of [1,2]){
+  const settings={...O,mp};
+  ok(Boolean(tev([guard],guard.h[0],settings).bits&128),'guard skill covers team mitigation');
+  ok(Boolean(tev([heal],heal.h[0],settings).bits&256),'heal skill covers recovery');
+  ok(tev([converter],converter.h[0],settings).tot===0&&speed([converter],converter.h[0],settings).total===0,'converter never invents attack damage');
+  ok(tev([seer],seer.h[0],{...settings,combo:2}).hitCount===2,'Seere scales with the actual combo count');
+  ok(tev([seer],seer.h[0],{...settings,combo:14}).hitCount===5&&speed([seer],seer.h[0],settings).parts[0].h===5,'Seere caps at five attacks');
+  const hit=(units,P)=>tev(units,P,settings).dm.at(-1);
+  for(const [p,expected] of [[1,1.75],[5,1]]){
+   const ally=target(beastBoost,{p});
+   const withBoost=[beastBoost,ally],baseline=[neutralBuff,ally];
+   ok(near(hit(withBoost,beastBoost.h[0])/hit(baseline,beastBoost.h[0]),expected),'S1 boost matches the ally species');
+   ok(near(speed(withBoost,beastBoost.h[0],settings).total/speed(baseline,beastBoost.h[0],settings).total,expected),'speed boost uses the same targeting');
+  }
+  const male=target(suzerain,{gx:1});
+  const noSupport={...suzerain,k:[[],[],[]],b:[]};
+  const withSupport=tev([suzerain,male],suzerain.h[0],settings);
+  const without=tev([noSupport,male],suzerain.h[0],settings);
+  ok(withSupport.dm[1]>without.dm[1],'Suserihime applies male support after her skill');
+  for(const unit of [doctor,summer]){
+   ok(!tev([unit],unit.h[1],settings).fd[0].includes(1),'requires the door to open');
+   ok(tev([unit],unit.h[1],{...settings,openDoor:1}).fd[0].includes(1),'open door enables the second skill');
+   ok(speed([unit],unit.h[1],{...settings,openDoor:1}).total>speed([unit],unit.h[1],settings).total,'speed honors unlocked door skills');
+  }
+  const required=wu.h[2].length/2;
+  for(const total of [11,12,19,20]){
+   const extraPieces=total-required;
+   const values={...settings,extraPieces,multiPieces:4};
+   const expected=(6.25+2*extraPieces+(mp===1?26:0))*(total>=20?3:total>=12?2:1);
+   ok(near(skillPower(wu,2,values),expected),'Wu Zetian has exclusive 12/20 piece tiers');
+   ok(near(speed([wu],wu.h[2],values).parts[0].mult,expected),'speed uses the same MP and tier coefficients');
+  }
+  for(const id of ['1660','1996','2400','3961']){
+   const unit=pick(id);
+   ok(!tev([unit],unit.h[2],settings).fd[0].includes(2),'held skills never contribute to quest ranking');
+   ok(!speed([unit],unit.h[2],settings).parts.some(part=>part.k===2),'held skills never contribute to speed ranking');
+  }
+ }
+ const pins=['1660','1779','4248','645'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.length===4&&r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,openDoor:0,enemySex:0,extraPieces:0,multiPieces:0});
+  await aRun();
+  ok(AQ.O.mp===mp&&hasPins(AQ.res),'fifth batch in quest mode '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(hasPins(AQ.res.teams)&&AQ.res.teams[0].O.mp===(sfStage?1:2),'fifth batch in one-turn speed '+sfStage+' '+AQ.msg);
+ }
+ return {fifthBatchTeamModes:3, coverage:byId.size};
 }"""))
 assert not errs,errs
 b.close()

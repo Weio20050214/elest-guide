@@ -36,7 +36,9 @@ print(t.evaluate("""async()=>{
  ok(a.combo([get(5987).ops,get(5761).ops,get(5385).ops])===15&&get(5987,{},4).ops[0][1]===3,'combos');
  ok(get(5626,{turn:10})&&!get(5626,{turn:11}),'expiry');
  ok(!get('k5081',{mp:2})&&get('k5081',{mp:1})&&!get('k5081',{mp:0}),'MP');
- const T=pool(0).filter(c=>c.a===3&&c.id!=='4910').slice(-4),O={boss:2,combo:85,bc:[],V:AVO};
+ const roster=new Map(pool(0).map(c=>[c.id,c]));
+ const T=['2862','1830','767','1800'].map(id=>roster.get(id)),O={boss:2,combo:85,bc:[],V:AVO};
+ ok(T.every(Boolean),'wood stacking fixture');
  const P=tops(T).filter(p=>tev(T,p,O).tot>0&&!tev(T,p,O).best.capped).sort((a,b)=>tev(T,b,O).tot-tev(T,a,O).tot)[0];
  const ratios=[[],['5626'],['4910'],['5626','4910']].map(list=>tev(T,P,O,list.map((j,i)=>sfAssistOps(j,T[i],3))).tot);
  ok(ratios[3]>Math.max(...ratios.slice(0,3))&&Math.abs(ratios[3]/ratios[2]-2)<1e-6,'stack');
