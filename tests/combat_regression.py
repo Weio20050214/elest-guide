@@ -216,5 +216,65 @@ print(t.evaluate("""async()=>{
  ok(!AQ.res.teams.length,'ordinary attacks are not treated as openers');
  return {thirdBatchTeamModes:3, coverage:byId.size};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const byId=new Map(pool(false).map(unit=>[unit.id,unit]));
+ const pick=id=>byId.get(id);
+ const alibaba=pick('2642'),yog=pick('3463'),gigantos=pick('2903'),callisto=pick('1800');
+ const set=pick('767'),tristan=pick('3819'),geb=pick('4306'),slave=pick('3037'),athena=pick('4025');
+ const gemDragons=[pick('2870'),pick('2876')];
+ const O={boss:1,bc:[],V:AVO};
+ const fire=(unit,k,settings={})=>tev([unit],unit.h[k],{...O,...settings});
+ const fastInput=(unit,k,settings={})=>({T:[unit],ws:[[]],as:[null],probe:true,pattern:unit.h[k],
+  O:{...O,sfMode:1,...settings}});
+ const fast=(unit,k,settings)=>sfDmg(fastInput(unit,k,settings)).cells.find(cell=>cell.boss===O.boss);
+ for(const mp of [1,2]){
+  const opts={...O,mp};
+  ok(tops([alibaba],opts).includes(alibaba.h[0]),'closed door leaves only Alibaba skill 1 in candidate shapes');
+  ok(fire(alibaba,0,opts).fd[0].join()==='0','Alibaba starts with the door closed');
+  ok(!fire(alibaba,2,opts).fd[0].includes(2),'closed door cannot cast skill 3');
+  ok(fire(alibaba,2,{...opts,openDoor:1}).fd[0].includes(2),'open door enables skill 3');
+  ok(fast(alibaba,2,{...opts,openDoor:1}).total>fast(alibaba,2,opts).total,'speed uses entered door state');
+  ok(!tops([yog],opts).includes(yog.h[2])&&!fire(yog,2,opts).fd[0].includes(2),'Yog arena skill excluded from quest');
+  ok(!fast(yog,2,opts).parts.some(part=>part.k===2),'Yog arena skill excluded from speed');
+  ok(fire(set,0,{...opts,combo:9}).hitCount===1&&fire(set,0,{...opts,combo:10}).hitCount===2,'Set recasts at ten combos');
+  ok(fast(set,0,opts).parts.length===2,'Set recasts in the speed breakdown');
+  const normal=(unit,k,settings)=>fire(unit,k,settings).tot;
+  const speed=(unit,k,settings)=>fast(unit,k,settings).total;
+  for(const damage of [normal,speed]){
+   const ratio=(unit,k,x,y)=>damage(unit,k,{...opts,...x})/damage(unit,k,{...opts,...y});
+   ok(near(ratio(gigantos,2,{extraPieces:4},{extraPieces:3}),4),'Gigantos fire piece threshold');
+   ok(near(ratio(gigantos,2,{extraPieces:3,multiPieces:1},{extraPieces:3}),mp===1?4:1),'Gigantos counts MP only in MP mode');
+   ok(near(ratio(tristan,2,{extraPieces:9},{extraPieces:8}),3),'Tristan counts removed pieces toward threshold');
+   ok(near(ratio(tristan,2,{extraPieces:8,multiPieces:10},{extraPieces:8}),1),'Tristan ignores MP in the light piece threshold');
+   ok(near(ratio(callisto,0,{enemySex:1,bsp:5},{enemySex:2,bsp:5}),1.5),'Callisto stacks male and god killers additively');
+   ok(damage(geb,2,opts)===5000,'Geb skill 3 fixed damage');
+   ok(near(damage(slave,1,opts)-damage({...slave,skillPower:undefined},1,opts),1000),'Slave Devil counts itself among devils');
+   ok(near(ratio(pick('4202'),2,{lowHP:true},{lowHP:false}),2),'Freesia low HP ability');
+   for(const dragon of gemDragons){
+    ok(near(ratio(dragon,2,{extraPieces:2},{extraPieces:0}),9.7/7),'gem dragon extra gem scaling');
+    ok(near(ratio(dragon,2,{extraPieces:2,multiPieces:5},{extraPieces:2}),mp===1?15.7/9.7:1),'gem dragon MP term');
+   }
+  }
+  ok(fast(tristan,2,opts).parts.length===2,'Tristan repeats the matching skill only');
+  const percent=fire(athena,2,opts);
+  ok(aDmgBar({T:[athena],e:percent}).includes('最大 HP 30%'),'quest lists Athena Abyss percentage damage separately');
+  ok(sfDmgHtml(fastInput(athena,2,opts)).includes('最大 HP 30%'),'speed lists Athena Abyss percentage damage separately');
+ }
+ const pins=['2903','1390','1690','106'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.length===4&&r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,extraPieces:3,multiPieces:1});
+  await aRun();
+  ok(AQ.O.mp===mp&&AQ.O.multiPieces===1&&hasPins(AQ.res),'fourth batch in quest mode '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(hasPins(AQ.res.teams)&&AQ.res.teams[0].O.mp===(sfStage?1:2),'fourth batch in speed mode '+sfStage+' '+AQ.msg);
+ }
+ return {fourthBatchTeamModes:3, coverage:byId.size};
+}"""))
 assert not errs,errs
 b.close()
