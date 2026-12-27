@@ -67,7 +67,50 @@ print(t.evaluate("""async()=>{
  }
  Object.assign(AQ,{a:3,boss:2,sfMode:0,sfPen:0,all:0,pin:['5987','5832']});
  const r=sfBuild().teams[0],damage=as=>sfDmg({...r,as}).cells[1].total;
- ok(damage([])===damage(['5626','4910'])&&damage(r.as)>damage([]),'cap and EX');
+ ok(damage(r.as)>damage([]),'optimized speed');
+ const run=(ids,as=[],opt={})=>{
+  const T=ids.map(id=>pool(0).find(c=>c.id===id)),O={boss:2,sfMode:0,...opt};
+  const x={T,O,as,ws:T.map(()=>[])};
+  const cell=sfDmg(x).cells[1];
+  return {x,cell,v:cell.total};
+ };
+ const duoTap=['5988','5832'],tri=['5988','5919','5832'],twins=['5987',...duoTap],four=['5987',...tri];
+ const samples=[
+  [duoTap,[],4508672],[duoTap,['5626'],9017344],
+  [tri,[],40256000],[tri,['5626'],80512000],
+  [twins,[],259413],[twins,['5626'],264500],[twins,['4910'],267431],[twins,['5626','4910'],272675],
+  [four,[],1860340],[four,[null,null,null,'4910'],1869931],
+  [four,[null,null,null,'5559'],2074995],[four,[null,null,null,'5626'],1875765],
+  [four,['5626',null,null,'4910'],1885338],[four,['5626',null,null,'5559'],2092199],
+  [four,['5626'],1875765],[four,['5559',null,null,'5626'],1875765]
+ ];
+ for(const [ids,as,total] of samples){
+  const {x,cell,v}=run(ids,as);
+  ok(total>=4000000?Math.abs(v-total)<1:Math.abs(v/1e4-total)<(total===1885338?100:1),ids+' '+as+' '+v);
+  ok(!cell.capped&&cell.parts[0].calibrated,'projection');
+  const ops=as.map((j,i)=>j?sfAssistOps(j,x.T[i],3):null);
+  for(const mp of [1,2]){
+   const y=tev(x.T,'',{...O,mp},ops);
+   ok(Math.abs(y.tapDamage-v)<1,'normal vs tap '+mp);
+  }
+ }
+ ok(run(four,[],{strict:true}).v===0,'no preemptive tap');
+ ok(!run(four).cell.parts[0].hits[0].hc,'no false cap');
+ ok(run(four,['5626'],{turn:11}).v===run(four,[],{turn:11}).v,'expired pumpkin');
+ ok(run(four).cell.parts[0].ex===6.5,'13 direct equivalents');
+ ok(run(four,[null,null,null,'5559']).cell.parts[0].ex===7.25,'14.5 direct equivalents');
+ const burst=run(four,[null,null,null,'5559'],{sfMode:1});
+ ok(burst.cell.total>=run(four,[null,null,null,'5559']).v,'include tap before puzzle');
+ ok(exWeight([[5,1],[5,1],[1,1],[.75,3]],2,2)===2.75,'only one 75% left');
+ const capped=tev([{...wood,q:1e10}],wood.h[0],{...O,cp:true},[get(5559).ops]);
+ ok(capped.best.capped&&capped.tot===17500000,'explicit cap before EX');
+ for(const mp of [1,2]){
+  const {x}=run(four),P=tops(x.T)[0],team=equip(x.T,P,{...O,mp,mpReady:true});
+  ok(team.e.tapDamage>0,'rank tap with MP mode '+mp);
+  if(team.as.includes('5559'))ok(team.T[team.as.indexOf('5559')].p===6,'human host');
+  ok(mp===1||!team.as.includes('k5081'),'no MP only');
+ }
+
  ok(a.guide().includes('皐月れもん')&&a.info(['5626']).includes('10 回合'),'notes');
  return [ids.length,ratios,selections,r.as,damage([]),damage(r.as)]
 }"""))

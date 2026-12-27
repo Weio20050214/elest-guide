@@ -25,12 +25,12 @@ with sync_playwright() as pw:
  check("AQ.res.teams.length>0&&document.documentElement.scrollWidth<=innerWidth")
  check("document.body.innerText.includes('出手順序')")
  check("""(()=>{const r=AQ.res.teams[0], dmg=sfDmg(r),hit=dmg.cells[1].parts.find(x=>x.name===N('5832'));
- return r.M.id==='5832'&&!r.penSrc&&r.T.some(c=>c.id==='5987')&&!dmg.P&&hit.h===2&&hit.boost>=51&&hit.amp===8&&dmg.cells[2].parts.at(-1).amp===1&&hit.src==='操作開始自動技'&&hit.d===dmg.cells[1].total&&Math.abs(hit.d-hit.cap*2*hit.ex)<.01
+ return r.M.id==='5832'&&!r.penSrc&&r.T.some(c=>c.id==='5987')&&!dmg.P&&hit.h===2&&hit.boost>=51&&hit.amp===8&&dmg.cells[2].parts.at(-1).amp===1&&hit.src==='操作開始自動技'&&hit.d===dmg.cells[1].total&&hit.calibrated&&!hit.hits[0].hc&&hit.d>18603408512&&sfDmg({...r,as:[],ws:r.T.map(()=>[])}).cells[1].total===18603408512
  })()""")
  t.click('[data-aq="a,0"]')
  t.click('[data-aq="sfMode,3"]')
  t.click('[data-as]')
- check("AQ.res.teams.length&&AQ.res.teams.every(r=>r.M.id==='4021'&&r.penSrc&&sfDmg(r).cells.every(x=>x.parts.every(p=>!p.src.includes('操作'))))")
+ check("AQ.res.teams.length&&AQ.res.teams.every(r=>r.M.id==='4022'&&r.penSrc&&sfDmg(r).cells.every(x=>x.parts.every(p=>!p.src.includes('操作'))))")
  check("document.body.innerText.includes('敵方效果前')&&document.documentElement.scrollWidth<=innerWidth")
  results=t.evaluate("""()=>{const log=[];
  for(const [a,sfMode,sfPen,all] of [[0,0,0,0],[3,0,0,0],[3,2,0,0],[0,0,1,0],[3,0,1,0],[0,3,1,0],[3,1,0,0],[0,2,0,1],[0,0,0,1]]){

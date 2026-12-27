@@ -916,7 +916,7 @@ const rules={
 5761:['轉珠','連擊 +5'],
 5838:['回合末','光宿主才會全隊小補並解除蓄積毒、燒傷與不利輔助'],
 5837:['敵出現','全盤轉光，非光隊避用'],
-5559:['造成傷害','人類自身 EX 75%，每回合最多 3 次'],
+5559:['造成傷害','裝備者須為人類，僅自身 EX 75%，每回合最多 3 次。碰珠兩擊實測追加兩次'],
 5984:['敵出現','光宿主全盤轉光'],
 5971:['受封鎖','自身 50% 防綁，不能保證解關'],
 k5081:['大戰開場／珠連擊後','各色初始上限與上限極限各 +15，每次珠連擊結束上限成長量 +5，沒有直接補 MP'],
@@ -1048,19 +1048,61 @@ function choose(T,O,at,d,locked,measure,by={}){
  }
  return arr
 }
-function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。</p><p class="sub">五穀豊穣單開 4,382、4,384、4,384，與南瓜同開 7,268、7,270。依重測估算，單開約 ×1.52，同開約 ×2.52。首次單開 5,944 原因未明，保留紀錄但未用來估算。其他主動強化仍待驗證。</p>'}
+function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。</p><p class="sub">五穀豊穣單開 4,382、4,384、4,384，與南瓜同開 7,268、7,270。依重測估算，單開約 ×1.52，同開約 ×2.52。首次單開 5,944 原因未明，保留紀錄但未用來估算。其他主動強化仍待驗證。</p><p class="sub">美東美織首回碰珠｜花楓先於シャルルナ，搭配かえで時，南瓜約 +1.96%、皐月れもん約 +3.09%，合用 27億2,675萬。另加サリエル後單裝約 +0.83%、+0.52%。這組以實測校正，其他關卡與 MP 成長仍為推估。單擊上限未確認。泳裝布莉姬特裝在シャルルナ時，兩段各追加 75%，實測合計相當於 14.5 段。</p>'}
 function info(as){
  const rows=as.map((j,i)=>rules[j]?'<li>第 '+(i+1)+' 格 · '+esc(N(j))+' ｜ '+rules[j].join(' · ')+'</li>':'').join('');
- return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.includes('5626')?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
+ return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.some(j=>['5626','4910','5559'].includes(j))?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
 }
 function guide(){const owned=new Set(asl());return '<details class="c"><summary>46 隻輔助的時機與限制</summary><div class="bd">'+pumpkinTest()+Object.entries(rules).map(([j,x])=>'<p><b>'+esc(N(j))+'</b> '+(owned.has(j)?'可用':'未持有或未解鎖')+' · '+x.join(' · ')+'</p>').join('')+'</div></details>'}
 return {rules,get,choose,combo,info,guide}
 })();
 
+// 12/27 • 美東美織, empty equipment. Values are per direct hit before EX.
+// Keep this scoped to the measured burst. Explicit boss rules take precedence.
+function flaskTap(T,O,sup){
+ if(O.boss!==2||O.strict||O.turn>1||O.na||O.cn||O.cp||O.bsp||T.length<2)return null;
+ const i=T.findIndex(c=>c.id==='5832');
+ if(i<0||!T[i].o?.includes(2)||!(O.V?.ord===0?T:T.slice(0,i)).some(c=>c.id==='5988')||
+    !T.every(c=>['5987','5988','5919','5832'].includes(c.id)))return null;
+ const kaede=T.some(c=>c.id==='5987'),sariel=T.some(c=>c.id==='5919');
+ // Opening damage already includes the observed critical state and weather.
+ const full=kaede&&sariel;
+ const base=kaede?(sariel?1431031424:108088992*2):(sariel?5032000:644096);
+ const ex=[],at=T.map(c=>c.a);
+ let atk=0,dmg=0,boost=0,other=1;
+ function collect(ops,src,assist){
+  for(const o of ops||[]){
+   if(o[0]==='e'&&(!o[5]||o[5]===3)&&hit(o[4],src,i,T,at))ex.push([o[1]*o[2]/100,o[3]]);
+   if(!assist)continue;
+   if(o[0]==='b'&&hit(o[2],src,i,T,at))boost+=o[1];
+   if(o[0]==='s'&&hit(o[3],src,i,T,at)){
+    if(o[1]===4)dmg+=o[2];
+    if(o[1]===9)atk+=o[2];
+    if(o[1]===10)other*=1+o[2]/100;
+   }
+  }
+ }
+ T.forEach((c,j)=>{collect(c.b,j,false);collect(sup?.[j],j,true)});
+ // Separate attack and damage pools. Four-unit slopes are local observations,
+ // not a universal cap or a new critical multiplier.
+ const attackGain=full?1442896256/1431031424-1:1/(kaede?51:1);
+ const damageGain=full?(1438408576/1431031424-1)/17:1/(250+(kaede?300:0)+(sariel?200:0));
+ const attack=T[i].q+30+(kaede?200:0)+(T.length===4?1000:0);
+ const unit=base*(1+boost*attackGain)*(1+dmg*damageGain)*other*(1+atk/attack);
+ return {i,unit,ex,boost:(kaede?51:1)+boost};
+}
+// All EX sources share the same index within the host's turn. An EX hit
+// never triggers another EX and never rolls the direct hit's critical again.
+function exWeight(e,start,count){
+ let weight=count;
+ for(const [fraction,limit] of e)weight+=fraction*Math.max(0,Math.min(limit-start,count));
+ return weight
+}
 function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=(O.combo??85)+Aid46.combo(sup);
  T.forEach((c,i)=>{if(!c.v)return;const m={};T.forEach((o,j)=>{if(j!=i)m[o.a]=(m[o.a]||0)+1});const b=Object.entries(m).sort((x,y)=>y[1]-x[1])[0];if(b&&b[1]>=2)at.fill(+b[0])});
  const cnt={};at.forEach(a=>cnt[a]=(cnt[a]||0)+1);const dom=+Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0][0];
  const fd=T.map(c=>{let f=[0,1,2].filter(k=>inn(c.h[k],P));return c.f==1?f:c.f==2?f.slice(-2):f.slice(-1)});
+ const tap=flaskTap(T,O,sup);
  const LU=T.reduce((s,c)=>s+(c.u||0),0),L=[],lk=[];
  T.forEach((c,i)=>{L.push([i,c.b,-1]);if(c.id==='5919')L.push([i,[['s',0,100,'a3',0],['s',1,100,'a3',0]],-1]);
  if(c.id==='5988'&&combo>=50&&fd[i].includes(1))L.push([i,c.k[1],1]);
@@ -1075,7 +1117,11 @@ function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=(O.combo??85)+Ai
   for(const o of ops){const bad=k=>o[k]&&o[k]!=dom;
   if(o[0]=='u')up=Math.max(up,o[1]);
   else if(o[0]=='m'){if(o[3]&&o[3]!=(O.boss||ABT[dom]))continue;let v=(T[src].id==="5919"&&sk===2&&combo<20?5:o[1])*(o[5]&&!bad(4)?2.2:1)*(o[6]?1+Math.min(o[7],combo/o[6]|0):1);am.push([v,o[2],o[8]|0,src,sk??-1,o[9]|0])}
-  else if(o[0]=='b'){const v=(bad(3)?1.8:o[1])*(o[4]?1+Math.min(o[5],combo/o[4]|0):o[6]?2:1);for(let i=0;i<n;i++)if(hit(o[2],src,i,T,at)){const g=o[7]|0,w=g==1||!VV.bb?v:(bad(3)?1.8:o[1]);if(!VV.bb||g==1)S[i].b+=w;else S[i].B[g]=Math.max(S[i].B[g]||0,w)}}
+  else if(o[0]=='b'){const v=(bad(3)?1.8:o[1])*(o[4]?1+Math.min(o[5],combo/o[4]|0):o[6]?2:1);for(let i=0;i<n;i++)if(hit(o[2],src,i,T,at)){if(T[src].id==='5987'&&o[1]===50){
+    // Each ally spends the next-action boost once, including multi-hit casts.
+    if(tap?.i===i)continue;
+    if(at0&&at0[0]===i&&fd[i].some(k=>k<at0[1]&&T[i].t[k]))continue
+   }const g=o[7]|0,w=g==1||!VV.bb?v:(bad(3)?1.8:o[1]);if(!VV.bb||g==1)S[i].b+=w;else S[i].B[g]=Math.max(S[i].B[g]||0,w)}}
   else if(o[0]=='s'){if(bad(4))continue;for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at)){if(o[5]&&VV.ns!==0){const q=o[1]+'|'+o[3]+'|'+o[5];S[i].N[q]=Math.max(S[i].N[q]||0,o[2])}else S[i].s[o[1]]+=o[2]}}
   else if(o[0]=='e'){if(bad(5))continue;for(let i=0;i<n;i++)if(hit(o[4],src,i,T,at))S[i].e.push([o[1]*o[2]/100,o[3]])}
   else if(o[0]=='x'){if(!bad(4)&&combo>=o[2])for(let i=0;i<n;i++)if(hit(o[3],src,i,T,at))S[i].x*=o[1]}
@@ -1093,19 +1139,26 @@ function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=(O.combo??85)+Ai
   let cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm,raw=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*a[0]*(a[6]&&a[6]!=dom?.02:1)*Z.b*(1+s[4]/100)*cm*1.5;
   if(O.boss&&at[i]<6)raw*=ABT[at[i]]==O.boss?2:ABT[O.boss]==at[i]&&O.boss<4?.5:1;
   if(O.cp)cap=Math.min(cap,1e7);Q.push({i,k,h,cap,raw,g,Z,x:h*Math.min(raw*amp(g.am,h,i,k,0),cap)})}});
+ let tapDamage=0;
+ if(tap){
+  const {i,unit,ex,boost}=tap;
+  tapDamage=unit*exWeight(ex,0,2)*(O.lv&&T[i].lv<O.lv?(O.lv<=110?.05:.01):1);
+  ue[i]=2;dm[i]=tapDamage;tot=tapDamage;mh=2;
+  const Z={...mk([i,2]).S[i],b:boost};
+  best={i,k:2,h:2,d:tapDamage,capped:false,m:8,Z,tap:true}
+ }
  Q.sort((x,y)=>key(x.i,x.k)-key(y.i,y.k));
  for(const z of Q){const{i,k,h,cap,Z}=z;
   let damage=0,capped=false;
   const m=amp(z.g.am,h,i,k,used,(count,mult,offset)=>{
     const raw=z.raw*mult,one=Math.min(raw,cap);capped||=raw>=cap;
-    damage+=one*count;
-    for(const [fraction,max] of Z.e)damage+=one*fraction*Math.max(0,Math.min(max-ue[i]-offset,count))
+    damage+=one*exWeight(Z.e,ue[i]+offset,count)
   });
   used+=h;ue[i]+=h;
   const d=damage*(O.lv&&T[i].lv<O.lv?(O.lv<=110?.05:.01):1);
   tot+=d;dm[i]+=d;mh=Math.max(mh,h);if(!best||d>best.d)best={d,i,k,h,capped,m,Z}}
  let bits=0;T.forEach((c,i)=>{bits|=c.c[0];if(c.vs&&c.vs===O.boss)bits|=128;fd[i].forEach(k=>bits|=c.c[k+1])});
- return{tot,best,dm,fd,lk,dom,at,bits,mh,amp:best?best.m:1,b:best?best.Z.b:0,cap:best?best.Z.s[2]:0,cr:best?best.Z.s[0]:0}}
+ return{tot,tapDamage,best,dm,fd,lk,dom,at,bits,mh,amp:best?best.m:1,b:best?best.Z.b:0,cap:best?best.Z.s[2]:0,cr:best?best.Z.s[0]:0}}
 const has=(b,l)=>l.some(k=>b>>BIT[k]&1);
 const cov=(e,bits,c)=>c[0]=='cp'?e.mh>=10:CRN[c[0]]?e.cr+5>=CRN[c[0]]:has(bits,c[2])||(c[3]&&e.mh>=c[3]);
 function wash(c,a){return c.x&&c.x.some(x=>x!=a)}
@@ -1898,7 +1951,7 @@ function sfDmg(r){
    else if(o[0]=='n'){const v=Math.min(o[3],o[2]*T.filter(c=>c.p==o[1]).length);for(let i=0;i<n;i++)S[i].s[4]+=v}
   }
  };
- T.forEach((c,i)=>{apply(i,c.b,'b',i-0.5);if(c.id==='5919'&&cast[i].has(1))apply(i,[['s',0,100,'a3',0],['s',1,100,'a3',0]],'k',i)});
+ T.forEach((c,i)=>{apply(i,c.b,'b',i-0.5);if(c.id==='5919')apply(i,[['s',0,100,'a3',0],['s',1,100,'a3',0]],'k',i)});
  T.forEach((c,i)=>[...cast[i]].sort((a,b)=>a-b).forEach(k=>apply(i,c.k[k],'k',i+(SF_OPENK[c.id]?.includes(k)?0:!O.strict&&autoTap(c).includes(k)?n:mode?2*n:0))));
  r.as.forEach((j,i)=>{if(!j)return;const ops=aids[i]?.ops;if(j==='4870'){for(let q=0;q<n;q++)S[q].s[10]+=50;return}apply(i,ops,'a',i)});
  S.forEach(z=>{z.b+=Object.values(z.B).reduce((q,v)=>q+v,0)});
@@ -1936,6 +1989,7 @@ function sfDmg(r){
  const cells=[];
  for(let boss=1;boss<=5;boss++){
   if(r.probe&&O.boss>=1&&O.boss<=5&&O.boss!==boss)continue;
+  const tap=flaskTap(T,{...O,boss},aids.map(x=>x?.ops));
   const phase=x=>x.tap||x.src==='操作開始自動技'?1:x.src==='轉珠技能'?2:0;
   const order=[...atks].sort((x,y)=>phase(x)-phase(y)||x.i-y.i||x.k-y.k);
   const usedNext=new Set(),spent=T.map(()=>0);let total=0,capped=false;const parts=[];const ampUsed=am.map(()=>0);
@@ -1944,7 +1998,7 @@ function sfDmg(r){
    let a=A.a;
    if(A.sneak)a=[1/3,A.h,0,0,0,9.99,0];
    if(!A.a&&!A.sneak)continue;
-   if(mode===1&&!A.sneak&&A.a&&A.src!=='開場'){const mu=a[1]>1;A.h=(a[1]+(mu?s[7]:0))*(a[3]>0?1+Math.min(a[4],combo/a[3]|0):a[3]<0?Math.min(a[4],combo):1+a[2])}
+   if(mode===1&&!A.sneak&&A.a&&A.src!=='開場'&&tap?.i!==A.i){const mu=a[1]>1;A.h=(a[1]+(mu?s[7]:0))*(a[3]>0?1+Math.min(a[4],combo/a[3]|0):a[3]<0?Math.min(a[4],combo):1+a[2])}
    const h=Math.max(1,A.h||1);
    const cp_=Math.max(0,Math.min(1,(s[0]+5)/100)),cm=1+cp_*s[1]/100,mu=a[1]>1;
    let boost=Z.b+((A.tap||A.src!=='開場'&&!A.sneak)?Math.max(0,...Z.weather):0);
@@ -1952,6 +2006,8 @@ function sfDmg(r){
    Z.next.forEach((nx,q)=>{const key=A.i+':'+q;if(nx.pos<A.i+phase(A)*n&&!usedNext.has(key)&&c.a===3){boost+=nx.v;usedNext.add(key)}});
    let kill=0;(Z.kill||[]).forEach(([e,v])=>{if(e==boss)kill+=v});
    const WM=wMulOf(A);
+   const measured=tap?.i===A.i&&A.k===2;
+   if(measured)boost=tap.boost;
    const base=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*a[0]*(a[6]&&a[6]!=dom?.02:1)*boost*(1+(s[4]+kill-(A.sneak?Z.skill:0))/100)*cm*1.5*WM.m;
    const cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm;
    const ae=A.sneak?c.a:(c.a>=1&&c.a<=5?c.a:c.a);
@@ -1966,8 +2022,8 @@ function sfDmg(r){
      act.forEach(m=>{const j=am.indexOf(m);if(m.lim)ampUsed[j]++});
      ampSum+=av;
      const em=sfElemMul(H.el,boss);
-     const raw=base*av*em;if(raw>cap){hc=true;capped=true}
-     let factor=1;for(const [f,limit] of Z.e)if(spent[A.i]<limit)factor+=f;
+     const raw=measured&&!H.extra?tap.unit*WM.m:base*av*em;if(raw>cap){hc=true;capped=true}
+     const factor=exWeight(Z.e,spent[A.i],1);
      spent[A.i]++;if(!H.extra)ex+=(factor-1)/h;
      d+=Math.min(raw,cap)*factor*(O.lv&&c.lv<O.lv?(O.lv<=110?.05:.01):1);
     }
@@ -1975,7 +2031,7 @@ function sfDmg(r){
     sub+=d;hitDesc.push({el:H.el,extra:!!H.extra,d,em:sfElemMul(H.el,boss),amp:ampSum/h,hc});
    }
    total+=sub;
-   parts.push({wm:WM.m,wtags:WM.tags,sneak:!!A.sneak,i:A.i,k:A.k,name:N(c.id),src:A.src,skill:A.sneak?'不意打ち（普攻）':'技能 '+(A.k+1),atk:c.q+s[9],mult:a[0],boost,amp:hitDesc[0]?.amp||1,ex,h,cap,hits:hitDesc,flat:A.flat||0,d:sub});
+   parts.push({calibrated:measured,wm:WM.m,wtags:WM.tags,sneak:!!A.sneak,i:A.i,k:A.k,name:N(c.id),src:A.src,skill:A.sneak?'不意打ち（普攻）':'技能 '+(A.k+1),atk:c.q+s[9],mult:a[0],boost,amp:hitDesc[0]?.amp||1,ex,h,cap,hits:hitDesc,flat:A.flat||0,d:sub});
   }
   // 割合
   const chips=[];
@@ -1988,8 +2044,12 @@ function sfDmg(r){
   cells.forEach(c=>{
    const opening=c.parts.filter(p=>p.sneak||p.src==='開場'&&!fd[p.i].includes(p.k));
    const remaining=sup.map((ops,i)=>ops?.filter(o=>o[0]!=='m'||!o[2]||!opening.some(p=>p.i>i)).map(o=>o[0]==='e'?[...o.slice(0,3),Math.max(0,o[3]-opening.filter(p=>p.i===i).reduce((v,p)=>v+p.h*p.hits.length,0)),...o.slice(4)]:o));
-   const e=tev(T,P,{combo:85,boss:c.boss,bsp:O.bsp,lv:O.lv||0,V:AVO},remaining);
+   const e=tev(T,P,{...O,combo:85,boss:c.boss,V:AVO},remaining);
    let extra=0;const exParts=[];
+   const calibrated=c.parts.find(p=>p.calibrated);
+   if(calibrated&&e.tapDamage&&calibrated.wm!==1){
+    extra+=e.tapDamage*(calibrated.wm-1);exParts.push('碰珠武器 ×'+sfX(calibrated.wm))
+   }
    c.parts.forEach(p=>{const x=p.hits.filter(h=>h.extra).reduce((q,h)=>q+h.d,0);if(x){extra+=x;exParts.push(p.name+' 追加屬性 '+sfFmt(x))}
     if(p.sneak){extra+=p.d;exParts.push(p.name+' 開場偷襲 '+sfFmt(p.d))}
     else if(p.src==='開場'&&!(fd[p.i]||[]).includes(p.k)){const b0=p.hits.filter(h=>!h.extra).reduce((q,h)=>q+h.d,0);extra+=b0;exParts.push(p.name+' 開場'+p.skill+' '+sfFmt(b0))}});
@@ -2003,7 +2063,7 @@ function sfDmg(r){
     const share=unit*unb(p)/denom,add=share*(p.wm-1);
     if(add>0){extra+=add;exParts.push(p.name+' 開場'+p.skill+' 武器 ×'+sfX(p.wm)+' 追加 '+sfFmt(add)+(mine.length>1?'（tev 內該角色傷害按各技能占比拆分，估算）':''))}
    });
-   c.tev=e.tot;c.extra=extra;c.exParts=exParts;c.total=e.tot+extra;c.capped=!!(e.best&&e.best.capped)||c.capped;
+   c.tev=e.tot;c.extra=extra;c.exParts=exParts;c.total=e.tot+extra;c.capped=!!e.best?.capped||opening.some(p=>p.hits.some(h=>h.hc));
   });
  }
  return{cells,mode,W:[...W],turnW:[...turnW],luna,P,nAtk:atks.length};
@@ -2017,15 +2077,15 @@ function sfDmgHtml(r){
   if(c.capped)tags.push('<span class="tg cap">觸頂</span>');
   return '<div class="dc'+(sel===c.boss?' sel':'')+'" data-el="'+c.boss+'" data-raw="'+Math.round(c.total)+'"><div class="el">對'+AT[c.boss]+'</div><div class="dv">'+sfFmt(c.total)+'</div><div class="tgs">'+tags.join('')+'</div>'+(c.chips.length?'<div class="chip">+ 開場 '+c.chips.join('、')+' 割合</div>':'')+'</div>'}).join('')+'</div>';
  const focus=sel||0;
- const rows=D.cells.map(c=>'<div class="dl"><b>對'+AT[c.boss]+'</b>：'+(c.parts.length?c.parts.map(p=>esc(p.name)+' '+p.skill+'（'+p.src+'）＝攻擊 '+sfX(p.atk)+' × 倍率 '+sfX(p.mult)+' × 強化 '+sfX(p.boost)+(p.wm&&p.wm!==1?' × 武器 '+sfX(p.wm):'')+' × 增幅 '+sfX(p.amp)+' × 會心，'+p.h+' 下'+(p.ex>1?' × EX '+sfX(p.ex):'')+'；'+p.hits.map(h=>(h.extra?'追加':'')+AT[h.el]+'屬性'+(h.em==2?'（剋制 ×2）':h.em==.5?'（減半 ×0.5）':'')+' '+sfFmt(h.d)+(h.hc?' 觸頂':'')).join('＋')+(p.flat?'＋魔力追加 '+p.flat:'')+(p.wtags&&p.wtags.length?'［武器：'+p.wtags.map(esc).join('、')+'］':'')).join('　／　'):'這隊在這個打法下沒有會自動造成傷害的攻擊')+(c.chips.length?'　／　另有開場 '+c.chips.join('、')+' 割合削血（不算進上面的固定傷害）':'')+'　＝ <b>'+sfFmt(c.total)+'</b>'+(D.mode===1&&c.tev!=null?'（本檔公式 tev '+sfFmt(c.tev)+(c.extra?' ＋ 補上 '+c.exParts.join('、'):'')+'）':'')+'</div>').join('');
+ const rows=D.cells.map(c=>'<div class="dl"><b>對'+AT[c.boss]+'</b>：'+(c.parts.length?c.parts.map(p=>esc(p.name)+' '+p.skill+'（'+p.src+'）'+(p.calibrated?'以美東美織碰珠實測單段估算，含會心狀態':'＝攻擊 '+sfX(p.atk)+' × 倍率 '+sfX(p.mult)+' × 強化 '+sfX(p.boost)+(p.wm&&p.wm!==1?' × 武器 '+sfX(p.wm):'')+' × 增幅 '+sfX(p.amp)+' × 會心')+'，'+p.h+' 下'+(p.ex>1?' × EX '+sfX(p.ex):'')+'；'+p.hits.map(h=>(h.extra?'追加':'')+AT[h.el]+'屬性'+(h.em==2?'（剋制 ×2）':h.em==.5?'（減半 ×0.5）':'')+' '+sfFmt(h.d)+(h.hc?' 觸頂':'')).join('＋')+(p.flat?'＋魔力追加 '+p.flat:'')+(p.wtags&&p.wtags.length?'［武器：'+p.wtags.map(esc).join('、')+'］':'')).join('　／　'):'這隊在這個打法下沒有會自動造成傷害的攻擊')+(c.chips.length?'　／　另有開場 '+c.chips.join('、')+' 割合削血（不算進上面的固定傷害）':'')+'　＝ <b>'+sfFmt(c.total)+'</b>'+(D.mode===1&&c.tev!=null?'（本檔公式 tev '+sfFmt(c.tev)+(c.extra?' ＋ 補上 '+c.exParts.join('、'):'')+'）':'')+'</div>').join('');
  const wn=D.W.length?'開場天氣：'+D.W.map(w=>AT[w]).join('、'):'開場沒有換天氣';const weatherNote=D.turnW.length?'，進入操作前可能變為'+D.turnW.map(w=>AT[w]).join('、')+'天氣':'';
  const note='<details class="sf-dd"><summary>預估傷害怎麼算（'+(D.mode===0?sfLabel(r)+'，不含排珠或操作結束效果':'1 回合快攻：開場自動效果＋操作開始自動技＋排出的技能，85 連擊')+'）</summary><div class="dl0">'+rows+'<div class="sub">'+wn+weatherNote+'。屬性倍率沿用本檔公式：火→木→水→火，剋制 ×2、被剋 ×0.5；光與闇互相剋制 ×2。'+(D.luna?'真夏のルナ 技1 讓全隊攻擊追加水屬性，追加的水屬性一擊以同一招的傷害另計，並各自套水屬性的剋制。':'')+'部分技能倍率為推估，沒有用開場實測校準。假設滿等／覺醒有效／0防或貫通生效，實戰受敵方防禦・減傷・上限影響。武器本身的攻擊力與追加攻擊、能力卡、連結沒有算進去（與本檔自動配隊公式一致）；但已計入查證過的武器被動／PT 倍率：バイソクン（545）自身技能1威力 1.5 倍（PT 需自訂 10pt，加オート加速 10pt 合計 20pt，上限 25pt；クエスト限定）、ヴァンデミエール（472）技能1（持有 III 為 1.5 倍）、ロンゴミアント（627）第一擊（持有 III 為 1.2 倍）、バビロニアの栄光（480）木屬味方傷害 +2%（持有 I）。0 回合不會裝只在轉珠後作用的變珠／マルチ珠武器，沒有合適武器的格子顯示「自由武器格」。</div></div></details>';
  return '<div class="sf-dh">理論粗估（'+sfLabel(r)+'，對單一敵人）</div>'+strip+note;
 }
 const FM_SRC={'4021':'Altema 實測倍率（altema.jp/elesto/chara/3379）','4022':'Altema 實測倍率（altema.jp/elesto/chara/3379）','5398':'公式 Wiki 數值；技能倍率未標採推估','1869':'Altema 實測倍率（altema.jp/elesto/chara/1229）','5162':'Altema 實測技1/2（altema.jp/elesto/chara/1229）；技3 推估','2829':'Altema 實測技1/2（altema.jp/elesto/chara/1594）','3506':'Altema 實測技1（altema.jp/elesto/chara/1355）'};
 function fmHtml(c){const ch=CM[c.id];if(!ch||ch.i.length<=1)return '';const pen=c.c&&((c.c[0]|c.c[1]|c.c[2]|c.c[3])&1);const maxCap=Math.max(0,...(c.t||[]).map(x=>x?x[5]||0:0));const st='ATK '+c.q+(pen?'・貫通':'')+(maxCap>10?'・上限'+maxCap+'億':'')+(c._fb?'（沿用同系數值）':'');return '<div class="fm-sw" role="group" aria-label="'+esc(N(c.id))+' 型態切換">'+ch.i.map(fid=>{const on=String(fid)===String(c.id);return '<button class="fm-b'+(on?' on':'')+'" data-fm="'+ch.b+','+fid+'" aria-pressed="'+on+'">'+esc(formLbl(ch,fid))+'</button>'}).join('')+'</div><div class="fm-st" title="'+esc(FM_SRC[c.id]||'公式 Wiki 數值／未標倍率採本檔推估')+'">'+esc(st)+'</div>'}
-function aDmgBar(r){const e=r.e,b=e.best;const capTxt=b?(b.capped?'<span class="tg cap">觸頂</span>':'上限 +'+Math.round(e.cap)+'%'):'';const mainTxt=b?esc(N(r.T[b.i].id))+' 技'+(b.k+1)+'（'+b.h+'下）':'無攻擊技';return '<div class="a-dmg" data-raw="'+Math.round(e.tot)+'"><div class="ad-m"><span class="ad-l">單輪估算¹</span><b class="ad-v">'+sfFmt(e.tot)+'</b>'+capTxt+'</div><div class="ad-s">¹ 未含 MP 成長，非五回合總傷<br>主攻 '+mainTxt+'　｜　強化 ×'+sfX(e.b)+'　｜　增幅 ×'+sfX(e.amp)+'　｜　會心 +'+(e.cr+5)+'%</div></div>'}
-function recalcNormalTeam(r){const O={a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,combo:85,lv:AQ.lv,cp:AQ.bc.has('cp'),cn:crn(AQ.bc),na:AQ.bc.has('na')?1:0,V:AVO};let bestP=r.P,bestTot=-1;const pre=tev(r.T,r.P,O),sup=r.as.map((j,i)=>sfAssistOps(j,{...r.T[i],a:pre.at[i]},pre.dom,O));for(const p of tops(r.T)){const ev=tev(r.T,p,O,sup);if(ev.tot>bestTot){bestTot=ev.tot;bestP=p}}r.P=bestP||r.P;r.e=tev(r.T,r.P,O,sup);r.miss=(r.O||[]).filter(c=>c[0]=='cp'?r.e.mh<10:CRN[c[0]]?r.e.cr+5<CRN[c[0]]:!r.by[c[0]]&&!cov(r.e,r.e.bits,c))}
+function aDmgBar(r){const e=r.e,b=e.best;const capTxt=b?(b.capped?'<span class="tg cap">觸頂</span>':'上限 +'+Math.round(e.cap)+'%'):'';const mainTxt=b?esc(N(r.T[b.i].id))+' 技'+(b.k+1)+'（'+b.h+'下）':'無攻擊技';return '<div class="a-dmg" data-raw="'+Math.round(e.tot)+'"><div class="ad-m"><span class="ad-l">單輪估算¹</span><b class="ad-v">'+sfFmt(e.tot)+'</b>'+capTxt+'</div><div class="ad-s">¹ 未含 MP 成長，非五回合總傷'+(e.tapDamage?'<br>含碰珠實測推估 '+sfFmt(e.tapDamage)+'，已扣除用過的 EX 次數':'')+'<br>主攻 '+mainTxt+'　｜　強化 ×'+sfX(e.b)+'　｜　增幅 ×'+sfX(e.amp)+'　｜　會心 +'+(e.cr+5)+'%</div></div>'}
+function recalcNormalTeam(r){const O={...Battle.config(),a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,combo:85,lv:AQ.lv,cp:AQ.bc.has('cp'),cn:crn(AQ.bc),na:AQ.bc.has('na')?1:0,V:AVO};let bestP=r.P,bestTot=-1;const pre=tev(r.T,r.P,O),sup=r.as.map((j,i)=>sfAssistOps(j,{...r.T[i],a:pre.at[i]},pre.dom,O));for(const p of tops(r.T)){const ev=tev(r.T,p,O,sup);if(ev.tot>bestTot){bestTot=ev.tot;bestP=p}}r.P=bestP||r.P;r.e=tev(r.T,r.P,O,sup);r.miss=(r.O||[]).filter(c=>c[0]=='cp'?r.e.mh<10:CRN[c[0]]?r.e.cr+5<CRN[c[0]]:!r.by[c[0]]&&!cov(r.e,r.e.bits,c))}
 function recalcSfTeam(r){const O=r.O,T=r.T;r.M=T[T.length-1];const M=r.M;let penSrc='';if(O.sfMode===0){if(sfHas(M.id,'penOpen'))penSrc='主攻開場貫通（'+N(M.id)+'）';else if(r.as.includes('4870'))penSrc='輔助貫通（おばけボーグ 4870）'}else{if(sfHas(M.id,'penOpen')||sfHas(M.id,'penSkill'))penSrc='主攻技能貫通（'+N(M.id)+'）';else if(r.as.includes('4870'))penSrc='輔助貫通（おばけボーグ 4870）';else if(r.ws[T.length-1].some(x=>x[0]==='811'||x[0]==='154'))penSrc='武器貫通（'+W[r.ws[T.length-1].find(x=>x[0]==='811'||x[0]==='154')[0]].n+'）'}r.penSrc=penSrc;const warns=[];if(O.sfMode===0&&!SF_OPEN[M.id])warns.push('目前切換的 <b>'+esc(N(M.id))+'</b> 沒有 0 回合開場攻擊，此型態無法在 0 回合先制出手。');if(O.sfPen===1&&!penSrc)warns.push('目前切換的 <b>'+esc(N(M.id))+'</b> 在此打法下沒有貫通來源。');const needAw=T.filter(c=>SF[c.id]?.unlock===1||CombatRules.m[c.id]?.openUnlock===1||(!O.strict&&(SF[c.id]?.unlockTap===1||CombatRules.m[c.id]?.tapUnlock===1))).map(c=>N(c.id));const needEx=T.filter(c=>SF[c.id]?.unlock===2||CombatRules.m[c.id]?.openUnlock===2||(!O.strict&&CombatRules.m[c.id]?.tapUnlock===2)||(O.sfStage===2&&SF[c.id]?.exStage===2)).map(c=>N(c.id));if(needAw.length)warns.push(needAw.join('、')+' 的開場效果需要先<b>覺醒</b>，請確認遊戲內已覺醒。');if(needEx.length)warns.push(needEx.join('、')+' 的相關效果需要先解放 <b>EX</b>，請確認遊戲內已解放。');const twUnits=T.filter(c=>SF[c.id]?.turnWeather&&O.strict).map(c=>N(c.id));if(twUnits.length)warns.push(twUnits.join('、')+' 的換天氣在「ターン開始時」，趕不上 0 回合開場攻擊。');if(O.sfMode===0&&SF[M.id]?.tgt==='one')warns.push('主攻 '+N(M.id)+' 的開場攻擊為<b>單體</b>，遇多敵波次會清不完，建議改用 1 回合快攻或全屬性混搭。');r.warns=warns}
 function switchFormLive(baseId,formId){const ch=CB[baseId];if(!ch||!ch.i.map(String).includes(String(formId)))return;const sy=window.scrollY;OD.forms[baseId]=String(formId);if(ch.o)OD.c[baseId]=String(formId);try{localStorage.setItem('elest_own',JSON.stringify(OD))}catch(e){oOK=false}oApply(true);_fbNotifySave('form');const ar=$('#ar');const openIdx=ar?[...ar.querySelectorAll('details')].map((d,idx)=>d.open?idx:-1).filter(x=>x>=0):[];if(AQ.m===2&&AQ.res&&Array.isArray(AQ.res.teams)){AQ.res.teams.forEach(r=>{let hit=false;r.T.forEach((c,i)=>{if(c.row===baseId){const ne=poolEntry(ch,formId,AQ.all);if(ne){r.T[i]=ne;hit=true}}});if(hit)recalcSfTeam(r)});if(ar){sfRankTeams(AQ.res.teams);ar.innerHTML=sfResultHtml(AQ.res)}}else if(AQ.m===0&&Array.isArray(AQ.res)){AQ.res.forEach(r=>{let hit=false;r.T.forEach((c,i)=>{if(c.row===baseId){const ne=poolEntry(ch,formId,AQ.all);if(ne){r.T[i]=ne;hit=true}}});if(hit)recalcNormalTeam(r)});if(ar)ar.innerHTML=AQ.res.map(aCard).join('')}if(ar&&openIdx.length){const ds=ar.querySelectorAll('details');openIdx.forEach(idx=>{if(ds[idx])ds[idx].open=true})}window.scrollTo(0,sy)}
 function sfCard(r,k){
@@ -2622,7 +2682,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=harvest1"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=tap1227"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
