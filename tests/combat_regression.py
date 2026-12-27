@@ -21,6 +21,9 @@ print(t.evaluate("""()=>{
  const ok=(x,m)=>{if(!x)throw Error(m)},near=(x,y)=>Math.abs(x-y)<1e-6;
  const roster=pool(),team=ids=>ids.map(j=>roster.find(c=>c.id===j));
  const T=team(['5987','5988','5919','5832']), D=team(['5917','5920','5986','4022']);
+ const coverage=teamCoverage(false);
+ ok(coverage.forms.length===inventory.filter(c=>c.o).length&&coverage.forms.length-coverage.missing.length===roster.length,"coverage");
+ ok(teamCoverageHtml().includes("主隊可試算 "+roster.length),"coverage UI");
  const O={boss:2,mp:2,bc:[],V:AVO,combo:85};
  const fast=(T,opt,as=[],ws=T.map(()=>[]))=>sfDmg({T,as,ws,O:{...O,sfMode:0,...opt}}).cells[1].total;
  for(const [id,expected] of [['5522',11],['5572',13.5],['5987',11],['5988',11]]){
