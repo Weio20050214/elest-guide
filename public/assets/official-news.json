@@ -25,11 +25,11 @@
       ],
       "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-27T13:40:00+08:00",
+      "checkedAt": "2026-12-27T21:10:17+08:00",
       "lastSweepAt": "2026-12-27T09:49:21+08:00",
-      "newestAt": "2026-12-27T12:00:02+08:00",
+      "newestAt": "2026-12-27T19:08:44+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 285,
+      "count": 269,
       "preserved": false,
       "attempts": [
         {
@@ -45,14 +45,14 @@
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 4,
             "404": 1
           },
-          "items": 1
+          "items": 4
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-27T13:40:00+08:00"
+      "lastSuccessAt": "2026-12-27T21:10:17+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -240,6 +240,27 @@
   "items": [
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137143639704756331",
+      "title": "／ 📺明日 12/28(月) 20:00〜 2026年最後のエレスト公式生放送📢 ＼ 超大感謝祭の未公開情報に加えて、1月のイベント詳細も発表す",
+      "date": "2026-12-27T19:08:44+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137126343553036636",
+      "title": "本日20時から！#エレスト宣伝大使 のVTuber武良崎ゆき(@Yuki_Murasakii)さんが #エレスト のゲーム配信を行うよ✨ 今日の",
+      "date": "2026-12-27T18:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137111250643632460",
+      "title": "／ 「新・精霊祭」まもなく終了！ #エレスト ＼ アリーナで活躍するモンスターをGETするチャンス🎵 この機会をお見逃しなく👀✨ ⏰12/28(",
+      "date": "2026-12-27T17:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2137035752022176015",
       "title": "#エレスト × #青ブタ ✨おひとり様1回限定✨ コラボ限定「★6 サンタクロース 岩見沢寧々」キャラ＆武器パック キャラパックでは最初から強化",
       "date": "2026-12-27T12:00:02+08:00",
@@ -264,6 +285,13 @@
       "url": "https://x.com/elementalstory/status/2136750113082978337",
       "title": "／ 「クロスロワイヤル応援召喚」まもなく終了 ⚔️10連2回目までは200クリスタル！ ⚔️10連3回目は「★3 ウェディングボーグ」の交換券G",
       "date": "2026-12-26T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2136673608252432434",
+      "title": "#エレスト × #青ブタ 【コラボ召喚B】では 「★6 ディアフレンド 美東美織」 「★6 ナイチンゲール 赤城郁実」 「★6 おるすばん妹 梓",
+      "date": "2026-12-26T12:01:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
@@ -2211,146 +2239,6 @@
       "url": "https://x.com/elementalstory/status/2126308331656782183",
       "title": "次回のエレスト公式生放送vol.161は… 12月末頃に放送予定！ 次回の生放送もお楽しみに🎵#エレスト",
       "date": "2026-11-27T21:33:05+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126294038634758501",
-      "title": "＼🎫お得なWEBストア情報 #エレスト🎫／ WEBストアでは継続クリスタルパックがさらにお得に買えるよ✨ WEBストアはPayPay、paidy",
-      "date": "2026-11-27T20:36:18+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126293875195326539",
-      "title": "＼📣チームイベント予告 #エレスト📣／ 12月は「クロスロワイヤル」の開催が決定🎵",
-      "date": "2026-11-27T20:35:39+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126293721826361361",
-      "title": "＼📣エレスト超大感謝祭2027 #エレスト📣／ エレストAndroid版リリース12周年記念✨ 前夜祭、第１弾、第２弾、後夜祭と怒涛の４連弾で開",
-      "date": "2026-11-27T20:35:02+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126290266990755962",
-      "title": "＼📣Xmasキャンペーン2026情報 #エレスト📣／ 毎日無料アビリティカード10連召喚を開催！ さらにプレイヤーEXPが２倍になるキャンペーン",
-      "date": "2026-11-27T20:21:18+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126290014606860349",
-      "title": "＼📣Xmasキャンペーン2026情報 #エレスト📣／ 12/9(水) 0:00～クリスマスの12/25(金)までログインすると毎日クリスタルをプ",
-      "date": "2026-11-27T20:20:18+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126289855382782368",
-      "title": "＼📣新たなキャンペーン情報 #エレスト📣／ 「Xmasキャンペーン2026」開催！",
-      "date": "2026-11-27T20:19:40+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126288972003565920",
-      "title": "＼📣新たな真究極モンスター情報 #エレスト📣／ 「★5 真究極アラジン」が登場✨",
-      "date": "2026-11-27T20:16:10+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126288766218407974",
-      "title": "＼📣新たな究極融合モンスター情報 #エレスト📣／ 「★6 究極聖夜のイーディス」「★6 究極聖夜のロリーナ」が登場✨",
-      "date": "2026-11-27T20:15:21+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126286158015725993",
-      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 トナカイメイジー」",
-      "date": "2026-11-27T20:04:59+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126284429907898537",
-      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 星降る童話のグリム」",
-      "date": "2026-11-27T19:58:07+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126282936957997297",
-      "title": "🟡新たな流星祭モンスター情報 #エレスト🟡 「★6 星飾りのラプンツェル」",
-      "date": "2026-11-27T19:52:11+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126280734398910733",
-      "title": "🟣新たな流星祭モンスター情報 #エレスト🟣 「★6 聖菓のヘンゼル＆グレーテル」",
-      "date": "2026-11-27T19:43:26+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126279023051612387",
-      "title": "🔵新たな流星祭モンスター情報 #エレスト🔵 「★6 聖夜の仲間たち・S・ドロシー」",
-      "date": "2026-11-27T19:36:38+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126278843573117102",
-      "title": "🔵新たな流星祭モンスター情報 #エレスト🔵 「★5 幻奏のパイドパイパー」",
-      "date": "2026-11-27T19:35:55+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126275555171713125",
-      "title": "＼📣新たなイベントキャンペーン情報 #エレスト📣／ クリスタルが合計100個GETできるイベント開催記念ログインボーナスや、豪華育成アイテムが手",
-      "date": "2026-11-27T19:22:51+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126275307116326973",
-      "title": "＼✨新イベント情報② #エレスト✨／ イベントステージを進めてグランバトルに挑戦！ 「★6 聖奏のブレーメン」や 育成アイテムをGETしよう",
-      "date": "2026-11-27T19:21:52+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126273738190754155",
-      "title": "＼✨新イベント情報① #エレスト✨／ 「聖夜を告げる童話協奏曲（ホーリーナイト・グリムコンチェルト）」開催！",
-      "date": "2026-11-27T19:15:38+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126272416615997737",
-      "title": "長野エレスト宣伝大使VTuber かしこまりさん 岡山エレスト宣伝大使VTuber 姉崎ユキミさん 今月ついにゲーム内に実装された、超HOTな宣",
-      "date": "2026-11-27T19:10:23+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126271178415485357",
-      "title": "『 Studio Z公式 #エレスト 生放送 vol.160 』 🎥放送開始！ Xでもリアルタイムで情報発信をしていくよ✨",
-      "date": "2026-11-27T19:05:27+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126269790436372784",
-      "title": "Studio Z公式エレスト公式生放送 vol.160",
-      "date": "2026-11-27T18:59:56+08:00",
       "verifiedBy": "x-oembed"
     },
     {
