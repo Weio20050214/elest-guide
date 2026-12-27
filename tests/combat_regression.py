@@ -57,4 +57,41 @@ print(t.evaluate("""()=>{
  return {checked}
 }"""))
 assert not errs,errs
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const checked=pool(false).filter(c=>c.checkedSkills);
+ ok(checked.some(c=>c.id==='327'),'reviewed current form is in the roster');
+ ok(teamCoverage(false).missing.includes('744'),'unconfirmed current form remains excluded');
+ for(const unit of checked){
+  ok(unit.checkedSkills.sources.length>0&&unit.h.length===3,'source and shape '+unit.id);
+  for(const mp of [1,2]){
+   const options={mp,boss:0,bc:[],V:AVO};
+   const normal=tev([unit],unit.h[2],options);
+   ok(Number.isFinite(normal.tot)&&normal.tot>=0,'quest estimate '+unit.id+' '+mp);
+   const speed=sfDmg({T:[unit],as:[null],ws:[[]],O:{...options,sfMode:1}});
+   ok(speed.cells.length===5&&speed.cells.every(c=>Number.isFinite(c.total)&&c.total>=0),'speed estimate '+unit.id+' '+mp);
+  }
+ }
+ const surt=checked.find(c=>c.id==='327'), bismarck=checked.find(c=>c.id==='1131');
+ const damage=fullHP=>tev([surt],surt.h[2],{fullHP}).tot;
+ ok(damage(1)>0&&Math.abs(damage(1)/damage(0)-1.3)<1e-9,'Surt attack at full HP');
+ ok(tev([bismarck],bismarck.h[2],{combo:3}).hitCount===3,'Bismarck uses actual combo count');
+ ok(tev([bismarck],bismarck.h[2],{combo:20}).hitCount===8,'Bismarck stops at 8 hits');
+ ok(chBody(CM['327']).includes('16 倍'),'reviewed skill in the character guide');
+ const pins=['327','1182','1615','2379'];
+ const hasPins=teams=>teams.some(r=>r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0});
+  await aRun();
+  ok(AQ.O.mp===mp&&hasPins(AQ.res||[]),'quest team uses four reviewed forms, MP mode '+mp+' '+AQ.msg);
+ }
+ Object.assign(AQ,{m:2,sfMode:1});
+ await aRun();
+ ok(hasPins(AQ.res.teams),'one-turn speed team uses four reviewed forms '+AQ.msg);
+ Object.assign(AQ,{sfMode:2});
+ await aRun();
+ ok(!AQ.res.teams.length,'no invented opening attacks for these reviewed forms');
+ return {reviewedForms:checked.length, reviewedTeamModes:3};
+}"""))
+assert not errs,errs
 b.close()

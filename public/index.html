@@ -686,6 +686,15 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
  if(c.tm)h+=`<h3>實戰配隊（採用 ${c.tm.n} 隊、${c.tm.u} 位玩家，傷害中位數 ${c.tm.med}）</h3>${c.tm.pp.length?`<p>常見隊友：${c.tm.pp.map(([m,n])=>`${cl(m)} ${n} 次`).join('、')}</p>`:''}${c.tm.b.map(team).join('')}`;
  else if(c.inf)h+=`<h3>推論配隊（沒有合格的實戰隊伍，無傷害數據）</h3><div class="grid">${c.inf.map(m=>`<div class="it">${mi(m)}${cl(m)}</div>`).join('')}</div>`;
  if(big)h+=c.sk.map(([i,s,a])=>`<h3>技能：${esc(N(i))}</h3>${[...s,...a].map(([n,z,j])=>`<div class="sk"><b>${esc(n)}</b><br>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></div>`).join('')}`).join('');
+ for(const i of c.i){
+  const unit=DB.AU[i],checked=unit?.checkedSkills;if(!checked)continue;
+  const skills=checked.names.map((name,k)=>{
+   const attack=unit.t[k];
+   const multiplier=attack?`${attack[0]} 倍${attack[3]<0?`／段，依連擊數最多 ${attack[4]} 段`:attack[1]>1?`／段，共 ${attack[1]} 段`:''}`:'支援技能';
+   return `<li>${esc(name)}　${multiplier}</li>`;
+  }).join('');
+  h+=`<details class="box"><summary>試算技能 · ${esc(N(i))}</summary><ul>${skills}</ul>${checked.note?`<p>${esc(checked.note)}</p>`:''}<p>${src(checked.sources)}</p></details>`;
+ }
  if(c.e?.length)h+=`<h3>評分依據</h3><ul>${c.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  if(c.b!='c1')h+=`<p>${c.i.map(i=>`<a href="https://elementalstory.com/monster_${i}/" target="_blank" rel="noopener">官方 Wiki：${esc(N(i))}</a>`).join('　')}</p>`;return h}
 const chHead=c=>`${mi(c.b)}<div><div class="row"><span class="nm">${esc(N(c.b))}</span>${at(c.a)}<span class="sub">★${c.r}${SP[c.sp]?' '+SP[c.sp]:''}</span>${c.o?`<span class="g o">持有${c.o!=c.b?'：目前 '+esc(N(c.o)):''}</span>`:''}${c.buff?`<span class="g bf" title="${esc(c.buff)}">實機上修</span>`:''}${c.au==2?'<span class="g">適合オート</span>':''}${c.ar?`<span class="g">競技場榜 ${c.ar}</span>`:''}${['collab'].includes(c.q.k)?'<span class="g w">現在拿不到</span>':''}<button type="button" class="owb${c.o?' on':''}" data-tog="c,${esc(c.b)}" title="切換持有狀態">${c.o?'✓ 已持有':'＋ 持有'}</button></div><div class="row">${c.f.map(([i,n,s,t,k])=>s===0&&!k?`<span class="g">未評分</span>`:`${T(t)}<span class="sub">${c.f.length>1?esc(n)+' ':''}${s} 分${k?'':'（推估）'}</span>`).join('')}</div>${c.xr?`<div class="xr">${xs(c).slice(0,3).map(x=>`<span>${esc(x[1])} <b>${esc(x[2])}</b></span>`).join('')}</div>`:''}<div class="sub">${esc(c.s.slice(0,2).join('；'))}</div></div>`;
@@ -1062,6 +1071,7 @@ return {rules,get,choose,combo,info,guide}
 // EX 上限以追擊段數計，1 表示首次攻擊的一整批。末批可只剩部分段數。
 function exPack(o){return [o[1]*o[2]/100,o[3]===1?1:o[3]/Math.max(1,o[2]),o[2]]}
 function combatOps(c,T,O){
+ if(c.fullHpAttack&&O.fullHP)return [...c.b,['s',10,c.fullHpAttack,0,0]];
  if(c.id==='5917')return c.b.map(o=>o[0]==='s'&&o[1]===4&&o[2]===125?['s',4,25*Math.min(30,Math.max(0,O.pieces??5)),1,0]:o);
  if(c.id==='5988'&&T.length!==4)return c.b.filter(o=>!(o[0]==='s'&&o[1]===9&&o[3]==='A3'));
  return c.b
@@ -1563,6 +1573,7 @@ const SF={
  '5782':{role:['penSkill'],tgt:'one',unlock:0,desc:'技3 單體貫通（需轉珠，限 1 回合快攻）'},
  '5916':{role:['penSkill'],tgt:'all',unlock:0,desc:'技2・技3 全體貫通（需轉珠，限 1 回合快攻）'},
  '1119':{role:['drop'],unlock:0,desc:'機率多拿掉落報酬（GB 無效；闇屬可兼任リベル載體）'},
+ '1128':{role:['drop'],unlock:0,desc:'覺醒後有機率多拿掉落報酬（GB 無效）'},
  '1237':{role:['drop'],unlock:0,desc:'機率多拿掉落報酬（GB 無效）'},
  '5698':{role:['drop'],unlock:0,desc:'機率多拿掉落報酬（GB 無效）'}
 };
@@ -1802,10 +1813,12 @@ function sfBuild(){
   const aoe=mains.filter(c=>SF[c.id]?.tgt==='all'||CombatRules.m[c.id]?.aoe?.some(k=>autoTap(c).includes(k)));
   if(aoe.length&&!O.pin.length)mains=aoe;
  }else{
+  const reviewed=L.filter(c=>elemOk(c)&&c.checkedSkills&&c.t.some(Boolean));
   mains=L.filter(c=>elemOk(c)&&(sfHas(c.id,'tap')||sfHas(c.id,'atk')||sfHas(c.id,'penSkill')||c.sc>=90));
-  if(O.sfPen===1&&!has4870)mains=mains.filter(c=>sfHas(c.id,'penOpen')||sfHas(c.id,'penSkill')||canPenW(c));
+  const canPen=c=>O.sfPen!==1||has4870||sfHas(c.id,'penOpen')||sfHas(c.id,'penSkill')||canPenW(c);
+  mains=mains.filter(canPen);
   mains.sort((a,b)=>((sfHas(b.id,'tap')?3:sfHas(b.id,'penOpen')?2.5:sfHas(b.id,'atk')&&SF[b.id].tgt==='all'?2:sfHas(b.id,'penSkill')?1.8:0)-(sfHas(a.id,'tap')?3:sfHas(a.id,'penOpen')?2.5:sfHas(a.id,'atk')&&SF[a.id].tgt==='all'?2:sfHas(a.id,'penSkill')?1.8:0))||(b.sc-a.sc));
-  mains=mains.slice(0,12);
+  mains=[...new Set([...mains.slice(0,12),...reviewed.filter(canPen)])];
  }
  const banners=[];
  if(O.sfWave===1)banners.push({t:'i',h:'南瓜的 10 回合從戰鬥開始計算，換波不重置。以下估算為首波。'});
@@ -2179,7 +2192,7 @@ function teamCoverageHtml(){
 function auto(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${AQ[k]==v?'on':''}" data-aq="${k},${v}" aria-pressed="${AQ[k]==v}">${n}</button>`).join('');const at5=[[1,'火'],[2,'水'],[3,'木'],[4,'光'],[5,'闇']];
 const sfFlt=`<div><span>打法</span>${g('sfMode',[[0,'不轉珠（含操作開始）'],[3,'搶在敵方效果前（アビス）'],[2,'純先制（不碰盤面）'],[1,'1 回合快攻（轉珠）']])}</div><div><span>波數</span>${g('sfWave',[[0,'單波'],[1,'多波']])}</div><div><span>貫通</span>${g('sfPen',[[0,'不需要'],[1,'必帶貫通']])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全屬性混搭']].concat(at5))}</div><div><span>敵人屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>刷法偏好</span>${g('sfPref',[[0,'火力優先'],[1,'加速'],[2,'掉落率優先']])}</div><div><span>關卡類型</span>${g('sfStage',[[0,'一般／試練'],[1,'グランバトル'],[2,'天上界']])}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`;
 return `<h2>自動配隊</h2>${AQ.stageLabel&&AQ.m===0?`<div class="box"><b>${esc(AQ.stageLabel)}</b><p>依帶入條件試算，請核對關卡限制與角色等級。</p><button class="ch" data-return-stage>返回關卡攻略</button> <button class="ch" data-clear-stage>清除關卡條件</button></div>`:''}<button type="button" data-coach>✧　我現在該做什麼？　›</button>${guideChoice()}<p>預設使用持有清單，變更後請重新配隊。</p>${teamCoverageHtml()}
-<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>滿血限定武器被動</span>${g('fullHP',[[0,'不假設滿血'],[1,'出手時滿血']])}</div></details>`}<div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
+<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>滿血限定角色／武器效果</span>${g('fullHP',[[0,'不假設滿血'],[1,'出手時滿血']])}</div></details>`}<div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
 ${AQ.pin.length?`<p>一定要放：${AQ.pin.map(i=>`<button class="ch on" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}${AQ.out.length?`<p>不要放：${AQ.out.map(i=>`<button class="ch" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}
 <p><button class="go" data-as>${AQ.run?'停止':'開始配隊'}</button>${AQ.run||AQ.m?'':' <button class="ch" data-rt>8 種族各配一隊</button>'} <span id="am" class="sub" role="status">${esc(AQ.msg)}</span></p>
 ${Battle.coverage()}<div id="ar">${(AQ.rc.size||AQ.rx.size||AQ.rt)&&!AQ.m?'<p class="sub">種族限制只套用在四隻隊員。輔助怪獸算不算在內沒查到，進場前看關卡說明。各區規則看「關卡攻略」的天上界。限定種族時人選少，會放寬到同種族的其他屬性，傷害的比重也調高一倍。</p>'+rcX():''}${AQ.res?(AQ.m===2?sfResultHtml(AQ.res):(AQ.res.map(AQ.m===1?rCard:aCard).join('')||'<p>這些條件配不出隊伍。少固定一隻，或把隊伍屬性改成全部。</p>')):''}</div>${AQ.res&&!AQ.m&&AQ.res.length&&!AQ.all&&!AQ.rt?gHtml():''}
