@@ -421,7 +421,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
 <script src="/assets/db.v9.js"></script>
 <script src="/assets/roster.v1.js"></script>
-<script src="/assets/assist-unlock.v1.js"></script>
+<script src="/assets/assist-unlock.v1.js?v=pumpkin2"></script>
 <script src="/assets/combat-rules.v3.js"></script>
 <script>
 const $=s=>document.querySelector(s),AT={1:'火',2:'水',3:'木',4:'光',5:'闇',9:'無'},SX={0:'無性別',1:'男性',2:'女性',3:'不明'},SP={1:'ビースト',2:'スピリット',3:'ドラゴン',4:'デビル',5:'ゴッド',6:'ヒューマン',7:'マシン',9:'巨人'};
@@ -925,7 +925,7 @@ k5081:['大戰開場／珠連擊後','各色初始上限與上限極限各 +15�
 4908:['回合末','單體火攻並破壞 1 個核心，未提供攻擊倍率'],
 5385:['轉珠','連擊 +2'],
 5109:['常駐','自身對惡魔 +75%，神族改為 +100% 並全隊防綁'],
-5626:['戰鬥開始','前 10 回合全隊攻擊強化可疊加，暫估強化倍率加 2.5，待實測'],
+5626:['戰鬥開始','前 10 回合全隊攻擊強化可疊加，單裝實測 ×2。與皐月れもん同裝時，木屬實測約 ×2.34'],
 5386:['回合末','光珠越多，全隊回復越多'],
 5387:['異常珠攻擊','25% 防毒、麻痺、混亂珠，非保證'],
 4910:['常駐','木屬隊員傷害 +17%，可疊加，受單擊上限限制'],
@@ -961,6 +961,8 @@ k5081:['大戰開場／珠連擊後','各色初始上限與上限極限各 +15�
 5410:['異常珠攻擊','50% 防麻痺珠，非保證']
 };
 for(const j in rules)DB.AS[j]??=[['',[],0,0,0]];
+// Inugami A/B 2884 → 5768. Add 1 to the base of 1 in the stackable boost group.
+DB.AS['5626']=[['',[['b',1,1,0,0,0,0,1]],0,4.8,0]];
 DB.AS['4910']=[['',[['s',4,17,'a3',0]],0,0,0]];
 DB.AS['4912']=[['',[['s',9,222,0,0]],0,0,0]];
 DB.AS['5919']=[['a3',[],0,0,0]];
@@ -1043,11 +1045,12 @@ function choose(T,O,at,d,locked,measure,by={}){
  }
  return arr
 }
+function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。其他攻擊強化沿用同類加算，尚未個別驗證。</p>'}
 function info(as){
  const rows=as.map((j,i)=>rules[j]?'<li>第 '+(i+1)+' 格 · '+esc(N(j))+' ｜ '+rules[j].join(' · ')+'</li>':'').join('');
- return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害，南瓜採暫估值。</div></details>':''
+ return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.includes('5626')?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
 }
-function guide(){const owned=new Set(asl());return '<details class="c"><summary>46 隻輔助的時機與限制</summary><div class="bd">'+Object.entries(rules).map(([j,x])=>'<p><b>'+esc(N(j))+'</b> '+(owned.has(j)?'可用':'未持有或未解鎖')+' · '+x.join(' · ')+'</p>').join('')+'</div></details>'}
+function guide(){const owned=new Set(asl());return '<details class="c"><summary>46 隻輔助的時機與限制</summary><div class="bd">'+pumpkinTest()+Object.entries(rules).map(([j,x])=>'<p><b>'+esc(N(j))+'</b> '+(owned.has(j)?'可用':'未持有或未解鎖')+' · '+x.join(' · ')+'</p>').join('')+'</div></details>'}
 return {rules,get,choose,combo,info,guide}
 })();
 
@@ -2616,7 +2619,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=assist46"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=pumpkin2"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>

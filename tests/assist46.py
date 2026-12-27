@@ -39,7 +39,13 @@ print(t.evaluate("""async()=>{
  const T=pool(0).filter(c=>c.a===3&&c.id!=='4910').slice(-4),O={boss:2,combo:85,bc:[],V:AVO};
  const P=tops(T).filter(p=>tev(T,p,O).tot>0&&!tev(T,p,O).best.capped).sort((a,b)=>tev(T,b,O).tot-tev(T,a,O).tot)[0];
  const ratios=[[],['5626'],['4910'],['5626','4910']].map(list=>tev(T,P,O,list.map((j,i)=>sfAssistOps(j,T[i],3))).tot);
- ok(ratios[3]>Math.max(...ratios.slice(0,3))&&Math.abs(ratios[3]/ratios[2]-3.5)<1e-6,'stack');
+ ok(ratios[3]>Math.max(...ratios.slice(0,3))&&Math.abs(ratios[3]/ratios[2]-2)<1e-6,'stack');
+ const sample=[2884,5768,3374,6751],wood={...T[0],a:3,b:[],o:[],f:0,v:0,l:null,k:[[],[],[]],h:['00102030','0010203040','001020304050'],t:[[1,1,0,0,0,9.99,0],null,null]};
+ for(const [i,list] of [[],['5626'],['4910'],['5626','4910']].entries()){
+  const estimate=tev([wood],wood.h[0],{...O,boss:0},[list.flatMap(j=>sfAssistOps(j,wood,3))]);
+  const base=tev([wood],wood.h[0],{...O,boss:0});
+  ok(Math.abs(estimate.tot/base.tot*sample[0]-sample[i])<3,'measured damage '+i)
+ }
  const pick=equip(T,P,{...O,mp:2,xa:new Set(['5626'])});ok(!pick.as.includes('5626')&&!pick.as.includes('k5081'),'exclusions');
  await Battle.load();
  const selections=[];
