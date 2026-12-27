@@ -346,5 +346,74 @@ print(t.evaluate("""async()=>{
  }
  return {fifthBatchTeamModes:3, coverage:byId.size};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const roster=new Map(pool(false).map(c=>[c.id,c]));
+ const pick=id=>roster.get(id);
+ const O={boss:2,bc:[],V:AVO};
+ const speed=(T,pattern,options)=>sfDmg({T,pattern,probe:true,ws:T.map(()=>[]),as:T.map(()=>null),
+  O:{...O,...options,sfMode:options.sfMode??1}}).cells.find(cell=>cell.boss===O.boss);
+ const steel=pick('4377'),aqua=pick('3655'),wheel=pick('3519'),blade=pick('1009');
+ const marks=pick('4206'),arkhe=pick('3980'),oath=pick('3005'),zhang=pick('3007'),fixed=pick('5971');
+ const steelHit={...pick('106'),p:7,a:5,b:[],h:[steel.h[2],'','']};
+ const blank={...steel,k:[[],[],[]]};
+ const byOath=pick('2997');
+ const nonMember={...pick('106'),a:3,b:[],h:[oath.h[0],'','']};
+ const oneShape=(c,h)=>({...c,b:[],h:[h,'','']});
+ for(const mp of [1,2]){
+  const opts={...O,mp};
+  for(const size of [9,10]){
+   const scale=mp===1&&size===10?4:1;
+   const input={...opts,multiPieces:size};
+   ok(near(skillPower(aqua,2,input),5.85*scale),'Kishar threshold only uses MP');
+   ok(near(speed([aqua],aqua.h[2],input).parts[0].mult,5.85*scale),'Kishar speed estimate uses MP threshold');
+  }
+  const wheelOptions={...opts,extraPieces:4,multiPieces:5};
+  const expected=3.25+.6*4+(mp===1?.5*5:0);
+  ok(near(skillPower(wheel,1,wheelOptions),expected),'Arianrhod models extra fire pieces and MP independently');
+  ok(near(speed([wheel],wheel.h[1],wheelOptions).parts[0].mult,expected),'Arianrhod speed estimate uses current coefficients');
+  const multiplierOptions={...opts,extraPieces:5};
+  const base=tev([blank,steelHit],steel.h[2],multiplierOptions).dm[1];
+  ok(near(tev([steel,steelHit],steel.h[2],multiplierOptions).dm[1]/base,3.1),'Archimedes scales the machine ally next attack');
+  ok(near(speed([steel,steelHit],steel.h[2],multiplierOptions).total/speed([blank,steelHit],steel.h[2],multiplierOptions).total,3.1),'machine boost in speed mode');
+  const fixedStart=tev([fixed],'',opts);
+  ok(fixedStart.tot===4861&&fixedStart.hitCount===1,'fixed damage appears without a puzzle');
+  ok(speed([fixed],null,{...opts,sfMode:0,strict:true}).total===4861,'strict speed uses true 0-turn fixed attack');
+  ok(speed([fixed],fixed.h[0],opts).total===9722,'fixed opening and matching puzzle each count once');
+  ok(tev([fixed],fixed.h[0],{...opts,opened:true}).tot===4861,'later puzzle round excludes the opening');
+  ok(near(tev([blade],blade.h[0],{...opts,combo:10}).tot/tev([blade],blade.h[0],{...opts,combo:3}).tot,4.66/2.56),'Reinhard scales with actual combos');
+  ok(tev([arkhe],arkhe.h[2],{...opts,combo:18}).hitCount===9,'Arkhe caps the third skill at nine hits');
+  ok(speed([arkhe],arkhe.h[2],opts).parts[0].h===9,'speed shares the combo hit cap');
+  const darkTarget=oneShape({...pick('106'),a:5},marks.h[0]);
+  const reference=tev([darkTarget],marks.h[0],opts).tot;
+  ok(near(tev([marks,darkTarget],marks.h[0],opts).dm[1]/reference,1.1),'opening and matching curse marks add two layers');
+  ok(near(speed([marks,darkTarget],marks.h[0],opts).total/reference,1.1),'speed models curse layers without double counting');
+  const oathOp=oath.b.find(op=>op[2]===250);
+  ok(hit(oathOp[3],0,1,[oath,zhang],[3,3])&&!hit(oathOp[3],0,1,[oath,nonMember],[3,3]),'oath reaches only members');
+  const sameClan={...byOath,h:['','',''],b:[byOath.b[0]]};
+  const plain={...sameClan,b:[]};
+  ok(near(tev([oath,sameClan],oath.h[0],opts).dm[0]/tev([oath,plain],oath.h[0],opts).dm[0],(oath.q+500)/(oath.q+250)),'Liu Bei and Guan Yu oath bonuses stack');
+ }
+ const piercePanel=sfDmg({T:[pick('3380')],as:[null],ws:[[]],O:{...O,sfMode:0,sfStage:0}});
+ ok(piercePanel.cells[3].chips.includes('20%')&&piercePanel.cells[0].chips.includes('10%'),'Charlotte percent chip is shown separately');
+ const pins=['4999','3519','2370','4134'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.length===4&&r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,openDoor:0,enemySex:0,extraPieces:3,multiPieces:5});
+  await aRun();
+  ok(AQ.O.mp===mp&&hasPins(AQ.res),'sixth batch in quest mode '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(hasPins(AQ.res.teams)&&AQ.res.teams[0].O.mp===(sfStage?1:2),'sixth batch in one-turn speed '+sfStage+' '+AQ.msg);
+ }
+ Object.assign(AQ,{a:4,boss:5,m:2,sfMode:2,sfStage:0,pin:['5971','160','1352','985']});
+ await aRun();
+ const openingTeam=AQ.res.teams.find(team=>team.M.id==='5971');
+ ok(openingTeam&&sfDmg(openingTeam).cells.find(cell=>cell.boss===5).total===4861,'strict speed finds the verified fixed opener in a normal four-person team');
+ return {sixthBatchTeamModes:3, coverage:roster.size};
+}"""))
 assert not errs,errs
 b.close()
