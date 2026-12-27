@@ -415,5 +415,67 @@ print(t.evaluate("""async()=>{
  ok(openingTeam&&sfDmg(openingTeam).cells.find(cell=>cell.boss===5).total===4861,'strict speed finds the verified fixed opener in a normal four-person team');
  return {sixthBatchTeamModes:3, coverage:roster.size};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const roster=new Map(pool(false).map(unit=>[unit.id,unit]));
+ const get=id=>roster.get(id);
+ const spirit=get('4264'),marduk=get('2498'),marie=get('4250'),summer=get('4454');
+ const seb=get('3034'),milia=get('3032'),perun=get('2310'),hound=get('4998');
+ const O={V:AVO,bc:[]};
+ const speed=(T,pattern,options)=>sfDmg({T,pattern,probe:true,ws:T.map(()=>[]),as:T.map(()=>null),
+  O:{...O,...options,sfMode:1}}).cells.find(cell=>cell.boss===options.boss);
+ const solo=(c,k,options)=>tev([c],c.h[k],{...O,...options});
+ for(const mp of [1,2]){
+  const opts={...O,boss:3,mp};
+  for(const k of [1,2]){
+   const direct=solo(spirit,k,opts),neutral=solo(spirit,k,{...opts,boss:0});
+   const fast=speed([spirit],spirit.h[k],opts),hit=fast.parts[0];
+   ok(direct.hitCount===k+4&&hit.hits.length===k+4,'mixed skills keep exactly five or six hits');
+   ok(near(direct.tot/neutral.tot,k===1?5.5/5:12.875/12.25),'each elemental hit has its own matchup');
+   ok(near(direct.tot,fast.total)&&near(fast.total,hit.hits.reduce((sum,h)=>sum+h.d,0)),'speed and quest use the same element components');
+   ok(hit.hits.map(h=>h.el).join()=== (k===1?'1,2,3,4,5':'1,2,3,4,5,9'),'panel gives separate elements');
+  }
+  const open=speed([spirit],null,{...opts,strict:true});
+  ok(open.total>0&&open.parts.length===1,'single-turn search can select damaging mixed-element skills');
+  const without={...marduk,skillPower:[{}, {attackElement:1},{}]};
+  for(const boss of [1,3]){
+   const input={...opts,boss};
+   ok(near(solo(marduk,1,input).tot-solo(without,1,input).tot,boss===3?30000:0),'Marduk only adds 30,000 versus wood');
+   ok(near(speed([marduk],marduk.h[1],input).total,solo(marduk,1,input).tot),'Marduk fire strike and fixed damage agree in speed');
+  }
+  ok(solo(marduk,2,{...opts,firePieces:6}).fd[0].join()==='2'&&solo(marduk,2,{...opts,firePieces:7}).fd[0].join()==='1,2','Marduk chain at seven fire pieces');
+  const base=solo(marie,2,{...opts,firePieces:4}).tot;
+  ok(near(solo(marie,2,{...opts,firePieces:5}).tot/base,3),'Marie chains and consumes her own boost once at five fire pieces');
+  ok(near(speed([marie],marie.h[2],{...opts,firePieces:5}).total/base,3),'Marie chain propagates to one-turn speed');
+  ok(near(solo(marie,2,{...opts,enemyCount:2}).tot/base,1/3),'Marie triple bonus applies only to a single enemy');
+  const calm=solo(summer,0,opts).tot;
+  ok(near(solo(summer,0,{...opts,burnOrBind:1}).tot/calm,2.5),'summer attacker takes the confirmed fire/bind bonus');
+  ok(near(speed([summer],summer.h[0],{...opts,burnOrBind:1}).total/calm,2.5),'speed uses the same enemy status');
+  const partner={...milia,h:['','',''],b:[]};
+  const pair=tev([seb,partner],seb.h[2],opts).dm[0];
+  const plain=tev([seb,{...partner,id:'0000'}],seb.h[2],opts).dm[0];
+  const soul=seb.b.filter(op=>op[0]==='s'&&op[1]===9&&op[3]===0).reduce((sum,op)=>sum+op[2],0);
+  ok(near(pair/plain,(seb.q+soul+500)/(seb.q+soul)),'Sebas receives his attack bonus only with Milia');
+  const woodStrike={...hound,a:3};
+  const aura={...perun,h:['','','']};
+  const strike=tev([woodStrike],woodStrike.h[2],opts).tot;
+  ok(near(tev([aura,woodStrike],woodStrike.h[2],opts).dm[1]/strike,2),'Perun boosts teams’ wood normal-attack skills');
+  ok(near(tev([aura,hound],hound.h[2],opts).dm[1],tev([hound],hound.h[2],opts).tot),'Perun leaves fire normal attacks at their base');
+ }
+ const pins=['3153','2207','4998','4454'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.length===4&&r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,extraPieces:0,firePieces:7,burnOrBind:1});
+  await aRun();
+  ok(AQ.O.mp===mp&&AQ.O.firePieces===7&&AQ.O.burnOrBind===1&&hasPins(AQ.res),'current batch in quest mode '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(hasPins(AQ.res.teams)&&AQ.res.teams[0].O.mp===(sfStage?1:2),'current batch in speed mode '+sfStage+' '+AQ.msg);
+ }
+ return {seventhBatchTeamModes:3,coverage:roster.size};
+}"""))
 assert not errs,errs
 b.close()
