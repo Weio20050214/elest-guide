@@ -1048,10 +1048,10 @@ function choose(T,O,at,d,locked,measure,by={}){
  }
  return arr
 }
-function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。</p><p class="sub">五穀豊穣單開 4,382、4,384、4,384，與南瓜同開 7,268、7,270。依重測估算，單開約 ×1.52，同開約 ×2.52。首次單開 5,944 原因未明，保留紀錄但未用來估算。其他主動強化仍待驗證。</p><p class="sub">美東美織首回碰珠｜花楓先於シャルルナ，搭配かえで時，南瓜約 +1.96%、皐月れもん約 +3.09%，合用 27億2,675萬。另加サリエル後單裝約 +0.83%、+0.52%。這組以實測校正，其他關卡與 MP 成長仍為推估。單擊上限未確認。泳裝布莉姬特裝在シャルルナ時，兩段各追加 75%，實測合計相當於 14.5 段。</p>'}
+function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。</p><p class="sub">五穀豊穣單開 4,382、4,384、4,384，與南瓜同開 7,268、7,270。依重測估算，單開約 ×1.52，同開約 ×2.52。首次單開 5,944 原因未明，保留紀錄但未用來估算。其他主動強化仍待驗證。</p><p class="sub">美東美織首回碰珠｜花楓先於シャルルナ，搭配かえで時，南瓜約 +1.96%、皐月れもん約 +3.09%，合用 27億2,675萬。另加サリエル後單裝約 +0.83%、+0.52%。這組以實測校正，其他關卡與 MP 成長仍為推估。單擊上限未確認。四人隊第 4 格シャルルナ單裝猫又むらゆき，碰珠總傷 191 億 8,974 萬（約 +3.15%）。泳裝布莉姬特裝在シャルルナ時，兩段各追加 75%，實測合計相當於 14.5 段。</p>'}
 function info(as){
  const rows=as.map((j,i)=>rules[j]?'<li>第 '+(i+1)+' 格 · '+esc(N(j))+' ｜ '+rules[j].join(' · ')+'</li>':'').join('');
- return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.some(j=>['5626','4910','5559'].includes(j))?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
+ return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.some(j=>['5626','4910','5559','4912'].includes(j))?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
 }
 function guide(){const owned=new Set(asl());return '<details class="c"><summary>46 隻輔助的時機與限制</summary><div class="bd">'+pumpkinTest()+Object.entries(rules).map(([j,x])=>'<p><b>'+esc(N(j))+'</b> '+(owned.has(j)?'可用':'未持有或未解鎖')+' · '+x.join(' · ')+'</p>').join('')+'</div></details>'}
 return {rules,get,choose,combo,info,guide}
@@ -1088,7 +1088,11 @@ function flaskTap(T,O,sup){
  const attackGain=full?1442896256/1431031424-1:1/(kaede?51:1);
  const damageGain=full?(1438408576/1431031424-1)/17:1/(250+(kaede?300:0)+(sariel?200:0));
  const attack=T[i].q+30+(kaede?200:0)+(T.length===4?1000:0);
- const unit=base*(1+boost*attackGain)*(1+dmg*damageGain)*other*(1+atk/attack);
+ // Same water opener, slot 4 猫又むらゆき only. TOTAL was displayed in 10k units.
+ // Replace just its marginal contribution, leaving other flat ATK sources alone.
+ const cat=full&&i===3&&sup?.[i]?.some(o=>o===DB.AS['4912'][0][1][0]);
+ const flatGain=cat?(1918974/1860340-1)+(atk-222)/attack:atk/attack;
+ const unit=base*(1+boost*attackGain)*(1+dmg*damageGain)*other*(1+flatGain);
  return {i,unit,ex,boost:(kaede?51:1)+boost};
 }
 // All EX sources share the same index within the host's turn. An EX hit
@@ -2682,7 +2686,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=tap1227"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=cat1227"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>

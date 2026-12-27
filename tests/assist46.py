@@ -79,7 +79,7 @@ print(t.evaluate("""async()=>{
   [duoTap,[],4508672],[duoTap,['5626'],9017344],
   [tri,[],40256000],[tri,['5626'],80512000],
   [twins,[],259413],[twins,['5626'],264500],[twins,['4910'],267431],[twins,['5626','4910'],272675],
-  [four,[],1860340],[four,[null,null,null,'4910'],1869931],
+  [four,[],1860340],[four,[null,null,null,'4912'],1918974],[four,[null,null,null,'4910'],1869931],
   [four,[null,null,null,'5559'],2074995],[four,[null,null,null,'5626'],1875765],
   [four,['5626',null,null,'4910'],1885338],[four,['5626',null,null,'5559'],2092199],
   [four,['5626'],1875765],[four,['5559',null,null,'5626'],1875765]
@@ -94,6 +94,9 @@ print(t.evaluate("""async()=>{
    ok(Math.abs(y.tapDamage-v)<1,'normal vs tap '+mp);
   }
  }
+ ok(run(four,['4912']).v===run(four).v,'cat is local');
+ ok(run(four,[null,null,null,'5559']).v>run(four,[null,null,null,'4912']).v,'EX beats flat ATK');
+ ok(r.as[r.T.findIndex(c=>c.id==='5832')]==='5559','speed EX host');
  ok(run(four,[],{strict:true}).v===0,'no preemptive tap');
  ok(!run(four).cell.parts[0].hits[0].hc,'no false cap');
  ok(run(four,['5626'],{turn:11}).v===run(four,[],{turn:11}).v,'expired pumpkin');
