@@ -963,6 +963,9 @@ k5081:['大戰開場／珠連擊後','各色初始上限與上限極限各 +15�
 for(const j in rules)DB.AS[j]??=[['',[],0,0,0]];
 // Inugami A/B 2884 → 5768. Add 1 to the base of 1 in the stackable boost group.
 DB.AS['5626']=[['',[['b',1,1,0,0,0,0,1]],0,4.8,0]];
+// Empirical boost for 五穀豊穣 only. Repeated single-hit ratios 4383.33/2884 and 7269/2884.
+const harvestBoost=DB.AU['2901'].k[0].find(o=>o[0]==='b'&&o[2]==='a3');
+if(harvestBoost)harvestBoost[1]=0.52;
 DB.AS['4910']=[['',[['s',4,17,'a3',0]],0,0,0]];
 DB.AS['4912']=[['',[['s',9,222,0,0]],0,0,0]];
 DB.AS['5919']=[['a3',[],0,0,0]];
@@ -1045,7 +1048,7 @@ function choose(T,O,at,d,locked,measure,by={}){
  }
  return arr
 }
-function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。其他攻擊強化沿用同類加算，尚未個別驗證。</p>'}
+function pumpkinTest(){return '<p class="sub">翠緑のイヌガミ · 解呪の札｜空裝 2,884、南瓜 5,768、皐月れもん 3,374、兩者 6,751。以空裝為基準，南瓜 ×2 與木屬傷害 +17% 分開計算。</p><p class="sub">五穀豊穣單開 4,382、4,384、4,384，與南瓜同開 7,268、7,270。依重測估算，單開約 ×1.52，同開約 ×2.52。首次單開 5,944 原因未明，保留紀錄但未用來估算。其他主動強化仍待驗證。</p>'}
 function info(as){
  const rows=as.map((j,i)=>rules[j]?'<li>第 '+(i+1)+' 格 · '+esc(N(j))+' ｜ '+rules[j].join(' · ')+'</li>':'').join('');
  return rows?'<details class="c"><summary>輔助發動時機與估算依據</summary><div class="bd"><ul>'+rows+'</ul>'+(as.includes('5626')?pumpkinTest():'')+'減傷、回復、盤面與 MP 上限只影響配隊取捨。轉珠連擊用於技能門檻和段數。倍率未知的效果不另加傷害。</div></details>':''
@@ -2619,7 +2622,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=pumpkin2"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=harvest1"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>

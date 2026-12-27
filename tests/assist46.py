@@ -46,6 +46,14 @@ print(t.evaluate("""async()=>{
   const base=tev([wood],wood.h[0],{...O,boss:0});
   ok(Math.abs(estimate.tot/base.tot*sample[0]-sample[i])<3,'measured damage '+i)
  }
+ const duo=['2901','4030'].map(id=>pool(0).find(c=>c.id===id));
+ const line='00102030',baseHit=tev([duo[1]],line,O).tot;
+ for(const [pumpkin,observed] of [[false,[4382,4384,4384]],[true,[7268,7270]]]){
+  const hit=tev(duo,line,O,pumpkin?[sfAssistOps('5626',duo[0],3)]:[]);
+  ok(hit.fd.every(f=>f.join()==='0')&&baseHit>0,'harvest and single attack');
+  const estimate=2884*hit.dm[1]/baseHit;
+  ok(observed.every(v=>Math.abs(v-estimate)<4),'harvest calibration '+estimate)
+ }
  const pick=equip(T,P,{...O,mp:2,xa:new Set(['5626'])});ok(!pick.as.includes('5626')&&!pick.as.includes('k5081'),'exclusions');
  await Battle.load();
  const selections=[];
