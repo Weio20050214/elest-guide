@@ -155,5 +155,66 @@ print(t.evaluate("""async()=>{
  ok(AQ.res.teams[0].O.extraPieces===2&&AQ.res.teams[0].O.lowHP,'speed mode keeps the damage context');
  return {newTeamModes:3, mechanics:14};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const byId=new Map(pool(false).map(unit=>[unit.id,unit]));
+ const storm=byId.get('1690'),prototype=byId.get('106'),mimir=byId.get('1970'), number=byId.get('2560');
+ const arch=byId.get('2237'),itsumi=byId.get('5385'),sekhmet=byId.get('5729');
+ const O={boss:1,bc:[],V:AVO};
+ const speedSetup=(team,pattern,settings)=>({T:team,ws:team.map(()=>[]),as:team.map(()=>null),probe:true,pattern,
+  O:{...O,sfMode:1,...settings}});
+ const speed=(...args)=>sfDmg(speedSetup(...args)).cells.find(cell=>cell.boss===O.boss);
+ ok(storm.t.map(attack=>attack[0]).join()=== '2.25,3.25,6','published fire storm coefficients');
+ ok(prototype.h[0]&&!prototype.h[1]&&!prototype.h[2],'catalogue form keeps only its own skill');
+ ok(chBody(CM['2560']).includes('6,666 固定傷害'),'fixed damage appears on the skill card');
+ ok(sfDmgHtml(speedSetup([number],number.h[1],{})).includes('固定傷害 6666'),'fixed damage appears in speed details');
+ ok(speed([number],null,{sfMode:0,strict:true}).total===0,'fixed attack requires a puzzle skill');
+ const opener=byId.get('4022'),strict={sfMode:0,strict:true};
+ const withOpener=speed([itsumi,opener],null,strict).total;
+ const noOpenAmp=speed([{...itsumi,k:[[],[],[]]},opener],null,strict).total;
+ ok(noOpenAmp>0&&near(withOpener/noOpenAmp,1.23),'Itsumi amplifies a genuine opening hit');
+ for(const mp of [1,2]){
+  const settings={...O,mp};
+  const hit=tev([number],number.h[1],settings);
+  ok(hit.tot===6666&&hit.hitCount===1,'fixed damage ignores element and MP');
+  const fixed=speed([number],number.h[1],settings);
+  ok(fixed.total===6666&&fixed.parts[0].flat===6666,'speed displays the fixed hit');
+  ok(tev([mimir],mimir.h[0],settings).tot===1000,'Mimir uses its 1000 fixed damage');
+  const ally={...prototype,p:7,a:arch.a,b:[],h:['','','']};
+  const machine=[arch,ally],other=[arch,{...ally,p:1}];
+  const power=team=>tev(team,arch.h[2],settings).tot;
+  const fastPower=team=>speed(team,arch.h[2],settings).total;
+  ok(near(power(machine)-power(other),1200),'Archimedes counts machine allies in quest mode');
+  ok(near(fastPower(machine)-fastPower(other),1200),'Archimedes counts machine allies in speed mode');
+  const target={...prototype,a:5,h:[itsumi.h[2],'',''],b:[]};
+  const damp={...itsumi,k:[[],[],[]]};
+  const withIt=tev([itsumi,target],itsumi.h[2],settings).dm[1];
+  const baseIt=tev([damp,target],itsumi.h[2],settings).dm[1];
+  ok(near(withIt/baseIt,1.23*1.75),'Itsumi enemy-appearance and puzzle amplifiers multiply');
+  const fastIt=speed([itsumi,target],itsumi.h[2],settings).total;
+  const fastBaseIt=speed([damp,target],itsumi.h[2],settings).total;
+  ok(near(fastIt/fastBaseIt,1.23*1.75),'Itsumi amplifiers work in one-turn speed');
+  const attacker={...prototype,a:3,h:[prototype.h[0],'',''],b:[]};
+  const combo=(n)=>tev([sekhmet,attacker],attacker.h[0],{...settings,combo:n});
+  const six=combo(6),ten=combo(10),base=combo(5).dm[1];
+  ok(six.fd[0].includes(1)&&!six.fd[0].includes(2)&&near(six.dm[1]/base,2),'Sekhmet six-combo skill');
+  ok(ten.fd[0].includes(2)&&near(ten.dm[1]/base,2.5),'Sekhmet ten-combo skill uses the stronger amplifier');
+ }
+ const pins=['1690','106','277','340'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.length===4&&r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0});
+  await aRun();
+  ok(AQ.O.mp===mp&&hasPins(AQ.res),'third batch in quest mode '+mp+' '+AQ.msg);
+ }
+ Object.assign(AQ,{m:2,sfMode:1});
+ await aRun();
+ ok(hasPins(AQ.res.teams),'third batch in one-turn speed '+AQ.msg);
+ Object.assign(AQ,{sfMode:2});
+ await aRun();
+ ok(!AQ.res.teams.length,'ordinary attacks are not treated as openers');
+ return {thirdBatchTeamModes:3, coverage:byId.size};
+}"""))
 assert not errs,errs
 b.close()
