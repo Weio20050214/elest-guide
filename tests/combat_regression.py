@@ -61,7 +61,7 @@ print(t.evaluate("""async()=>{
  const ok=(value,message)=>{if(!value)throw Error(message)};
  const checked=pool(false).filter(c=>c.checkedSkills);
  ok(checked.some(c=>c.id==='327'),'reviewed current form is in the roster');
- ok(teamCoverage(false).missing.includes('744'),'unconfirmed current form remains excluded');
+ ok(teamCoverage(false).missing.includes('570'),'unconfirmed current form remains excluded');
  for(const unit of checked){
   ok(unit.checkedSkills.sources.length>0&&unit.h.length===3,'source and shape '+unit.id);
   for(const mp of [1,2]){
@@ -92,6 +92,68 @@ print(t.evaluate("""async()=>{
  await aRun();
  ok(!AQ.res.teams.length,'no invented opening attacks for these reviewed forms');
  return {reviewedForms:checked.length, reviewedTeamModes:3};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+ const byId=new Map(pool().map(unit=>[unit.id,unit]));
+ const ignis=byId.get('744'),belial=byId.get('258'),alvida=byId.get('1116'),fafnir=byId.get('216');
+ const susanoo=byId.get('300'),apollo=byId.get('1435'),horus=byId.get('808'),valkyrie=byId.get('175');
+ const gawain=byId.get('1375'),iblis=byId.get('2837');
+ const normal=(unit,O={},skill=2)=>tev([unit],unit.h[skill],{...O,V:AVO}).tot;
+ const fast=(unit,O={},skill=2)=>sfDmg({T:[unit],as:[null],ws:[[]],probe:true,pattern:unit.h[skill],
+  O:{boss:1,sfMode:1,...O}}).cells[0].total;
+ for(const mp of [1,2])for(const damage of [normal,fast]){
+  const ratio=(unit,x,y)=>damage(unit,{mp,...x})/damage(unit,{mp,...y});
+  ok(near(ratio(ignis,{extraPieces:2},{}),8/5),'Ignis extra pieces');
+  ok(near(ratio(belial,{lowHP:true},{}),3),'Belial low HP');
+  ok(near(ratio(susanoo,{bsp:3},{bsp:2}),2),'Susanoo dragon bonus');
+  const first=ratio(susanoo,{},{opened:true});
+  ok(near(first,1.2),'Susanoo first attack only, '+damage.name+': '+first);
+  ok(near(ratio(alvida,{lightBoard:7,woodBoard:3},{lightBoard:2,woodBoard:3}),2),'Alvida remaining light/wood');
+  ok(damage(alvida,{mp})===0,'Alvida has no damage without remaining pieces');
+  ok(near(damage(fafnir,{mp})-damage({...fafnir,skillPower:undefined},{mp}),10000),'Fafnir fixed damage');
+  ok(near(damage(gawain,{mp,boss:3},1)/damage(gawain,{mp,boss:1},1),4),'Gawain wood weakness and skill bonus');
+  ok(damage(valkyrie,{mp},0)>0&&damage(valkyrie,{mp})>=0,'one-skill catalogue form');
+ }
+ ok(tev([horus],horus.h[0],{combo:7}).fd[0][0]===0,'Horus below combo threshold');
+ ok(tev([horus],horus.h[0],{combo:8}).fd[0][0]===1,'Horus upgrades one tier');
+ ok(tev([horus],horus.h[2],{combo:8}).fd[0][0]===2,'Horus never exceeds skill 3');
+ ok(valkyrie.h.slice(1).every(shape=>!shape)&&!teamCoverage(false).missing.includes('175'),'published early form uses exactly its own skill');
+ ok(byId.get('327').b.some(o=>o[0]==='s'&&o[1]===9&&o[2]===300),'Surt uses the SOUL99 attack bonus');
+ ok(byId.get('793').b.some(o=>o[0]==='k'&&o[1]===3&&o[2]===90),'Pharaoh uses the SOUL99 wood killer');
+ const mixed=[iblis,{...gawain,h:[iblis.h[0],'','']}];
+ const pattern=iblis.h[0], mixedOptions={boss:1,mp:2,V:AVO,bc:[],sfMode:1};
+ ok(tev(mixed,pattern,mixedOptions).fd[1].length===0,'Iblis seals human puzzle skills');
+ ok(!sfDmg({T:mixed,ws:[[],[]],as:[null,null],probe:true,pattern,O:mixedOptions}).cells[0].parts.some(p=>p.i===1),'speed also seals human puzzle skills');
+ const demon={...belial,h:['','',''],b:[]};
+ const iblisDamage=team=>tev(team,pattern,mixedOptions).dm[0];
+ ok(near(iblisDamage([iblis,demon,demon,demon]),2*iblisDamage([iblis,demon,demon,{...demon,p:5}])),'Iblis doubles own damage only with four devils');
+ const target={...belial,a:4,h:apollo.h.map(()=>apollo.h[2]),b:[],f:1};
+ const noBoost={...apollo,k:[[],[],[]]};
+ const without=[noBoost,target],withBoost=[apollo,target];
+ const options={boss:1,mp:2,V:AVO,bc:[]};
+ const q0=tev(without,apollo.h[2],options),q1=tev(withBoost,apollo.h[2],options);
+ const initial=tev([{...target,f:0,h:[target.h[0],'','']}],target.h[0],options).tot;
+ ok(near(q0.dm[0],q1.dm[0]),'Apollo never boosts the attack granting the bonus');
+ ok(near(q1.dm[1]-q0.dm[1],initial*.75),'Apollo boosts the ally once');
+ const speed=units=>sfDmg({T:units,ws:[[],[]],as:[null,null],probe:true,pattern:apollo.h[2],
+  O:{...options,sfMode:1}}).cells[0].parts;
+ const f0=speed(without),f1=speed(withBoost);
+ ok(near(f0.find(p=>p.i===0).d,f1.find(p=>p.i===0).d),'speed boost starts after own cast');
+ ok(f1.filter(p=>p.i===1&&near(p.boost,1.75)).length===1,'speed boost is consumed just once');
+ const pins=['258','744','793','1404'];
+ const hasPins=teams=>Array.isArray(teams)&&teams.some(r=>r.T.every(c=>pins.includes(c.id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,extraPieces:2,fullHP:2});
+  await aRun();
+  ok(AQ.O.mp===mp&&AQ.O.lowHP&&!AQ.O.fullHP&&hasPins(AQ.res),'new forms in quest mode '+mp+' '+AQ.msg);
+ }
+ Object.assign(AQ,{m:2,sfMode:1});
+ await aRun();
+ ok(hasPins(AQ.res.teams),'new forms in one-turn speed mode '+AQ.msg);
+ ok(AQ.res.teams[0].O.extraPieces===2&&AQ.res.teams[0].O.lowHP,'speed mode keeps the damage context');
+ return {newTeamModes:3, mechanics:14};
 }"""))
 assert not errs,errs
 b.close()
