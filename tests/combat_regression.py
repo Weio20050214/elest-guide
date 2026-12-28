@@ -676,7 +676,7 @@ print(t.evaluate("""async()=>{
 }"""))
 print(t.evaluate("""async()=>{
  const ok=(condition,label)=>{if(!condition)throw Error(label)};
- const ids=['3322','3323','1932','2794','1720','868'];
+ const ids=['3322','3323','2794','1720','868'];
  const missing=teamCoverage(false).missing;
  const draftPool=pool(false,ids),regular=pool(false);
  const profiles=DB.verifiedPreviews;
@@ -685,11 +685,11 @@ print(t.evaluate("""async()=>{
   ok(missing.includes(id)&&!regular.some(c=>c.id===id),'still requires a base multiplier: '+id);
   ok(c?.draft&&!c.t.some(Boolean)&&!c.h.some(Boolean),'pins wait for a damage model: '+id);
   ok(teamMatches(missing,id).includes('傷害待查'),'profile can be found in the live team search: '+id);
-  const details=draftSkillDetails(c);
+  const details=rosterSkillDetails(c);
   ok(details.includes(profile.passive)&&profile.skills.every(skill=>details.includes(skill.source)),'verified effects have official links: '+id);
   const skill=profile.skills.at(-1),pattern=skill.shape;
-  ok(verifiedDraftNotes([c],pattern).includes(skill.effect),'preview recognizes the shown shape: '+id);
-  ok(!verifiedDraftNotes([c],'00').includes(skill.name),'preview ignores unrelated shapes: '+id);
+  ok(verifiedRosterNotes([c],pattern).includes(skill.effect),'preview recognizes the shown shape: '+id);
+  ok(!verifiedRosterNotes([c],'00').includes(skill.name),'preview ignores unrelated shapes: '+id);
   for(const mp of [1,2]){
    const O={mp,boss:1,V:AVO};
    const quest=tev([c],pattern,O);
@@ -699,8 +699,6 @@ print(t.evaluate("""async()=>{
    ok(!sfDmgHtml({...speed,O:{...speed.O,sfMode:0,strict:true}}).includes(skill.effect),'pure opening leaves puzzle skill out: '+id);
   }
  }
- const balin=draftPool.find(c=>c.id==='1932');
- ok(verifiedDraftNotes([balin],null).includes(profiles['1932'].turnEnd),'Balin warning applies even without a skill');
  const packs=[
   {a:5,boss:4,pin:['3322','1932','2794','2154']},
   {a:4,boss:5,pin:['3323','160','1352','985']},
@@ -721,6 +719,32 @@ print(t.evaluate("""async()=>{
  detail.open=true;
  ok(detail.querySelector('a[href*="actionskill_"]')&&document.documentElement.scrollWidth<=innerWidth,'verified effect panel fits mobile and links to source');
  return {twelfthBatchPreviews:ids.length,teamModes:3,coverage:regular.length};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(condition,label)=>{if(!condition)throw Error(label)};
+ const c=pool(false).find(member=>member.id==='1932'),profile=DB.verifiedPreviews['1932'];
+ ok(c&&!c.draft&&c.t[2][0]===8.5&&!teamCoverage(false).missing.includes(c.id),'Balin has the checked ordinary-form rate');
+ ok(rosterSkillDetails(c).includes(profile.rateSource),'result links the public measurement');
+ const pattern=c.h[2],pin=['1932','2154','3945','537'];
+ for(const mp of [1,2]){
+  const O={mp,boss:4,bsp:3,V:AVO};
+  const measured=tev([c],pattern,O),human=tev([c],pattern,{...O,bsp:6});
+  ok(measured.tot>0&&measured.best.k===2&&measured.hitCount===1,'base rate is used for the third skill');
+  ok(human.tot===measured.tot,'about 17x remains a reference, leaving 8.5x as the conservative estimate');
+  ok(!c.t[0]&&!c.t[1]&&!tev([c],c.h[0],O).tot&&!tev([c],c.h[1],O).tot,'first two skills remain pending');
+  ok(aDmgBar({T:[c],P:pattern,e:measured}).includes(profile.turnEnd),'quest warns about curse after the turn');
+  const speed={T:[c],pattern,as:[null],ws:[[]],probe:true,O:{...O,sfMode:1}};
+  ok(sfDmg(speed).cells.find(cell=>cell.boss===O.boss)?.total===measured.tot&&sfDmgHtml(speed).includes(profile.turnEnd),'speed uses the same multiplier and shows the curse');
+  const opening={...speed,O:{...speed.O,sfMode:0,strict:true}};
+  ok(sfDmg(opening).cells.every(cell=>!cell.total)&&!sfDmgHtml(opening).includes(profile.turnEnd),'pure opening neither casts nor reaches turn end');
+  Object.assign(AQ,{m:0,a:5,boss:4,bsp:3,mp,pin,out:[],bc:new Set(),mix:1});
+  await aRun();
+  ok(AQ.res.some(r=>r.T.some((member,i)=>member.id===c.id&&r.e.dm[i]>0)),'Balin is scored through the normal team search '+mp);
+ }
+ Object.assign(AQ,{m:2,sfMode:1,sfStage:0});
+ await aRun();
+ ok(AQ.res.teams.some(r=>r.T.some(member=>member.id===c.id))&&$('#ar').textContent.includes(profile.turnEnd),'Balin is ranked with a visible speed warning');
+ return {balinBaseRate:8.5,teamModes:3,coverage:pool(false).length};
 }"""))
 assert not errs,errs
 b.close()
