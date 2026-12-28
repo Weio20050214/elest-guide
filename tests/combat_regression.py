@@ -67,7 +67,7 @@ print(t.evaluate("""async()=>{
   for(const mp of [1,2]){
    const options={mp,boss:0,bc:[],V:AVO,bindCleared:1};
    const patterns=tops([unit],options);
-   const passiveOnly=unit.normalAura||unit.c[0]||unit.mpGather||unit.appearanceEnemy||unit.appearanceConvert||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
+   const passiveOnly=unit.normalAura||unit.c[0]||unit.mpGather||unit.appearanceEnemy||unit.appearanceConvert||unit.poisonResist||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
    ok(patterns.length>0||passiveOnly,'reviewed form has a usable skill or team passive '+unit.id);
    for(const pattern of patterns){
     const normal=tev([unit],pattern,options);
@@ -629,6 +629,50 @@ print(t.evaluate("""async()=>{
   ok(uses(AQ.res.teams),'R10 speed team '+sfStage+' '+AQ.msg);
  }
  return {tenthBatchTeamModes:3,coverage:byId.size};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(condition,label)=>{if(!condition)throw Error(label)};
+ const byId=new Map(pool(false).map(c=>[c.id,c]));
+ const [jester,magami,mars,mushu,rakham]=['2154','3945','1796','537','3382'].map(id=>byId.get(id));
+ const preview=(c,k,O)=>sfDmg({T:[c],pattern:c.h[k],probe:true,as:[null],ws:[[]],O:{...O,sfMode:1}});
+ for(const mp of [1,2]){
+  const O={mp,boss:3,bc:[],V:AVO};
+  const roll=tev([jester],jester.h[2],O);
+  ok(roll.tot===7&&roll.hitCount===1&&preview(jester,2,O).cells[0].total===7,'Jester single cast uses the documented lower bound');
+  ok(!skillShape(jester,0,O)&&!skillShape(jester,1,O),'unknown random hit counts are excluded from ranking');
+  ok(verifiedEffectsNote([jester],roll.fd).includes('77,777'),'Jester preview explains the published range');
+  const armed=tev([magami],magami.h[2],O);
+  ok(magami.w===2&&magami.y===1&&armed.fd[0].includes(2)&&!armed.tot,'Magami unlocks weapon slots without assuming Beast scaling');
+  const bypass=tev([mars],mars.h[1],O);
+  ok(has(bypass.bits,['ignoreDefUp'])&&!has(bypass.bits,['pen'])&&!bypass.tot,'Mars only bypasses defence-up');
+  ok(!has(tev([mars],mars.h[2],O).bits,['ignoreDefUp']),'unknown higher skill cannot become a lower known counter');
+  ok(verifiedEffectsNote([mars],bypass.fd).includes('無視敵人的防禦提升'),'Mars preview shows actual counter');
+  const poison=tev([mushu],mushu.h[0],O);
+  ok(!poison.tot&&!has(poison.bits,['abn'])&&verifiedEffectsNote([mushu],poison.fd).includes('25%'),'Mushussu has only the sourced poison resistance');
+  const burn=tev([rakham],rakham.h[0],O);
+  ok(!burn.tot&&burn.appearance[0]?.sneak&&verifiedEffectsNote([rakham],burn.fd).includes('火傷'),'Rakham timing and verified skill effect');
+  const opening=sfDmg({T:[rakham],as:[null],ws:[[]],O:{...O,sfMode:0,strict:true}});
+  ok(opening.cells[0].total===0&&appearanceNote(opening.appearance,false).includes('單體先制，傷害待查'),'pure opening shows verified timing and excludes unknown damage');
+  ok(!tev([rakham],rakham.h[0],{...O,opened:true}).appearance.length,'Rakham first-strike does not repeat on an already open wave');
+ }
+ const pins=['2154','3945','537','3929'];
+ const uses=teams=>teams.some(r=>r.T.length===4&&pins.every(id=>r.T.some(c=>c.id===id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:5,boss:4,bsp:0,mp,pin:pins,m:0,bc:new Set(),out:[],mix:1});
+  await aRun();
+  ok(AQ.O.mp===mp&&uses(AQ.res),'R11 quest team '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(uses(AQ.res.teams),'R11 speed team '+sfStage+' '+AQ.msg);
+ }
+ const changed={T:[rakham],as:[null],ws:[[]],O:{sfMode:0,strict:true}};
+ recalcSfTeam(changed);
+ ok(changed.warns.some(message=>message.includes('有單體先制，傷害待查')),'form switching preserves the known opening attack warning');
+ const specific=bcs(new Set(['defup','np','nd']));
+ ok(specific.length===1&&specific[0][2].join()==='ignoreDefUp','defence-up filter survives distinct pierce and dispel restrictions');
+ return {eleventhBatchTeamModes:3,coverage:byId.size};
 }"""))
 assert not errs,errs
 b.close()
