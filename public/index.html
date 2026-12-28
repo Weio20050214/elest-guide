@@ -18,6 +18,7 @@ details.c>summary{list-style:none;cursor:pointer;display:grid;grid-template-colu
 .bd{padding:6px 18px 18px;border-top:1px solid var(--line)}
 .nm{font-weight:700}.sub{color:var(--mut);font-size:13.5px}.row{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}
 .ic{width:var(--s);height:var(--s);display:inline-block;flex:none;border-radius:8px;background-size:calc(var(--s)*var(--sw)) calc(var(--s)*var(--sh));background-position:calc(var(--s)*-1*var(--x)) calc(var(--s)*-1*var(--y));background-color:var(--soft)}
+.ic.hd-icon{position:relative;isolation:isolate;overflow:hidden}.hd-icon>.hd-fallback,.hd-icon>.hd-image{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}.hd-icon>.hd-fallback>.ic{position:absolute;inset:0;width:100%;height:100%;margin:0}.hd-icon>.hd-image{object-fit:contain;visibility:hidden}.hd-icon>.hd-image-crop{object-fit:cover}.hd-icon.hd-ready>.hd-image{visibility:visible}.hd-icon.hd-ready>.hd-fallback{visibility:hidden}
 .no{display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);text-align:center;line-height:1.2}
 .t{display:inline-block;color:#fff;border-radius:5px;padding:0 7px;font-weight:700;font-size:13px}.t5{background:var(--t5)}.t4{background:var(--t4)}.t3{background:var(--t3)}.t2{background:var(--t2)}.t1{background:var(--t1)}
 .g{font-size:12.5px;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--mut);white-space:nowrap}.g.o{border-color:var(--acc);color:var(--acc);font-weight:700}.g.w{background:var(--wbg);border-color:transparent;color:var(--warn)}
@@ -126,7 +127,7 @@ footer.ft{max-width:1040px;margin:0 auto;padding:10px 16px 36px;font-size:12px;c
 @media(max-width:640px){.fb-bar{width:100%;margin-left:0;margin-top:4px;justify-content:space-between}.fb-user{max-width:140px}}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a5228'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff8ec' font-family='sans-serif' font-weight='bold'%3Eエ%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/assets/scanner.v1.css"><link rel="stylesheet" href="/assets/custom-cards.v1.css">
 <link rel="stylesheet" href="/assets/pro-theme.v1.css">
-<link rel="stylesheet" href="/assets/tier-list.v1.css"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:#175748;color:white;border:0;border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;margin-left:7px}</style><style>:root{--bg:#f7f5ef;--ink:#222e39;--mut:#59636b;--card:#fffefa;--line:#deded6;--acc:#146657;--soft:#e2f3eb;--jade:#116958;--deep:#123e38;--pt-head-h:68px}
+<link rel="stylesheet" href="/assets/tier-list.v1.css?v=stableboard"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:#175748;color:white;border:0;border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;margin-left:7px}</style><style>:root{--bg:#f7f5ef;--ink:#222e39;--mut:#59636b;--card:#fffefa;--line:#deded6;--acc:#146657;--soft:#e2f3eb;--jade:#116958;--deep:#123e38;--pt-head-h:68px}
 body{font-family:system-ui,"PingFang TC","Noto Sans CJK TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.72}
 html{scroll-padding-top:78px;scroll-padding-bottom:82px}
 body>header{background:var(--deep);padding:10px 14px;box-shadow:none;border:none;position:sticky;top:0}
@@ -423,13 +424,16 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <script src="/assets/roster.v1.js"></script>
 <script src="/assets/assist-unlock.v1.js?v=pumpkin2"></script>
 <script src="/assets/combat-rules.v3.js"></script>
+<script src="/assets/hd-icons.v1.js?v=stableboard"></script>
+<script src="/assets/tier-list.v1.js?v=stableboard"></script>
 <script>
 const $=s=>document.querySelector(s),AT={1:'火',2:'水',3:'木',4:'光',5:'闇',9:'無'},SX={0:'無性別',1:'男性',2:'女性',3:'不明'},SP={1:'ビースト',2:'スピリット',3:'ドラゴン',4:'デビル',5:'ゴッド',6:'ヒューマン',7:'マシン',9:'巨人'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s・･&()（）「」]/g,'');
 const spr=(P,p,k,n)=>{if(k==="k5081"||k==="5081")return `<img class="ic" src="data:image/webp;base64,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" title="${esc(n)}" alt="${esc(n)}" style="object-fit:cover;border-radius:6px">`;const v=P[k];if(v===undefined&&window.__elestCustomIcon){const cc=window.__elestCustomIcon(p,k,n);if(cc)return cc}if(v===undefined)return `<span class="ic no" title="${esc(n)}">${p=='I'?'無圖':esc((n||'?').slice(0,2))}</span>`;const q=v%784;return `<span class="ic ${p}${v/784|0}" style="--x:${q%28};--y:${q/28|0}" title="${esc(n)}"${p=='I'||p=='K'?'':` data-z="${p}:${esc(k)}"`} role="img" aria-label="${esc(n)}${p=='I'||p=='K'?'':'，點一下放大'}"></span>`};
 const hv=i=>{const c=CM[i];if(!c||!c.o)return 0;const a=c.i.map(String);return a.indexOf(String(c.o))>=a.indexOf(String(i))?2:1},hvT=i=>['沒有','只有低階型態：'+(CM[i]?esc(N(CM[i].o||i)):''),'<b>你有</b>'][hv(i)],hvS=i=>['','outline:3px dashed #c08a2e;border-radius:10px;display:inline-block','outline:3px solid #3a8f4d;border-radius:10px;display:inline-block'][hv(i)];
-const N=i=>DB.NM[i]||'?',mi=i=>rosterIcon(i)||spr(DB.mp,'M',i,N(i)),W={},CM={};DB.WE.forEach(w=>W[w.i]=w);DB.CH.forEach(c=>c.i.forEach(i=>CM[i]=c));
+const N=i=>DB.NM[i]||'?',rawMonsterIcon=i=>rosterIcon(i)||spr(DB.mp,'M',i,N(i));
+const mi=(i,zoom=true)=>elestHdIcons.render('M',i,N(i),rawMonsterIcon(i),zoom),W={},CM={};DB.WE.forEach(w=>W[w.i]=w);DB.CH.forEach(c=>c.i.forEach(i=>CM[i]=c));
 // The guide and the full catalogue share one inventory.
 const roster=window.elestRoster||{catalog:{},owned:[],weapons:{},levels:{}};
 const inventory=DB.CH.slice(),rosterById={...CM};
@@ -457,7 +461,7 @@ for(const id of roster.owned){
 for(const [id,stage] of Object.entries(roster.weapons))if(W[id])W[id].o=stage;
 for(const a of DB.SUP)if(rosterById[a.i]?.o===a.i)a.o=1;
 
-const wi=i=>spr(DB.wp,'W',i,W[i]?.n),T=t=>`<span class="t t${t}">${t}</span>`,at=a=>`<b class="a${a}">${AT[a]||'?'}</b>`;
+const wi=i=>elestHdIcons.render('W',i,W[i]?.n,spr(DB.wp,'W',i,W[i]?.n)),T=t=>`<span class="t t${t}">${t}</span>`,at=a=>`<b class="a${a}">${AT[a]||'?'}</b>`;
 const KN={now:'現在拿得到',free:'免費取得',trial:'試練掉落',event:'活動・交換',gacha:'召喚',season:'季節・流星祭',collab:'聯動（已結束）',shop:'付費包',unk:'出處不明',yes:'現在拿得到',hard:'要長期製作',no:'聯動（已結束）',sea:'季節限定'};
 const src=l=>(l||[]).map((u,k)=>`<a href="${esc(u)}" target="_blank" rel="noopener">來源${l.length>1?k+1:''}</a>`).join(' ');
 const go=(tab,q)=>`<button class="lk" data-go="${tab}" data-q="${esc(q)}">`;
@@ -468,7 +472,8 @@ const kn=k=>k?'<span class="g">有評價</span>':'<span class="g w">推估</span
 const aq=q=>`${q.c?'':'<span class="g w">推估</span> '}${md(q.t)} ${src(q.l)||(q.c?'<span class="sub">（先前查證，沒有留下可點的連結）</span>':'')}`;
 const RK=['I','II','III','IV','V'];
 // ---- 建議能力卡：先放關卡對策，再放增傷。依據＝50 支過關隊實際帶的卡＋官方卡片數值
-const ki=i=>spr(DB.kp,'K',i,DB.CD[i][0]),cN=i=>`<b>${esc(DB.CD[i][0])}</b>`;
+const ii=(i,name,fallback=i?spr(DB.ip,'I',i,name):'<span class="ic no">無圖</span>')=>elestHdIcons.render('I',i,name,fallback);
+const ki=i=>elestHdIcons.render('K',i,DB.CD[i][0],spr(DB.kp,'K',i,DB.CD[i][0])),cN=i=>`<b>${esc(DB.CD[i][0])}</b>`;
 const TWR=[[/水塔|グレイシャルタワー/,105],[/火塔|ブレイズタワー/,104],[/風塔|ゲイルタワー/,106],[/光塔|ブライトタワー/,107],[/闇塔|シェイドタワー/,108]],
 COR=[[/反珠核心/,26],[/攻擊核心/,22],[/屏障核心|バリアコア/,23],[/回復核心/,24],[/沉默核心/,25],[/變換核心|變珠核心/,27],[/クラックロック|裂岩/,28]],
 ABN=[[/麻痺/,19],[/混亂/,20],[/(^|[^轉積猛被])毒(?!天|核|死)/,18],[/反轉毒/,134],[/旋風/,96],[/燃燒/,110],[/冰化/,111],[/樹縛/,112],[/絕光/,113],[/(束縛|鎖鏈)/,67],[/減少岩石|開場有 \d 顆岩石/,41]];
@@ -727,7 +732,7 @@ const ST_={ok:'現在可取得',event:'等活動',lock:'你還沒解鎖',hard:'�
 const CO=['','#d9534f','#3b8fd6','#4c9f50','#e0b030','#7d55b5'];
 const shp=(k,a)=>{const S=new Set(k.match(/../g));let o='<div class="shp" role="img" aria-label="技能形狀">';for(let y=0;y<5;y++)for(let x=0;x<6;x++)o+=`<i${S.has(''+x+y)?` style="background:${CO[a]}"`:''}></i>`;return o+'</div>'};
 const lay=(i,s)=>{const w=W[i];if(!w)return '';const k=s==5?w.sk[1][0]:w.cs||w.sk[0][0],a=s==5?w.ab[1]:w.ca||[];return `<div class="lay"><p><b>現在（${RK[s-1]}）</b>${esc([k,...a].join('；'))}</p>${s<5?`<p><b>滿突（V）</b>${esc([w.sk[1][0],...w.ab[1]].join('；'))}</p>`:''}<p><b>PT 解鎖</b>${w.pt.length?w.pt.map(([t,p])=>esc(t)+'（'+esc(p)+'）').join('；'):'這把沒有'}</p></div>`};
-const mat=x=>{const i=x.ic?(x.ic[0]=='m'?mi(x.ic[1]):spr(DB.ip,'I',x.ic[1],x.n)):'<span class="ic no">無圖</span>';return [`${i}<div><div class="row"><span class="nm">${esc(x.n)}</span><span class="g ${x.st=='ok'?'o':'w'}">${ST_[x.st]}</span>${x.h?`<span class="sub">你有 ${esc(x.h)}</span>`:''}</div><div>${esc(x.u)}</div><div class="sub">${esc(x.s)}</div></div>`,()=>`<h3>哪裡拿</h3><p>${esc(x.s)} ${src(x.l)}</p><h3>怎麼刷</h3><p>${esc(x.f)}</p><h3>解鎖條件</h3><p>${esc(x.k)}</p><p class="sub">資料來源類型：${esc(x.cf)}${x.ig?'；圖依外觀比對':''}</p>${x.nf?`<h3>哪些角色要用（共 ${x.nf} 個，分數高的在前）</h3><div class="grid">${x.for.map(i=>`<div class="it">${mi(i)}${cl(i)}</div>`).join('')}</div>`:''}`]};
+const mat=x=>{const i=x.ic?.[0]=='m'?mi(x.ic[1]):ii(x.ic?.[1],x.n);return [`${i}<div><div class="row"><span class="nm">${esc(x.n)}</span><span class="g ${x.st=='ok'?'o':'w'}">${ST_[x.st]}</span>${x.h?`<span class="sub">你有 ${esc(x.h)}</span>`:''}</div><div>${esc(x.u)}</div><div class="sub">${esc(x.s)}</div></div>`,()=>`<h3>哪裡拿</h3><p>${esc(x.s)} ${src(x.l)}</p><h3>怎麼刷</h3><p>${esc(x.f)}</p><h3>解鎖條件</h3><p>${esc(x.k)}</p><p class="sub">資料來源類型：${esc(x.cf)}${x.ig?'；圖依外觀比對':''}</p>${x.nf?`<h3>哪些角色要用（共 ${x.nf} 個，分數高的在前）</h3><div class="grid">${x.for.map(i=>`<div class="it">${mi(i)}${cl(i)}</div>`).join('')}</div>`:''}`]};
 const ALLT=['強化','增幅','上限','主攻','生珠','回血','減傷','復活','解異常','封技','破核'];
 const tierOf=c=>Math.max(...c.f.map(f=>f[3]));
 const SQ=[
@@ -817,8 +822,8 @@ function uxRecent(){
  try{return JSON.parse(localStorage.getItem('elestRecent')||'[]').filter(i=>[8,9,11,12,14,7].includes(i))}catch{return []}
 }
 function uxHome(){queueMicrotask(guideHealth);
- const recent=uxRecent(), symbols={15:'M4 20v-7h5v7H4Z M9 20V4h6v16H9Z M15 20V9h5v11Z',9:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M19 2v5 M16.5 4.5h5',0:'M12 3a4 4 0 1 0 .01 0 M4 21a8 7 0 0 1 16 0Z',6:'M8 4a3 3 0 1 0 .01 0 M2 20a6 6 0 0 1 12 0Z M15 4a3 3 0 0 1 0 6 M17 14q5 0 5 6h-5',14:'M4 11a8 8 0 0 1 14-4l2 2 M20 4v5h-5 M20 13a8 8 0 0 1-14 4l-2-2 M4 20v-5h5',8:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',3:'M5 3l4 1 10 11-4 4L4 8Z M12 21l9-9 M17 17l5 5',4:'M4 5h16v16H4Z M9 5V2h6v3 M8 13l3 3 5-6',1:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',2:'M3 21l5-5 M4 12l8 8 M7 14L17 4l5-2-2 6-10 9',5:'M12 2l10 6-10 14L2 8Z M2 8h20 M12 2L8 8l4 14 4-14Z',10:'M5 2h14v20H5Z M12 7l4 5-4 5-4-5Z'},link=(i,label)=>'<button data-route="'+i+'">'+(label&&i!==15?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>')+(label||TABS[i].n)+'</button>'
- return '<section id="homePane"><div class="homeTitle"><small>エレスト　／　攻略手冊</small><h2>我的攻略首頁</h2><div>已持有　'+inventory.filter(c=>c.o).length+' 角色　·　'+DB.MYS.length+' 輔助　·　'+DB.WE.filter(w=>w.o).length+' 武器</div></div><div class="uxScan"><button data-open-scanner="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>截圖辨識／批量標記</button><button data-open-custom="new">＋ 自訂新卡</button></div><button type="button" data-coach>✧　我現在該做什麼？　›</button>'+assistTraining('compact')+'<h3>常用功能</h3><div class="uxGrid">'+[0,6,14,8,3,4].map(i=>link(i)).join('')+'</div><button id="uxSources" data-route="13" type="button"><span>官方 Wiki 與攻略情報</span><small>資料庫・自動更新 ›</small></button>'+guideShelf.home()+'<details class="journal" id="guideHealth"><summary>資料來源與更新紀錄</summary></details><h3>最近看過的攻略</h3><div class="uxRecents">'+(recent.map(i=>link(i,TABS[i].n+'　›')).join('')||'<p>讀過的攻略會留在這裡，方便下次接著看。</p>')+'</div><h3>圖鑑與養成</h3><div class="uxGrid">'+[1,2,5,10,15,9].map(i=>link(i,i===15?'評價榜':'')).join('')+'</div></section>'
+ const recent=uxRecent(), symbols={[TIER_TAB]:'M4 20v-7h5v7H4Z M9 20V4h6v16H9Z M15 20V9h5v11Z',9:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M19 2v5 M16.5 4.5h5',0:'M12 3a4 4 0 1 0 .01 0 M4 21a8 7 0 0 1 16 0Z',6:'M8 4a3 3 0 1 0 .01 0 M2 20a6 6 0 0 1 12 0Z M15 4a3 3 0 0 1 0 6 M17 14q5 0 5 6h-5',14:'M4 11a8 8 0 0 1 14-4l2 2 M20 4v5h-5 M20 13a8 8 0 0 1-14 4l-2-2 M4 20v-5h5',8:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',3:'M5 3l4 1 10 11-4 4L4 8Z M12 21l9-9 M17 17l5 5',4:'M4 5h16v16H4Z M9 5V2h6v3 M8 13l3 3 5-6',1:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',2:'M3 21l5-5 M4 12l8 8 M7 14L17 4l5-2-2 6-10 9',5:'M12 2l10 6-10 14L2 8Z M2 8h20 M12 2L8 8l4 14 4-14Z',10:'M5 2h14v20H5Z M12 7l4 5-4 5-4-5Z'},link=(i,label)=>'<button data-route="'+i+'">'+(label&&i!==TIER_TAB?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>')+(label||TABS[i].n)+'</button>'
+ return '<section id="homePane"><div class="homeTitle"><small>エレスト　／　攻略手冊</small><h2>我的攻略首頁</h2><div>已持有　'+inventory.filter(c=>c.o).length+' 角色　·　'+DB.MYS.length+' 輔助　·　'+DB.WE.filter(w=>w.o).length+' 武器</div></div><div class="uxScan"><button data-open-scanner="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>截圖辨識／批量標記</button><button data-open-custom="new">＋ 自訂新卡</button></div><button type="button" data-coach>✧　我現在該做什麼？　›</button>'+assistTraining('compact')+'<h3>常用功能</h3><div class="uxGrid">'+[0,6,14,8,3,4].map(i=>link(i)).join('')+'</div><button id="uxSources" data-route="13" type="button"><span>官方 Wiki 與攻略情報</span><small>資料庫・自動更新 ›</small></button>'+guideShelf.home()+'<details class="journal" id="guideHealth"><summary>資料來源與更新紀錄</summary></details><h3>最近看過的攻略</h3><div class="uxRecents">'+(recent.map(i=>link(i,TABS[i].n+'　›')).join('')||'<p>讀過的攻略會留在這裡，方便下次接著看。</p>')+'</div><h3>圖鑑與養成</h3><div class="uxGrid">'+[1,2,5,10,TIER_TAB,9].map(i=>link(i)).join('')+'</div></section>'
 }
 function uxDetail(){
  const c=CB[window.uxId]
@@ -827,6 +832,7 @@ function uxDetail(){
 }
 function uxGrade(n){return n==='—'?'':n>=98?'SSS':n>=95?'SS':n>=90?'S':n>=85?'A':n>=80?'B':n>=70?'C':'D'}
 
+const TIER_TAB=17;
 const TABS=[
 {n:'角色',L:DB.CH,k:c=>c.i.join(' #')+' '+c.f.map(f=>f[1]).join(' ')+c.s.join(' ')+(c.sk?c.sk.map(s=>s.slice(1).flat(2).join(' ')).join(' '):'')+c.tg.join(' ')+c.q.t,id:c=>c.i,r:c=>[chHead(c),()=>chBody(c)],
  F:[['等級',[5,4,3,2,1],(c,v)=>tierOf(c)==v],['屬性',[1,2,3,4,5,9],(c,v)=>c.a==v,v=>AT[v]],['定位',ALLT,(c,v)=>c.tg.includes(v)],['種族',[1,2,3,4,5,6,7,9],(c,v)=>c.sp==v,v=>SP[v]],['性別',[2,1,3,0],(c,v)=>c.x===v,v=>SX[v]],['取得',['now','free','trial','event','gacha','season','collab','unk'],(c,v)=>c.q.k==v,v=>KN[v]],['其他',['持有','適合オート','有實戰隊','競技場榜','有評價'],(c,v)=>({持有:!!c.o,適合オート:c.au==2,有實戰隊:!!c.tm,競技場榜:!!c.ar,有評價:c.f.some(f=>f[4])}[v]),0,1]]},
@@ -838,7 +844,7 @@ const TABS=[
 {n:'我的配裝',page:mine},
 {n:'持有清單',page:own},
 {n:'素材',L:DB.MT,k:x=>x.n+x.u+x.s+x.f,id:()=>[],r:mat,F:[['分類',[...new Set(DB.MT.map(x=>x.c))],(x,v)=>x.c==v],['狀態',['ok','event','lock','hard','none'],(x,v)=>x.st==v,v=>ST_[v]]],pre:()=>`<p>標「查無」的是真的找不到出處，不是漏寫。圖片都是道具本身的圖；進化石版、かけら、能力卡 有很多種，各放一張當例子。標「圖依外觀比對」的是我看圖認的，不是官方標名。找不到圖的就只寫文字。</p>`},
-{n:'自動配隊',page:auto},{n:'特殊隊伍',page:spq},{n:'關卡攻略',page:stg},{n:'抽卡推薦',page:gcPage},{n:'能力卡',page:cdPage},{n:'配隊教學',page:teach},{n:'評分邏輯與傷害公式',page:()=>fold(logic())},{n:'資料庫',page:dbPage},{n:'周回建議',page:farmPage},{n:'首頁',page:uxHome},{n:'角色詳情',page:uxDetail}];
+{n:'自動配隊',page:auto},{n:'特殊隊伍',page:spq},{n:'關卡攻略',page:stg},{n:'抽卡推薦',page:gcPage},{n:'能力卡',page:cdPage},{n:'配隊教學',page:teach},{n:'評分邏輯與傷害公式',page:()=>fold(logic())},{n:'資料庫',page:dbPage},{n:'周回建議',page:farmPage},{n:'首頁',page:uxHome},{n:'角色詳情',page:uxDetail},{n:'評價榜',page:()=>window.elestTierList.page()}];
 const unlockInfo=window.assistUnlockData||{};
 const assistWiki=i=>'https://elementalstory.com/monster_'+i+'/';
 for(const [i,[rank,label,z,an,j]] of Object.entries(unlockInfo)){
@@ -2897,7 +2903,7 @@ function back(n=1){if(hi-n<0)n=hi;if(!n)return;save();if(hOK)history.go(-n);else
 addEventListener('popstate',e=>{const i=e.state?.i??0;if(i<hi)save();restore(i)});
 const find=(k,q)=>{const t=TABS[k];if(!t.L)return null;if(/^#\w+$/.test(q))return t.L.find(x=>t.id(x).map(String).includes(q.slice(1)));return t.L.find(x=>nz(x.n)==nz(q))||t.L.find(x=>nz(x.n).includes(nz(q)))};
 const RI='https://elementalstory.com/resource/wiki_res/images/';
-function zpage(z){if(z[0]=='B'){const x=GAC.find(x=>x.im==z.slice(2))?.n||GNX.find(x=>x[5]==z.slice(2))?.[0]||'';return `<h2>${esc(x)}</h2><div class="zb"><img class="zp" src="data:image/webp;base64,${DB.BN[z.slice(2)]}" alt="${esc(x)} 官方海報"></div>`}const[p,i]=z.split(':'),m=p=='M',n=m?N(i):W[i]?.n,h=(m?DB.ZM:DB.ZW)[i],num=/^\d+$/.test(i),u=num?(m?`QuestMonster/monster_${i}`:`WeaponIcons/WeaponIcon_${String(i).padStart(4,'0')}`):'';
+function zpage(z){if(z[0]=='B'){const x=GAC.find(x=>x.im==z.slice(2))?.n||GNX.find(x=>x[5]==z.slice(2))?.[0]||'';return `<h2>${esc(x)}</h2><div class="zb"><img class="zp" src="data:image/webp;base64,${DB.BN[z.slice(2)]}" alt="${esc(x)} 官方海報"></div>`}const[p,i]=z.split(':'),m=p=='M',n=m?N(i):W[i]?.n,h=(m?DB.ZM:DB.ZW)[i],num=/^\d+$/.test(i),u=num?(m?`QuestMonster/monster_${i}`:`Weapon/Weapon_${String(i).padStart(4,'0')}`):'';
 return `<h2>${esc(n)}</h2><div class="zb">${h?`<img class="zi" src="data:image/webp;base64,${h}" alt="${esc(n)} 圖示">`:`<div class="zs">${m?mi(i):wi(i)}</div>`}${u?`<img class="zf" src="${RI+u}.png" alt="${esc(n)} 大圖" onerror="this.remove()">`:''}</div><p>${m?(CM[i]?go(0,'#'+i)+'看角色評價與配裝</button>':''):go(2,'#'+i)+'看武器能力</button>'}</p>`}
 function zoom(z){save();stk.push(['z',z]);push();draw();$('#db').scrollTop=0;$('#dp').focus({preventScroll:true})}
 const nmOf=([k,q])=>{if(k=='z')return '大圖';const x=find(k,q);return !x?q:k==0?N(/^#/.test(q)?q.slice(1):x.b):x.n};
@@ -2909,7 +2915,8 @@ function setTab(k,q){clearTimeout(quickTimer);clearTimeout(tq);save();cur=k;show
 function render(){
  if([8,9,11,12,14,7].includes(cur))try{localStorage.setItem('elestRecent',JSON.stringify([cur,...uxRecent().filter(i=>i!==cur)].slice(0,4)))}catch{}
 $('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
- if(t.page&&!raw){const cacheable=![4,6,13,15,16].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
+ if(cur===TIER_TAB&&!raw&&$('#tl-root')){window.elestTierList.refreshOwnership();return}
+ if(t.page&&!raw){const cacheable=![4,6,13,15,16,TIER_TAB].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16,TIER_TAB].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
  if(t.page){const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);$('#m').innerHTML=`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+t.page();return}
  list=flt(t,sel[cur],raw);
  const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw,true).length]:null).filter(x=>x&&x[1]):[];
@@ -2958,7 +2965,7 @@ function searchInput(e){
 }
 $('#q').addEventListener('input',searchInput);
 $('#q').addEventListener('compositionend',searchInput);
-try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();if(new URLSearchParams(location.search).get('page')==='farm')cur=14;else if(new URLSearchParams(location.search).get('page')==='news')cur=13;else cur=15;render();HS[0]=snap();
+try{history.replaceState({i:0},'');if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){hOK=false}oApply();if(new URLSearchParams(location.search).get('page')==='farm')cur=14;else if(new URLSearchParams(location.search).get('page')==='news')cur=13;else if(new URLSearchParams(location.search).get('page')==='tier')cur=TIER_TAB;else cur=15;render();HS[0]=snap();
 
 let _fbRemoteApplying=false;
 function _fbNotifySave(reason){if(_fbRemoteApplying)return;if(typeof window.__elestCloudSave==='function')window.__elestCloudSave(reason)}
@@ -3005,7 +3012,7 @@ window.__elestStateBridge={
 };
 
 window.__elestScannerBridge={
-  DB,CB,CM:rosterById,ASM,ALL_SUP,W,N,mi,wi,AT,esc,nz,
+  DB,CB,CM:rosterById,ASM,ALL_SUP,W,N,mi,wi,rawMonsterIcon,AT,esc,nz,
   formLabel(c,fid){const f=c.f.find(x=>String(x[0])===String(fid)),nm=f?f[1]:N(fid),idx=c.i.map(String).indexOf(String(fid));if(/^真究極/.test(nm))return '真究極';if(/^究極/.test(nm))return '究極';if(idx===0)return '一般';if(idx===1&&c.i.length===3)return '二階';return '進化'},
   formOf(c,all){const fm=OD.forms&&OD.forms[c.b];if(fm&&c.i.map(String).includes(String(fm)))return String(fm);if(!all&&c.o)return String(c.o);return String(c.i[c.i.length-1]||c.b)},
   toggleOwn(k,id,val){
@@ -3055,8 +3062,8 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=coverage1228"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
-<script src="/assets/scanner.v1.js?v=20261226all"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script><script src="/assets/tier-list.v1.js?v=20261226sources"></script>
+<script defer src="/assets/advisor.v1.js?v=stableboard"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script src="/assets/scanner.v1.js?v=stableboard"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
 <script>(()=>{
@@ -3067,12 +3074,12 @@ window.__elestScannerBridge={
  dock.innerHTML=labels.map((n,i)=>'<button data-route="'+pages[i]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'+n+'</button>').join('')
  by('header').after(dock)
  menu.id='uxMenu';menu.setAttribute('aria-label','全部功能')
- menu.innerHTML='<div class="uxTools"><strong>全部功能</strong><button data-route="home">首頁</button><button id="uxClose">關閉</button></div>'+[['圖鑑與評價',0,1,2,5,10,15],['配裝與養成',3,4,6,7],['攻略與資料',8,14,9,11,12,13]].map(([n,...ids])=>'<h3>'+n+'</h3><div class="uxGrid">'+ids.map(i=>'<button data-route="'+i+'">'+(i===15?'評價榜':i===14?'周回推薦':TABS[i].n)+'</button>').join('')+'</div>').join('')+'<h3>我的工具</h3><div class="uxGrid" id="uxOps"></div>'
+ menu.innerHTML='<div class="uxTools"><strong>全部功能</strong><button data-route="home">首頁</button><button id="uxClose">關閉</button></div>'+[['圖鑑與評價',0,1,2,5,10,TIER_TAB],['配裝與養成',3,4,6,7],['攻略與資料',8,14,9,11,12,13]].map(([n,...ids])=>'<h3>'+n+'</h3><div class="uxGrid">'+ids.map(i=>'<button data-route="'+i+'">'+(i===14?'周回推薦':TABS[i].n)+'</button>').join('')+'</div>').join('')+'<h3>我的工具</h3><div class="uxGrid" id="uxOps"></div>'
  document.body.append(menu)
  by('header [data-open-scanner]').textContent='截圖辨識與批量標記';by('header [data-open-custom]').textContent='自訂新卡';by('#uxOps').append(...document.querySelectorAll('header .sc-open-btn'))
  menu.append(by('header .meta'))
  function refresh(){
- const active=by('#nav [data-tl-tab].on')?15:cur===16?0:cur===15?-1:cur
+ const active=cur===16?0:cur===15?-1:cur
  document.querySelectorAll('[data-route]').forEach(b=>{const i=+b.dataset.route;if(i===active||i===-1&&!pages.includes(active))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  }
  new MutationObserver(refresh).observe(by('#nav'),{childList:true,attributes:true,subtree:true,attributeFilter:['class']})
@@ -3080,7 +3087,7 @@ window.__elestScannerBridge={
  const route=i=>{
  if(i===-1){by('#gsd').classList.remove('on');menu.showModal();menu.scrollTop=0;return}
  menu.close();by('#gsd').classList.remove('on');by('#q').value=''
- const n=by(i===15?'#nav [data-tl-tab]':'#nav [data-tab="'+i+'"]');if(n)n.click()
+ const n=by('#nav [data-tab="'+i+'"]');if(n)n.click()
  }
  by('#farmQuick').onclick=()=>route(14)
  document.addEventListener('click',e=>{
@@ -3150,4 +3157,4 @@ window.__elestScannerBridge={
  }
  schedule(warm)
 })()
-</script><script defer src="/assets/name-preview.v1.js"></script></body></html>
+</script><script defer src="/assets/name-preview.v1.js?v=stableboard"></script></body></html>

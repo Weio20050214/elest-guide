@@ -175,11 +175,15 @@ function revise(value){
 }
 function card(u){
  const id=u.split('/').pop()
- return '<section class="proof"><button data-m="pic'+id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="'+id+'" src="/assets/clear/'+id+'.webp" alt="通關隊伍 · 點開看完整裝備"></button>'+(examples[id]?lineup(id):'<small>玩家通關圖 · 角色與裝備待辨識</small>')+link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')+'</section>'
+ const image='/assets/clear/'+id;
+ return '<section class="proof"><button data-m="pic'+id+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="'+id+'" src="'+image+'.webp" srcset="'+image+'.webp 1x, '+image+'.jpg 2x" alt="通關隊伍 · 點開看完整裝備"></button>'+(examples[id]?lineup(id):'<small>玩家通關圖 · 角色與裝備待辨識</small>')+link(u,'@'+u.split('/')[3]+(u.includes('yochin1122')?'　03:44.56':'')+' ↗')+'</section>'
 }
 d.addEventListener('error',e=>{
  const img=e.target
  if(img.matches('.stageHero>img')){img.remove();return}
+ if(!img.matches('.proof img,.fullpic img'))return
+ if(img.hasAttribute('srcset')&&img.currentSrc.endsWith('.jpg')){img.removeAttribute('srcset');return}
+ img.removeAttribute('srcset')
  if(backup[img.dataset?.fallback]){const id=img.dataset.fallback;delete img.dataset.fallback;img.src=backup[id]}
  else if(img.tagName==='IMG'&&img.closest('button'))img.closest('button').textContent='圖片無法載入，請點下方原文'
 },true)
@@ -270,7 +274,7 @@ document.addEventListener('click',e=>{
 
 const isHard=x=>book[x.key]?.hard??(x.i===0||x.i===scoreIdx||!!x.news||/次元|深淵|災厄|★7|第[567]層|Very Hard|RE:?CHALLENGE|チャレンジ|ダメージランキング|スコアアタック|グランバトル.*EX|試練.*(?:Hard|Extra)/i.test(x.full+(x.s?.g||'')))
 function badge(x){
- return '<span class="sigil">'+(x.id?(DB.ZM[x.id]?'<img width="62" height="62" alt="" loading="lazy" src="data:image/webp;base64,'+DB.ZM[x.id]+'">':mi(x.id)):'<span class="floor">✦<br>'+esc(x.level)+'</span>')+'</span>'
+ return '<span class="sigil">'+(x.id?mi(x.id,false):'<span class="floor">✦<br>'+esc(x.level)+'</span>')+'</span>'
 }
 function finder(){
  return '<div class="findbar"><input type="search" id="findStage" autocomplete="off" aria-label="搜尋關卡" placeholder="搜尋關卡、頭目、樓層或難度" value="'+esc(searchText)+'">'+btn('reset','清除')+'</div><small>試搜「梅傑德」、「プロキオン」、「7層」或「VH」</small><div id="found"></div>'

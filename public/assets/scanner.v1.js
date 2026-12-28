@@ -218,7 +218,7 @@
       // Some assist portraits are embedded directly in the guide outside DB.mp.
       for(const id of Object.keys(ASM)){
         if(DB.mp[id]!==undefined || forms.has(id))continue;
-        const src=B().mi(id).match(/src="(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/)?.[1];
+        const src=B().rawMonsterIcon(id).match(/src="(data:image\/webp;base64,[A-Za-z0-9+/=]+)"/)?.[1];
         if(!src)continue;
         try{
           const icon=await loadImage(src),img=document.createElement('canvas');
@@ -1422,9 +1422,10 @@
     const { mi, wi } = B();
     if(Number.isInteger(cand.wikiPos)){
       const n=cand.wikiPos%784;
-      return '<span aria-hidden="true" style="display:inline-block;flex:0 0 46px;width:46px;height:46px;background-image:url('+cand.wikiUrl+');background-size:1288px auto;background-position:-'+(n%28*46)+'px -'+(Math.floor(n/28)*46)+'px"></span>';
+      const fallback='<span class="ic" style="--sw:28;--sh:'+ (Math.floor(cand.wikiPos/784)===2?15:28) +';--x:'+(n%28)+';--y:'+Math.floor(n/28)+';background-image:url('+cand.wikiUrl+')"></span>';
+      return elestHdIcons.render('M',cand.id,cand.name,fallback,false);
     }
-    if(cand.earlier) return '<img width="46" height="46" alt="" src="'+cand.earlier+'">';
+    if(cand.earlier) return elestHdIcons.render('M',cand.id,cand.name,'<img class="ic" alt="" src="'+cand.earlier+'">',false);
     return cand.kind === "weapon" ? wi(cand.baseId) : mi(cand.formId || cand.id || cand.baseId);
   }
 
