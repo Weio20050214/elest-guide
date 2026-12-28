@@ -67,7 +67,8 @@ print(t.evaluate("""async()=>{
   for(const mp of [1,2]){
    const options={mp,boss:0,bc:[],V:AVO};
    const patterns=tops([unit],options);
-   ok(patterns.length>0,'reviewed form has a playable skill '+unit.id);
+   const passiveOnly=unit.normalAura||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
+   ok(patterns.length>0||passiveOnly,'reviewed form has a usable skill or team passive '+unit.id);
    for(const pattern of patterns){
     const normal=tev([unit],pattern,options);
     ok(normal.fd[0].length>0&&Number.isFinite(normal.tot)&&normal.tot>=0,'quest estimate '+unit.id+' '+mp);
@@ -477,5 +478,62 @@ print(t.evaluate("""async()=>{
  }
  return {seventhBatchTeamModes:3,coverage:roster.size};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const byId=new Map(pool(false).map(unit=>[unit.id,unit]));
+ const [masamune,justice,sedna,terra,estela,rira,athena]=['3051','3328','1515','2165','2171','1298','4025'].map(id=>byId.get(id));
+ const basic={boss:3,bc:[],V:AVO,combo:85};
+ for(const mp of [1,2]){
+  const opts={...basic,mp};
+  const solo=(c,k)=>tev([c],c.h[k],opts);
+  ok(solo(masamune,1).tot===86*200&&solo(masamune,2).tot===86*300,'fixed damage uses actual combo');
+  ok(solo(justice,2).tot===5000,'only official fixed component is used');
+  ok(solo(sedna,2).hitCount===2&&sedna.t[2][0]===5,'Sedna exact base and hit count');
+  const withOne=tev([estela,sedna],sedna.h[2],opts).dm[1];
+  const second={...terra,h:['','','']};
+  ok(Math.abs(withOne/solo(sedna,2).tot-1.3)<1e-9,'known passive supports the actual attacker');
+  ok(tev([estela,sedna,second],sedna.h[2],opts).dm[1]===withOne,'shared passive counted once');
+  ok(tev([{...athena,h:['','','']},sedna,second],sedna.h[2],opts).dm[1]===withOne,'previously modeled Hard Mode uses the shared rule');
+  const speed=sfDmg({T:[masamune],pattern:masamune.h[2],probe:true,ws:[[]],as:[null],O:{...opts,sfMode:1}});
+  ok(speed.cells[0].total===86*300&&speed.cells[0].parts[0].flat===86*300,'speed uses the same combo fixed damage');
+ }
+ ok(rira.k[0][0].join()==='nb,0.5,s2','same official boost stays restricted to spirits');
+ const pins=['3051','1515','3402'];
+ const form=inventory.find(c=>c.inventoryOnly&&!c.o&&c.a===2&&canDraftForm(c,c.b));
+ ok(form&&!pool(false,[form.b]).some(c=>c.id===form.b),'unowned form cannot enter the owned pool');
+ oSet('c',form.b,1);
+ ok(!pool(false).some(c=>c.id===form.b)&&teamCoverage(false).missing.includes(form.b),'new owned form waits for a model');
+ Object.assign(AQ,{m:0,mp:1,all:0,a:2,boss:3,pin:pins.slice(),out:[],mix:1,bc:new Set(),rc:new Set(),rx:new Set(),res:null});
+ setTab(TABS.findIndex(tab=>tab.page===auto));
+ return {newlyOwned:form.b,coverage:byId.size};
+}"""))
+new_id=t.evaluate("() => inventory.find(c=>c.inventoryOnly&&c.o&&c.b in OD.c&&c.a===2).b")
+t.locator('#teamCoverage > summary').click()
+t.locator('#teamSearch').fill('#1515')
+assert t.locator('[data-team-pin="1515"]').is_disabled()
+t.locator('#teamSearch').fill('#'+new_id)
+t.locator('[data-team-pin="'+new_id+'"]').click()
+t.wait_for_function("!AQ.run && Array.isArray(AQ.res)")
+print(t.evaluate("""async id=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const valid=r=>{
+  const i=r.T.findIndex(c=>c.id===id&&c.draft);
+  return i>=0&&r.T.length===4&&!r.ws[i].length&&!r.as[i];
+ };
+ ok(AQ.res.some(valid)&&document.querySelector('#ar').textContent.includes('這格未計分'),'real search and pin in MP mode '+AQ.msg);
+ Object.assign(AQ,{mp:2});
+ await aRun();
+ ok(AQ.res.some(valid),'new form in no-MP team '+AQ.msg);
+ Object.assign(AQ,{m:2,sfMode:1,sfStage:0});
+ await aRun();
+ ok(AQ.res.teams.some(valid),'new form in speed team '+AQ.msg);
+ const draft=pool(false,[id]).find(c=>c.id===id);
+ ok(!draft.t.some(Boolean)&&!draft.k.some(ops=>ops.length),'draft form has no fabricated skill effects');
+ DB.AU[id]=DB.AU['1515'];
+ ok(pool(false).some(c=>c.id===id&&!c.draft)&&!teamCoverage(false).missing.includes(id),'published model takes over automatically');
+ delete DB.AU[id];
+ oSet('c',id,0);
+ return {eighthBatchTeamModes:3,newFormModes:3};
+}""",new_id))
 assert not errs,errs
 b.close()
