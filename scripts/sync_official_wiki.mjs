@@ -5,7 +5,7 @@
  * 做四件事：
  *  1. 官方 Wiki（https://elementalstory.com/monster_<ID>/ 與 /weapon_<ID>/）
  *     從資料庫目前最大 ID + 1 往後逐號檢查，找到新角色／武器／輔助專用角色時，
- *     「只新增、不覆寫」地附加到 public/assets/db.v9.js（DB.CH / DB.WE / DB.SUP / DB.NM / DB.AA）。
+ *     「只新增、不覆寫」地附加到 public/assets/db.v9.js，並核對新角色的戰鬥資料。
  *  2. 官方 X（@elementalstory）盡力抓取（免費帳號索引與 X 公開嵌入驗證），失敗只記錄、不讓流程失敗。
  *  3. note.com/elest_altema（RSS，備援公開創作者 API）與 Altema エレスト（https://altema.jp/elesto/）最新更新，
  *     失敗時保留上次成功保存的項目，不讓流程失敗。
@@ -21,13 +21,14 @@
  * 安全原則：
  *  - 既有條目（人工查證的評級、倍率、取得方式）一律不修改。
  *  - 新條目的主觀欄位一律標「待評級」，官方沒寫的倍率一律標「公式未標」，不自行推測。
- *  - 不產生 DB.AU / DB.AW（自動配隊用的戰鬥模型）。新角色可先固定入隊，已核對的模型才納入火力排名。
+ *  - 官方技能與已核對的倍率一致，且型態能力可處理時，才新增 DB.AU。武器戰鬥模型依既有人工查核。
  *  - 沒有新資料時不改 db.v9.js，避免產生無意義的 commit。
  */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { compareOfficialCombat, officialSkillShape } from "./official_combat.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, "..");
@@ -72,7 +73,8 @@ function parseArgs(argv) {
   }
   return o;
 }
-const OPT = parseArgs(process.argv.slice(2));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const OPT = parseArgs(isMain ? process.argv.slice(2) : []);
 
 // ---------------------------------------------------------------- utils
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -181,7 +183,7 @@ function sectionBetween(html, startMarker, endMarkers) {
   return html.slice(i, end);
 }
 
-function parseMonsterPage(id, html) {
+export function parseMonsterPage(id, html) {
   if (!/class="monsterDetail"/.test(html) || !/class="monsterDetail_header"/.test(html)) return null;
   const nameM = html.match(/<span class="name">([\s\S]*?)<\/span>/);
   const name = nameM ? stripTags(nameM[1]) : "";
@@ -197,17 +199,27 @@ function parseMonsterPage(id, html) {
   const hpM = html.match(/MAX HP<\/span>\s*<span>([\d,]+)<\/span>/);
   const atkM = html.match(/MAX ATK<\/span>\s*<span>([\d,]+)<\/span>/);
   const sexM = html.match(/iconSexuality0?(\d)/);
+  const element = attrM ? Number(attrM[1]) : null;
 
   const skillSec = sectionBetween(html, '<section class="monsterDetail_skill">', ["<section class=\"monsterDetail_ability\">", "</article>"]);
   const skills = [];
-  for (const m of skillSec.matchAll(/<dl class="m0">\s*<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)) {
-    skills.push({ name: stripTags(m[1]), text: stripTags(m[2]) });
+  for (const m of skillSec.matchAll(/<a\s+href="\/actionskill_(\d+)\/"\s+class="skill-detail">([\s\S]*?)<\/a>/g)) {
+    const details = m[2].match(/<dl class="m0">\s*<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/);
+    if (!details) continue;
+    const slot = Number(m[2].match(/\/skill_(\d+)\.png/)?.[1]);
+    skills.push({ id: m[1], slot, shape: officialSkillShape(m[2], element), name: stripTags(details[1]), text: stripTags(details[2]) });
+  }
+  const allDetails = [...skillSec.matchAll(/<dl class="m0">\s*<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)];
+  if (skills.length !== allDetails.length) {
+    skills.splice(0, skills.length, ...allDetails.map(m => ({ name: stripTags(m[1]), text: stripTags(m[2]) })));
   }
   const abSec = sectionBetween(html, '<section class="monsterDetail_ability">', ["<!-- 進化 -->", "</article>"]);
   const abilities = [];
   for (const m of abSec.matchAll(/<a href="\/ability_[^"]*" class="name">([\s\S]*?)<\/a>\s*<p class="m0">([\s\S]*?)<\/p>/g)) {
     abilities.push({ name: stripTags(m[1]), text: stripTags(m[2]) });
   }
+  const soulRows = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].filter(m => /SOUL99で解放/.test(m[1]));
+  const soul99 = soulRows.length === 1 ? soulRows[0][1].match(/<a href="\/ability_[^"]+" class="name">([\s\S]*?)<\/a>/)?.[1] : '';
   const evoSec = sectionBetween(html, '<section class="monsterDetail_evolution">', ["</article>"]);
   const evolutionChain = [];
   for (const m of evoSec.matchAll(/<p class="monster_list_name">\s*<a href="\/monster_(\d+)\/">([\s\S]*?)<\/a>/g)) {
@@ -220,7 +232,7 @@ function parseMonsterPage(id, html) {
     id: String(id),
     name,
     zukanNo: zukanM ? Number(zukanM[1]) : null,
-    element: attrM ? Number(attrM[1]) : null,
+    element,
     species: specM ? String(Number(specM[1])) : null,
     rarity,
     maxLv: lvM ? Number(lvM[1]) : null,
@@ -229,6 +241,8 @@ function parseMonsterPage(id, html) {
     sexuality: sexM ? Number(sexM[1]) : null,
     skills,
     abilities,
+    abilityLayoutOk: abilities.length > 0 && abilities.length === (abSec.match(/class="ability-annotation"/g) || []).length,
+    soul99: stripTags(soul99),
     assist: assist ? { name: assist.name.replace(/^アシスト[:：]\s*/, ""), text: assist.text } : null,
     assistOnly,
     evolutionChain,
@@ -355,7 +369,7 @@ function relatedExisting(parsed, known) {
   return (parsed.evolutionChain || []).filter((e) => e.id !== parsed.id && known.monsters.has(String(e.id)));
 }
 
-function buildCharacterEntry(p, known, syncedAt) {
+function buildCharacterEntry(p, known, syncedAt, comparison) {
   const related = relatedExisting(p, known);
   const skills = p.skills.map((s) => [s.name, s.text, s.text]);
   const abilities = p.abilities.map((a) => [a.name, a.text, a.text]);
@@ -372,9 +386,9 @@ function buildCharacterEntry(p, known, syncedAt) {
     au: 0,
     tg: [],
     q: { k: "unk", t: "官方 Wiki 已公開這一隻。取得方式尚未查證。" + (note ? " " + note : ""), l: [p.url], c: 0 },
-    s: ["待評級（官方 Wiki 自動新增，尚未人工評分）", "技能倍率：公式未標（以下技能為官方日文原文，未換算倍率）"],
+    s: ["待評級（官方 Wiki 自動新增，尚未人工評分）", comparison.status === 'matched' ? "技能倍率依相同的已核對技能套用" : "技能倍率或發動條件待查"],
     sk: [[p.id, skills, abilities]],
-    x: 0,
+    x: p.sexuality ?? 0,
     wikiSync: {
       addedAt: syncedAt,
       source: p.url,
@@ -384,11 +398,22 @@ function buildCharacterEntry(p, known, syncedAt) {
       maxHp: p.maxHp,
       maxAtk: p.maxAtk,
       rating: "待評級",
-      multiplier: "公式未標",
+      multiplier: comparison.status === 'matched' ? "已比對技能" : "待查",
+      combatComparison: { skills: comparison.slots, abilitiesToReview: comparison.issues },
       relatedExisting: related,
-      note: "可從自動配隊的待查清單固定入隊。技能與倍率核對後才會參與估算。",
+      note: comparison.status === 'matched' ? "已接入自動配隊。" : "可在自動配隊中搜尋並固定入隊，核對後才會參與估算。",
     },
   };
+}
+
+export function appendWikiCharacter(p, db, known, syncedAt) {
+  if (p.assistOnly || known.monsters.has(p.id) || db.CH.some(c => c.i.includes(p.id)) || Object.hasOwn(db.AU, p.id)) return null;
+  const comparison = compareOfficialCombat(p, db);
+  db.CH.push(buildCharacterEntry(p, known, syncedAt, comparison));
+  if (comparison.model) db.AU[p.id] = comparison.model;
+  if (db.NM[p.id] === undefined) db.NM[p.id] = p.name;
+  if (db.AA[p.id] === undefined && p.element != null) db.AA[p.id] = p.element;
+  return { id: p.id, name: p.name, element: ELEMENT_LABEL[p.element] || p.element, rarity: p.rarity, url: p.url, relatedExisting: relatedExisting(p, known), combat: comparison.status, skills: comparison.slots };
 }
 
 function buildSupportEntry(p, syncedAt) {
@@ -1067,6 +1092,7 @@ async function main() {
     SUP: JSON.stringify(db.SUP),
     NM: JSON.stringify(db.NM),
     AA: JSON.stringify(db.AA),
+    AU: JSON.stringify(db.AU),
   };
   const known = collectKnown(db);
 
@@ -1082,10 +1108,8 @@ async function main() {
 
     const added = { characters: [], supports: [], weapons: [] };
     for (const p of newMonsters) {
-      db.CH.push(buildCharacterEntry(p, known, syncedAt));
-      if (db.NM[p.id] === undefined) db.NM[p.id] = p.name;
-      if (db.AA[p.id] === undefined && p.element != null) db.AA[p.id] = p.element;
-      added.characters.push({ id: p.id, name: p.name, element: ELEMENT_LABEL[p.element] || p.element, rarity: p.rarity, url: p.url, relatedExisting: relatedExisting(p, known) });
+      const entry = appendWikiCharacter(p, db, known, syncedAt);
+      if (entry) added.characters.push(entry);
     }
     for (const p of newSupports) {
       db.SUP.push(buildSupportEntry(p, syncedAt));
@@ -1115,7 +1139,9 @@ async function main() {
       JSON.stringify(db.SUP.slice(0, JSON.parse(before.SUP).length)) === before.SUP;
     const nmBefore = JSON.parse(before.NM);
     const aaBefore = JSON.parse(before.AA);
-    const mapsOk = Object.keys(nmBefore).every((k) => db.NM[k] === nmBefore[k]) && Object.keys(aaBefore).every((k) => db.AA[k] === aaBefore[k]);
+    const auBefore = JSON.parse(before.AU);
+    const mapsOk = Object.keys(nmBefore).every((k) => db.NM[k] === nmBefore[k]) && Object.keys(aaBefore).every((k) => db.AA[k] === aaBefore[k]) &&
+      Object.entries(auBefore).every(([id, unit]) => JSON.stringify(db.AU[id]) === JSON.stringify(unit));
     if (!prefixOk || !mapsOk) throw new Error("安全檢查失敗：既有條目被改動，已中止且不寫入。");
 
     summary.wiki = {
@@ -1124,6 +1150,7 @@ async function main() {
       currentMaxWeaponId: known.maxWeapon,
       scans: [...mScan.log, ...wScan.log],
       newCharacters: added.characters,
+      newCombatModels: added.characters.filter(c => c.combat === 'matched').length,
       newSupports: added.supports,
       newWeapons: added.weapons,
       totalNew,
@@ -1185,6 +1212,7 @@ async function main() {
     const w = summary.wiki;
     md.push("- 目前資料庫最大角色 ID：" + w.currentMaxMonsterId + "；最大武器 ID：" + w.currentMaxWeaponId);
     md.push("- 新角色：" + w.newCharacters.length + "；新輔助專用：" + w.newSupports.length + "；新武器：" + w.newWeapons.length);
+    md.push("- 可試算的新角色：" + w.newCombatModels + "；技能或能力待查：" + (w.newCharacters.length - w.newCombatModels));
     for (const c of [...w.newCharacters, ...w.newSupports, ...w.newWeapons]) md.push("  - " + c.id + " " + c.name + " （" + c.url + "）");
   }
   if (summary.news) {
@@ -1217,7 +1245,7 @@ async function main() {
   }
 }
 
-main().catch((e) => {
+if (isMain) main().catch((e) => {
   console.error("同步失敗：" + ((e && e.stack) || e));
   process.exit(1);
 });

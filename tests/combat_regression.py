@@ -65,7 +65,7 @@ print(t.evaluate("""async()=>{
  for(const unit of checked){
   ok(unit.checkedSkills.sources.length>0&&unit.h.length===3,'source and shape '+unit.id);
   for(const mp of [1,2]){
-   const options={mp,boss:0,bc:[],V:AVO};
+   const options={mp,boss:0,bc:[],V:AVO,bindCleared:1};
    const patterns=tops([unit],options);
    const passiveOnly=unit.normalAura||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
    ok(patterns.length>0||passiveOnly,'reviewed form has a usable skill or team passive '+unit.id);
@@ -535,5 +535,43 @@ print(t.evaluate("""async id=>{
  oSet('c',id,0);
  return {eighthBatchTeamModes:3,newFormModes:3};
 }""",new_id))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const byId=new Map(pool(false).map(c=>[c.id,c]));
+ const [aira,eliphas,hezu,silky,aurora,hem,nyudo,ea,chicken]=['5774','2023','3285','1123','1286','3513','4081','3209','2712'].map(id=>byId.get(id));
+ const opts={boss:3,bc:[],V:AVO};
+ const fast=(c,k,O)=>sfDmg({T:[c],pattern:c.h[k],probe:true,as:[null],ws:[[]],O:{...opts,...O,sfMode:1}}).cells[0];
+ for(const mp of [1,2]){
+  const O={...opts,mp};
+  ok(aira.t.map(a=>a[1]).join()==='1,2,3'&&aira.t.every(a=>a[5]===10),'Aira exact hit count and cap');
+  ok(Math.abs(skillPower(aira,2,{...O,extraPieces:5})-12.3)<1e-9,'Aira extra fire multiplier');
+  ok(!puzzleSkills(aira,aira.h[2],85,{...O,firePieces:9}).includes(0)&&puzzleSkills(aira,aira.h[2],85,{...O,firePieces:10}).includes(0),'Aira chain threshold');
+  ok(eliphas.t.map(a=>a[1]).join()==='5,7,7'&&eliphas.t.map(a=>a[0]).join()==='1.2,1.2,2','Eliphas split multipliers');
+  const requirement=7-hezu.h[0].length/2;
+  ok(skillPower(hezu,0,{...O,extraPieces:requirement-1,multiPieces:99})===1.8&&Math.abs(skillPower(hezu,0,{...O,extraPieces:requirement})-5.4)<1e-9,'Hezu counts removed pieces, not MP');
+  ok(puzzleSkills(nyudo,nyudo.h[1],85,{...O,extraPieces:5}).includes(1)&&puzzleSkills(nyudo,nyudo.h[1],85,{...O,extraPieces:6}).join()==='2','Nyudo upgrades at fifteen wood pieces');
+  ok(!skillShape(hem,1,O)&&skillShape(hem,1,{...O,fullHP:true})&&skillPower(hem,1,O)===6.5,'Hemera applies measured skill when HP is full');
+  ok(skillPower(ea,1,O,3,9)===4.75&&skillPower(ea,1,O,3,10)===9.5,'Tennis Ea same-round boost at ten combos');
+  ok(chicken.t[1][0]===12&&!skillShape(chicken,2,O),'suicidal recovery is excluded from normal damage trials');
+  ok(tev([silky],silky.h[0],O).tot===0,'Silky uses no invented base multiplier');
+  const board={...O,waterBoard:8};
+  const quest=tev([silky],silky.h[0],board);
+  ok(quest.tot>0&&Math.abs(fast(silky,0,board).total-quest.tot)<1e-6,'Silky remaining water pieces in quest and speed');
+  ok(!skillShape(aurora,0,O)&&skillShape(aurora,0,{...O,bindCleared:1}),'Aurora opening bind gates casts');
+ }
+ const pins=['5774','2712','3153','2207'];
+ const uses=teams=>teams.some(r=>r.T.length===4&&pins.every(id=>r.T.some(c=>c.id===id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin:pins,m:0,firePieces:10,extraPieces:4});
+  await aRun();
+  ok(AQ.O.mp===mp&&uses(AQ.res),'R9 quest team '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(uses(AQ.res.teams),'R9 speed team '+sfStage+' '+AQ.msg);
+ }
+ return {ninthBatchTeamModes:3,coverage:byId.size};
+}"""))
 assert not errs,errs
 b.close()

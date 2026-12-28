@@ -703,6 +703,8 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
    const fixedText=partyFixed?`${SP[partyFixed[0]]}隊員數 × ${partyFixed[1].toLocaleString()}`:comboFixed?`連擊數 × ${comboFixed.toLocaleString()}`:'';
    const multiplier=(fixedText&&attack?.[0]===0?`已核對追加傷害 ${fixedText}`:value)+(attack?.[3]<0?`／段，依連擊數最多 ${attack[4]} 段`:attack?.[1]>1?`／段，共 ${attack[1]} 段`:'')+(target?`，對 ${target} ×${rule.factor}`:'')+(threshold?`，同屬性消珠${threshold[2]?'與 MP 合計':''}達 ${threshold[0]} 顆時 ×${threshold[1]}`:'')+(rule?.fixed&&!fixedOnly?`，另加 ${rule.fixed.toLocaleString()} 固定傷害`:'')+(fixedText&&attack?.[0]>0?`，另加 ${fixedText}`:'')+(rule?.hpPercent?`，另有敵人最大 HP ${rule.hpPercent}% 的比例傷害`:'');
    const conditions=[];
+   if(rule?.waterBoard)conditions.push(`盤面每顆剩餘水珠 +${rule.waterBoard} 倍`);
+   if(rule?.comboThreshold)conditions.push(`${rule.comboThreshold[0]} 連擊以上 ×${rule.comboThreshold[1]}`);
    if(rule?.attackElement)conditions.push(`${AT[rule.attackElement]}屬攻擊`);
    if(rule?.fixedAgainst)conditions.push(`對${AT[rule.fixedAgainst[0]]}另加 ${rule.fixedAgainst[1].toLocaleString()} 固定傷害`);
    if(rule?.singleTarget)conditions.push(`對單敵 ×${rule.singleTarget}`);
@@ -1186,11 +1188,13 @@ function skillPower(c,k,O,boss=O.boss,combo=O.combo??85){
  const mp=O.mp===1?(O.multiPieces||0):0;
  let multiplier=c.t[k][0]+(rule.extra||0)*(O.extraPieces||0)+(rule.multiPiece||0)*mp+(rule.comboRate||0)*combo;
  if(rule.board)multiplier+=rule.board[0]*(O.lightBoard||0)+rule.board[1]*(O.woodBoard||0);
+ if(rule.waterBoard)multiplier+=rule.waterBoard*(O.waterBoard||0);
  if(rule.species&&O.bsp===rule.species)multiplier*=rule.factor;
  if(rule.element&&boss===rule.element)multiplier*=rule.factor;
  if(rule.enemySex&&O.enemySex===rule.enemySex)multiplier*=rule.factor;
  if(rule.singleTarget&&(O.enemyCount??1)===1)multiplier*=rule.singleTarget;
  if(rule.burnOrBind&&O.burnOrBind)multiplier*=rule.burnOrBind;
+ if(rule.comboThreshold&&combo>=rule.comboThreshold[0])multiplier*=rule.comboThreshold[1];
  if(rule.elementRates?.[boss]!=null)multiplier=rule.elementRates[boss];
  if(rule.mpThreshold&&mp>=rule.mpThreshold[0])multiplier*=rule.mpThreshold[1];
  if(rule.pieceThreshold){
@@ -1223,7 +1227,7 @@ function normalSkillAura(T,c,k,element){
  return Math.max(1,...T.filter(unit=>unit.normalAura?.[0]===element).map(unit=>unit.normalAura[1]));
 }
 function skillShape(c,k,O){
- if(c.heldSkills?.includes(k)||c.arenaSkills?.includes(k)||(!O?.openDoor&&c.doorSkills?.includes(k)))return '';
+ if(c.heldSkills?.includes(k)||c.arenaSkills?.includes(k)||(!O?.openDoor&&c.doorSkills?.includes(k))||(c.startsBound&&!O?.bindCleared)||(!O?.fullHP&&c.fullHpSkills?.includes(k)))return '';
  return c.h[k];
 }
 const skillRepeats=(c,combo)=>c.repeatAtCombo&&combo>=c.repeatAtCombo?2:1;
@@ -1247,10 +1251,12 @@ const curseMarkMultiplier=marks=>1+Math.min(.5,marks.reduce((sum,value)=>sum+val
 function puzzleSkills(c,pattern,combo,O){
  const fits=[0,1,2].filter(k=>inn(skillShape(c,k,O),pattern));
  let chosen=c.f===1?fits:c.f===2?fits.slice(-2):fits.slice(-1);
- if(!c.comboPromote&&!c.comboSkills&&!c.fireChain)return chosen;
+ if(!c.comboPromote&&!c.comboSkills&&!c.fireChain&&!c.piecePromote)return chosen;
  if(c.comboPromote&&combo>=c.comboPromote)chosen=chosen.map(k=>Math.min(2,k+1));
  if(pattern&&c.comboSkills)for(const [threshold,k] of c.comboSkills)if(combo>=threshold)chosen.push(k);
- if(chosen.length&&c.fireChain&&(O?.firePieces||0)>=c.fireChain[0])chosen.push(c.fireChain[1]);
+ const consumed=Math.max(0,...chosen.map(k=>c.h[k].length/2))+(O?.extraPieces||0);
+ if(chosen.length&&c.fireChain&&(O?.firePieces||(c.a===1?consumed:0))>=c.fireChain[0])chosen.push(c.fireChain[1]);
+ if(pattern&&c.piecePromote&&consumed>=c.piecePromote[0])chosen=[c.piecePromote[1]];
  return [...new Set(chosen)].sort((a,b)=>a-b);
 }
 function nextAttackBonus(grants,T,at,i,previous,current){
@@ -1686,7 +1692,7 @@ function report(r){
 return {infer,config,mode,label,controls,coverage,load,grade,bonus,weapon,report,profile}
 })()
 
-const AQ={pieces:5,fullHP:0,extraPieces:0,multiPieces:0,firePieces:0,burnOrBind:0,enemySex:0,openDoor:0,lightBoard:0,woodBoard:0,pt545:0,mp:0,mpStage:0,a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),rt:0,bc:new Set(),pin:[],out:[],res:null,run:0,msg:'',m:0,all:0,pure:0,lv:0,mix:0,sfMode:0,sfWave:0,sfPen:0,sfPref:0,sfStage:0};
+const AQ={pieces:5,fullHP:0,extraPieces:0,multiPieces:0,firePieces:0,burnOrBind:0,bindCleared:0,enemySex:0,openDoor:0,lightBoard:0,woodBoard:0,waterBoard:0,pt545:0,mp:0,mpStage:0,a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),rt:0,bc:new Set(),pin:[],out:[],res:null,run:0,msg:'',m:0,all:0,pure:0,lv:0,mix:0,sfMode:0,sfWave:0,sfPen:0,sfPref:0,sfStage:0};
 // ---- 速刷／先制周回（人工核對標籤表，依 speedfarm_spec.md）
 const SF={
  '3380':{role:['chip'],desc:'敵人出現時削減 10% HP，對光屬敵人為 20%（比例傷害另計）。'},
@@ -1734,6 +1740,7 @@ const SF={
  '5991':{role:['util'],elem:4,turnWeather:4,weatherBuff:4,unlock:0,desc:'光天候強化；但自身換天氣在ターン開始時（趕不上 0 回合）'},
  '5832':{role:['tap'],tgt:'all',unlock:0,desc:'ピース操作開始時自動放技3：敵全體超強力木 2 連擊（不必排珠，非敵出現先制）'},
  '4003':{role:['penSkill'],tgt:'one',unlock:0,desc:'技2 單體貫通（敵出現時僅發動技1 生珠破岩，0 回合無貫通傷害）'},
+ '3285':{role:['penSkill'],tgt:'one',unlock:0,desc:'一般技 1～3 具貫通，各自依木珠門檻增傷。'},
  '3250':{role:['penSkill'],tgt:'all',unlock:0,desc:'技3 全體貫通（需轉珠，限 1 回合快攻）'},
  '3943':{role:['penSkill'],tgt:'one',unlock:0,desc:'技3 單體貫通（需轉珠，限 1 回合快攻）'},
  '4231':{role:['penSkill'],tgt:'all',unlock:0,desc:'技2 全體／技3 單體貫通（需轉珠，限 1 回合快攻）'},
@@ -2418,7 +2425,7 @@ document.addEventListener('click',e=>{
  AQ.pin.push(id);AQ.out=AQ.out.filter(x=>x!==id);aRun();
 });
 function damageContext(){
- return {fullHP:AQ.fullHP===1,lowHP:AQ.fullHP===2,extraPieces:AQ.extraPieces,multiPieces:AQ.multiPieces,firePieces:AQ.firePieces,burnOrBind:AQ.burnOrBind,enemySex:AQ.enemySex,openDoor:AQ.openDoor,lightBoard:AQ.lightBoard,woodBoard:AQ.woodBoard};
+ return {fullHP:AQ.fullHP===1,lowHP:AQ.fullHP===2,extraPieces:AQ.extraPieces,multiPieces:AQ.multiPieces,firePieces:AQ.firePieces,burnOrBind:AQ.burnOrBind,bindCleared:AQ.bindCleared,enemySex:AQ.enemySex,openDoor:AQ.openDoor,lightBoard:AQ.lightBoard,woodBoard:AQ.woodBoard,waterBoard:AQ.waterBoard};
 }
 function damageCount(key,max,field){
  const v=Number(field.value);
@@ -2428,7 +2435,7 @@ function damageCount(key,max,field){
 function auto(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${AQ[k]==v?'on':''}" data-aq="${k},${v}" aria-pressed="${AQ[k]==v}">${n}</button>`).join('');const at5=[[1,'火'],[2,'水'],[3,'木'],[4,'光'],[5,'闇']];
 const sfFlt=`<div><span>打法</span>${g('sfMode',[[0,'不轉珠（含操作開始）'],[3,'搶在敵方效果前（アビス）'],[2,'純先制（不碰盤面）'],[1,'1 回合快攻（轉珠）']])}</div><div><span>波數</span>${g('sfWave',[[0,'單波'],[1,'多波']])}</div><div><span>貫通</span>${g('sfPen',[[0,'不需要'],[1,'必帶貫通']])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全屬性混搭']].concat(at5))}</div><div><span>敵人屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>刷法偏好</span>${g('sfPref',[[0,'火力優先'],[1,'加速'],[2,'掉落率優先']])}</div><div><span>關卡類型</span>${g('sfStage',[[0,'一般／試練'],[1,'グランバトル'],[2,'天上界']])}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`;
 return `<h2>自動配隊</h2>${AQ.stageLabel&&AQ.m===0?`<div class="box"><b>${esc(AQ.stageLabel)}</b><p>依帶入條件試算，請核對關卡限制與角色等級。</p><button class="ch" data-return-stage>返回關卡攻略</button> <button class="ch" data-clear-stage>清除關卡條件</button></div>`:''}<button type="button" data-coach>✧　我現在該做什麼？　›</button>${guideChoice()}<p>預設使用持有清單，變更後請重新配隊。</p>${teamCoverageHtml()}
-<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>出手時 HP</span>${g('fullHP',[[0,'一般'],[1,'滿血'],[2,'20% 以下']])}</div><div><span>敵人已有火傷或束縛</span>${g('burnOrBind',[[0,'否'],[1,'是']])}</div><div><span>敵人性別</span>${g('enemySex',[[0,'不指定'],[1,'男性'],[2,'女性']])}</div><div><span>扉開放狀態</span>${g('openDoor',[[0,'未開啟'],[1,'已開啟']])}</div>${[['extraPieces','額外消除的同屬性珠',99],['multiPieces','技能出手時的同屬性 MP',99],['firePieces','技能鏈｜消除的火珠',99],['lightBoard','消珠後剩餘光珠',30-AQ.woodBoard],['woodBoard','消珠後剩餘木珠',30-AQ.lightBoard]].map(([key,label,max])=>`<div><label for="${key}">${label}</label><input type="number" id="${key}" min="0" max="${max}" value="${AQ[key]}" ${AQ.run?'disabled':''} onchange="damageCount('${key}',${max},this)"></div>`).join('')}</details>`}<div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
+<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>出手時 HP</span>${g('fullHP',[[0,'一般'],[1,'滿血'],[2,'20% 以下']])}</div><div><span>敵人已有火傷或束縛</span>${g('burnOrBind',[[0,'否'],[1,'是']])}</div><div><span>我方開局束縛</span>${g('bindCleared',[[0,'按角色能力'],[1,'已解除']])}</div><div><span>敵人性別</span>${g('enemySex',[[0,'不指定'],[1,'男性'],[2,'女性']])}</div><div><span>扉開放狀態</span>${g('openDoor',[[0,'未開啟'],[1,'已開啟']])}</div>${[['extraPieces','額外消除的同屬性珠',99],['multiPieces','技能出手時的同屬性 MP',99],['firePieces','技能鏈｜消除的火珠',99],['lightBoard','消珠後剩餘光珠',30-AQ.woodBoard-AQ.waterBoard],['woodBoard','消珠後剩餘木珠',30-AQ.lightBoard-AQ.waterBoard],['waterBoard','消珠後剩餘水珠',30-AQ.lightBoard-AQ.woodBoard]].map(([key,label,max])=>`<div><label for="${key}">${label}</label><input type="number" id="${key}" min="0" max="${max}" value="${AQ[key]}" ${AQ.run?'disabled':''} onchange="damageCount('${key}',${max},this)"></div>`).join('')}</details>`}<div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
 ${AQ.pin.length?`<p>一定要放：${AQ.pin.map(i=>`<button class="ch on" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}${AQ.out.length?`<p>不要放：${AQ.out.map(i=>`<button class="ch" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}
 <p><button class="go" data-as>${AQ.run?'停止':'開始配隊'}</button>${AQ.run||AQ.m?'':' <button class="ch" data-rt>8 種族各配一隊</button>'} <span id="am" class="sub" role="status">${esc(AQ.msg)}</span></p>
 ${Battle.coverage()}<div id="ar">${(AQ.rc.size||AQ.rx.size||AQ.rt)&&!AQ.m?'<p class="sub">種族限制只套用在四隻隊員。輔助怪獸算不算在內沒查到，進場前看關卡說明。各區規則看「關卡攻略」的天上界。限定種族時人選少，會放寬到同種族的其他屬性，傷害的比重也調高一倍。</p>'+rcX():''}${AQ.res?(AQ.m===2?sfResultHtml(AQ.res):(AQ.res.map(AQ.m===1?rCard:aCard).join('')||'<p>這些條件配不出隊伍。少固定一隻，或把隊伍屬性改成全部。</p>')):''}</div>${AQ.res&&!AQ.m&&AQ.res.length&&!AQ.all&&!AQ.rt?gHtml():''}
