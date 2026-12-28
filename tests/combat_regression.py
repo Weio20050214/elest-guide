@@ -674,5 +674,53 @@ print(t.evaluate("""async()=>{
  ok(specific.length===1&&specific[0][2].join()==='ignoreDefUp','defence-up filter survives distinct pierce and dispel restrictions');
  return {eleventhBatchTeamModes:3,coverage:byId.size};
 }"""))
+print(t.evaluate("""async()=>{
+ const ok=(condition,label)=>{if(!condition)throw Error(label)};
+ const ids=['3322','3323','1932','2794','1720','868'];
+ const missing=teamCoverage(false).missing;
+ const draftPool=pool(false,ids),regular=pool(false);
+ const profiles=DB.verifiedPreviews;
+ for(const id of ids){
+  const c=draftPool.find(c=>c.id===id),profile=profiles[id];
+  ok(missing.includes(id)&&!regular.some(c=>c.id===id),'still requires a base multiplier: '+id);
+  ok(c?.draft&&!c.t.some(Boolean)&&!c.h.some(Boolean),'pins wait for a damage model: '+id);
+  ok(teamMatches(missing,id).includes('傷害待查'),'profile can be found in the live team search: '+id);
+  const details=draftSkillDetails(c);
+  ok(details.includes(profile.passive)&&profile.skills.every(skill=>details.includes(skill.source)),'verified effects have official links: '+id);
+  const skill=profile.skills.at(-1),pattern=skill.shape;
+  ok(verifiedDraftNotes([c],pattern).includes(skill.effect),'preview recognizes the shown shape: '+id);
+  ok(!verifiedDraftNotes([c],'00').includes(skill.name),'preview ignores unrelated shapes: '+id);
+  for(const mp of [1,2]){
+   const O={mp,boss:1,V:AVO};
+   const quest=tev([c],pattern,O);
+   const speed={T:[c],as:[null],ws:[[]],pattern,probe:true,O:{...O,sfMode:1}};
+   ok(quest.tot===0&&quest.hitCount===0&&sfDmg(speed).cells.every(cell=>cell.total===0),'no unverified attack or hit count: '+id);
+   ok(aDmgBar({T:[c],P:pattern,e:quest}).includes(skill.effect)&&sfDmgHtml(speed).includes(skill.effect),'round result explains confirmed skill: '+id);
+   ok(!sfDmgHtml({...speed,O:{...speed.O,sfMode:0,strict:true}}).includes(skill.effect),'pure opening leaves puzzle skill out: '+id);
+  }
+ }
+ const balin=draftPool.find(c=>c.id==='1932');
+ ok(verifiedDraftNotes([balin],null).includes(profiles['1932'].turnEnd),'Balin warning applies even without a skill');
+ const packs=[
+  {a:5,boss:4,pin:['3322','1932','2794','2154']},
+  {a:4,boss:5,pin:['3323','160','1352','985']},
+  {a:1,boss:3,pin:['1720','868','3153','2207']},
+ ];
+ for(const pack of packs){
+  const found=teams=>teams.some(r=>r.T.length===4&&pack.pin.every(id=>r.T.some(c=>c.id===id)));
+  for(const mp of [1,2]){
+   Object.assign(AQ,{...pack,m:0,mp,all:0,bc:new Set(),out:[],mix:1});
+   await aRun();
+   ok(AQ.O.mp===mp&&found(AQ.res)&&$('#ar').textContent.includes('已查證的技能'),'R12 quest '+mp+' / '+pack.a+' '+AQ.msg);
+  }
+  Object.assign(AQ,{m:2,sfMode:1,sfStage:0});
+  await aRun();
+  ok(found(AQ.res.teams)&&$('#ar').textContent.includes('已查證的技能'),'R12 speed '+pack.a+' '+AQ.msg);
+ }
+ const detail=[...$('#ar').querySelectorAll('details')].find(node=>node.querySelector('summary')?.textContent==='已查證的技能 · 傷害未計分');
+ detail.open=true;
+ ok(detail.querySelector('a[href*="actionskill_"]')&&document.documentElement.scrollWidth<=innerWidth,'verified effect panel fits mobile and links to source');
+ return {twelfthBatchPreviews:ids.length,teamModes:3,coverage:regular.length};
+}"""))
 assert not errs,errs
 b.close()
