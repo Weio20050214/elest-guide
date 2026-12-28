@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T01:04:55+08:00",
+  "updatedAt": "2026-12-28T10:20:06+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,12 +11,12 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2026-12-28T01:04:55+08:00"
+      "lastSuccessAt": "2026-12-28T10:20:06+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 265,
+      "verifiedCount": 266,
       "pending": [
         "2135662950203756615"
       ],
@@ -25,11 +25,11 @@
       ],
       "pages": 24,
       "interrupted": false,
-      "checkedAt": "2026-12-28T01:04:55+08:00",
-      "lastSweepAt": "2026-12-28T01:04:55+08:00",
-      "newestAt": "2026-12-27T19:08:44+08:00",
+      "checkedAt": "2026-12-28T10:20:06+08:00",
+      "lastSweepAt": "2026-12-28T10:20:06+08:00",
+      "newestAt": "2026-12-28T10:00:00+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 266,
+      "count": 267,
       "preserved": false,
       "attempts": [
         {
@@ -52,7 +52,7 @@
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-28T01:04:55+08:00"
+      "lastSuccessAt": "2026-12-28T10:20:06+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -62,14 +62,14 @@
       "preserved": false,
       "attempts": [
         {
-          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=1",
-          "status": 200,
-          "items": 6
-        },
-        {
           "endpoint": "https://note.com/elest_altema/rss",
           "status": 200,
           "items": 14
+        },
+        {
+          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=1",
+          "status": 200,
+          "items": 6
         },
         {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
@@ -88,48 +88,48 @@
           "date": "2026-12-25T16:57:44+08:00",
           "title": "【エレスト】ディアフレンド美東美織(グランバトル)攻略とおすすめパーティ｜青春ブタ野郎コラボ",
           "url": "https://note.com/elest_altema/n/n15683e3df92f",
-          "summary": "エレスト(エレメンタルストーリー)のディアフレンド美東美織の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 試練概要ボス盤面 出現するギミック ディアフレンド美東美織の攻略方法累計コンボガード対策が必須 バリアコア対策が必須 バイン…",
-          "image": "https://assets.st-note.com/production/uploads/images/355344261/rectangle_large_type_2_27dde02b720c4a8f1f5dc80c81f44186.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレスト(エレメンタルストーリー)のディアフレンド美東美織の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/355344261/rectangle_large_type_2_27dde02b720c4a8f1f5dc80c81f44186.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-25T16:29:13+08:00",
           "title": "究極聖夜のイーディスの評価と使い道",
           "url": "https://note.com/elest_altema/n/ndac0466ddeab",
-          "summary": "エレストの究極聖夜のイーディスの評価とスキル倍率を記載。究極聖夜のイーディスのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のイーディス育成の参考にしてください。究極聖夜のイーディスの評価…",
-          "image": "https://assets.st-note.com/production/uploads/images/354941646/rectangle_large_type_2_7dde91b06c4a9e1d26acc1e9793eeac8.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストの究極聖夜のイーディスの評価とスキル倍率を記載。究極聖夜のイーディスのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のイーディス育成の参考にしてください。究極聖夜のイーディスの評価",
+          "image": "https://assets.st-note.com/production/uploads/images/354941646/rectangle_large_type_2_7dde91b06c4a9e1d26acc1e9793eeac8.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-25T16:28:26+08:00",
           "title": "究極聖夜のロリーナの評価と使い道",
           "url": "https://note.com/elest_altema/n/n1eabd575ee96",
-          "summary": "エレストの究極聖夜のロリーナの評価とスキル倍率を記載。究極聖夜のロリーナのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のロリーナ育成の参考にしてください。 究極聖夜のロリーナの評価究極聖…",
-          "image": "https://assets.st-note.com/production/uploads/images/354948029/rectangle_large_type_2_5092eae4b21de8cc707852a677456740.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストの究極聖夜のロリーナの評価とスキル倍率を記載。究極聖夜のロリーナのアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで究極聖夜のロリーナ育成の参考にしてください。究極聖夜のロリーナの評価",
+          "image": "https://assets.st-note.com/production/uploads/images/354948029/rectangle_large_type_2_5092eae4b21de8cc707852a677456740.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-24T17:53:30+08:00",
           "title": "サンタクロース 岩見沢寧々の評価",
           "url": "https://note.com/elest_altema/n/n29485da0ed4d",
-          "summary": "エレストのサンタクロース 岩見沢寧々の評価とスキル倍率を記載。サンタクロース 岩見沢寧々のアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーでサンタクロース 岩見沢寧々育成の参考にしてください。 サンタ…",
-          "image": "https://assets.st-note.com/production/uploads/images/354923948/rectangle_large_type_2_1622933f56740ab76832f7f85d58dba2.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストのサンタクロース 岩見沢寧々の評価とスキル倍率を記載。サンタクロース 岩見沢寧々のアビリティや適正試練、アリーナで相性の良いキャラ、おすすめ武器、入手方法、究極融合の条件を紹介しています。エレメンタルストーリーでサンタクロース 岩見沢寧々育成の参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/354923948/rectangle_large_type_2_1622933f56740ab76832f7f85d58dba2.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-24T17:49:30+08:00",
           "title": "【エレスト】木の蜃気楼の塔7層(真究極ヴェルハインド攻略",
           "url": "https://note.com/elest_altema/n/n81985f3c0746",
-          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層真究極ヴェルハインドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 ■ステージ概要●試練概要 ●出現するギミック ●有効形状 ●グレードG1以上が推奨 蜃気楼の塔7層は、グレードG…",
-          "image": "https://assets.st-note.com/production/uploads/images/354296878/rectangle_large_type_2_d091dd9d8166bfc80b44a48940c15715.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層真究極ヴェルハインドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354296878/rectangle_large_type_2_d091dd9d8166bfc80b44a48940c15715.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-24T17:46:40+08:00",
           "title": "【エレスト】光の蜃気楼の塔7層(真究極レイザヴォール攻略",
           "url": "https://note.com/elest_altema/n/naee629601000",
-          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層「真究極レイザヴォール」の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 試練概要出現するギミック 有効形状 グレードG1以上が推奨 蜃気楼の塔7層は、グレードG1(ゴールド1)以上…",
-          "image": "https://assets.st-note.com/production/uploads/images/354415605/rectangle_large_type_2_84f1b818c0d355e413c7909ae8f166b6.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレスト(エレメンタルストーリー)の蜃気楼の塔7層「真究極レイザヴォール」の攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/354415605/rectangle_large_type_2_84f1b818c0d355e413c7909ae8f166b6.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
@@ -196,7 +196,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
         }
       ],
-      "lastSuccessAt": "2026-12-28T01:04:55+08:00"
+      "lastSuccessAt": "2026-12-28T10:20:06+08:00"
     },
     "altema": {
       "ok": false,
@@ -238,6 +238,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137367933890257197",
+      "title": "🎊超大感謝祭キャンペーン開催中🎊 「RE:CHALLENGEオーナメント メジェド」 みんなの合計クリア数が【500回】を達成⚡️⚡️ 達成分の",
+      "date": "2026-12-28T10:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2137143639704756331",
