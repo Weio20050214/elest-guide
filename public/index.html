@@ -612,7 +612,16 @@ const guideShelf=(()=>{
      }).join('')+'</div>':'<p>到角色詳情按「＋ 比較」，最多三隻。</p>');
    if(!modal.open)modal.showModal();
  }
- const goals=[['Rank','天上界 I','從妖精の大樹 25 試刷，選能穩定自動的區域。',0],['素材','各屬性深層','先看今日剩餘次數，優先刷缺少的究極素材。',2],['武器','時空の狭間','需要未來與崩壞世界武器時，從未来の世界開始。',3],['GB','常設 GB ★5','先確認交換所貨幣，再選常設 BOSS。',6],['Soul','一般試練','先確認遊戲內開放狀態，排除活動與聯動。',7]];
+ const goals=[
+   ['Rank','激情の狭神像 HARD 30','能全程先制清場再刷 HARD 30。也可以打每日深層，或選其他能穩刷的天上界。','god30'],
+   ['素材','各屬性深層','先看今日剩餘次數，優先刷缺少的究極素材。','depths'],
+   ['武器','時空の狭間','需要未來與崩壞世界武器時，從未来の世界開始。','future'],
+   ['GB','常設 GB ★5','先確認交換所貨幣，再選常設 BOSS。','gb-exchange'],
+   ['Soul','一般試練','先確認遊戲內開放狀態，排除活動與聯動。','trials'],
+   ['馬那（マナ）','天上界自發','開對應的自動倍速，能維持刷速再加報酬位。','mana'],
+   ['技能卡','アビリティカード','種族防禦卡用討伐証交換，一般卡可打競技場大会モード。','cards'],
+   ['覺醒','はじまりの島 1／夕闇の大陸 26','省體力進關選島 1，練單體角色的覺醒率可用闇 26。','awaken'],
+ ];
  function goal(){
    let n=0;try{n=Number(localStorage.getItem('guide-goal'))||0}catch{}
    const g=goals[n]||goals[0];
@@ -648,7 +657,7 @@ const guideShelf=(()=>{
    else if('compareClose' in d)document.getElementById('compareSheet').close();
    else if(d.shelfOpen){show(0,'#'+d.shelfOpen)}
    else if(d.goalOpen!==undefined){
-     setTab(14,'');const a=document.querySelectorAll('#farm article')[+d.goalOpen];if(a){a.hidden=false;a.querySelector('details').open=true;a.scrollIntoView({block:'center'})}
+     setTab(14,'');const article=document.getElementById('farm-'+d.goalOpen);if(article){article.querySelector('details').open=true;article.scrollIntoView({block:'center'})}
    }else if(d.shelfStage!==undefined){
      if(stk.length){stk=[];draw()}
      setTab(8,'');const a=document.querySelector('[data-stage="'+Number(d.shelfStage)+'"]');if(a){a.open=true;body(a);a.scrollIntoView({block:'center'})}
@@ -788,7 +797,81 @@ return h+`<h2>老玩家的速刷公式</h2><p>${X('官方 Discord 的先制玩�
 <li><b>究極エスペランサ</b>：天上界ゴッド 30 過關後的グランバトル，也不用抽。</li></ul>
 ${spdHtml()}<h2>去哪刷等級</h2><p>${X('アルテマ','https://altema.jp/elesto/lankkouritu')}（搜尋摘要）：單場經驗最高是深層，但能快速重複刷的話，天上界的時間效率最好。${X('ランクニャンの試練','https://altema.jp/elesto/worldstage_1096')}的敵人不攻擊，適合帶滿經驗角色。</p>
 <h2>自動重複刷</h2><p>通關過一次的關卡，<b>長按挑戰畫面的「ひとりで」</b>，遊戲會用オート 一直重複打，直到體力或次數用完。要停就按戰鬥畫面右上的按鈕。天上界 II 和部分關卡不支援。${X('官方公告','https://elementalstory.com/updver1010-2/')}</p><h2>注意</h2><ul><li>${X('グランバトル 不吃「多拿報酬」','https://altema.jp/elesto/gurabatosyukai')}（搜尋摘要），刷グランバトル 只看傷害。</li><li>帶兩隻以上「多拿報酬」會不會疊加，沒查到。</li><li>バイソクン 要花 10pt 解鎖加速，只有部分關卡、オート 時有效。</li></ul>`}
-function farmPage(){return "<style>\n#farm{color:#352d24;max-width:930px;margin:16px auto 60px;font:16px/1.68 system-ui,sans-serif;overflow-wrap:anywhere}\n#farm *{box-sizing:border-box}#farm .fhero{position:static;display:block;background:#174a42;color:#fff9ea;border-radius:18px;padding:22px;box-shadow:none}\n#farm .fhero strong{display:block;font-size:27px;letter-spacing:.04em;color:inherit}#farm small{color:#ffe3a4;letter-spacing:.08em}\n#farm .fbar{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}\n#farm button,.fjump{font:inherit;color:#24564a;background:#fffcf3;border:1px solid #abc2b6;padding:7px 13px;border-radius:22px;cursor:pointer}\n#farm button[aria-pressed=true]{background:#174a42;color:white}\n#farm article{background:#fffdf7;border:1px solid #e5d9c5;border-radius:15px;padding:17px;margin:12px 0}\n#farm h3{margin:4px 0 6px;font-size:20px;color:#302b23}#farm .fkey{font-size:14px;color:#935214;font-weight:bold}#farm summary{color:#175748;font-weight:650;cursor:pointer;padding:10px 0;display:list-item}\n#farm dl{margin:8px 0 14px}#farm dl div{border-bottom:1px solid #eee4d4;display:flex;justify-content:space-between;gap:10px;padding:6px 0}#farm dd{margin:0;text-align:right;color:#175748;font-weight:bold}#farm .fstop{background:#f2eee1;padding:10px;border-radius:9px;margin:10px 0}#farm a{font-size:14px;color:#226356;text-decoration:underline}#farm .fnote{font-size:14px;color:#6e5d48}\n</style><section id=\"farm\"><div class=\"fhero\"><small>エレスト　/　2026.12.26</small><strong>常駐周回建議</strong>有深層次數又缺融合素材，先打深層。想長時間掛機，從天上界開始。</div><div class=\"fbar\"><button data-farm-speed>用我的角色配速刷隊 →</button><button data-tab=\"8\">關卡攻略</button></div><div class=\"fbar\"><button data-goal=\"\" aria-pressed=\"true\">全部</button><button data-goal=\"Rank\" aria-pressed=\"false\">Rank 經驗</button><button data-goal=\"マナ\" aria-pressed=\"false\">マナ</button><button data-goal=\"素材\" aria-pressed=\"false\">素材</button><button data-goal=\"武器\" aria-pressed=\"false\">武器</button><button data-goal=\"GB\" aria-pressed=\"false\">GB</button><button data-goal=\"Soul\" aria-pressed=\"false\">Soul</button></div><details><summary>先制速刷怎麼配？看 X 與 Discord 實例</summary>原站整理的 Discord 玩家配法是「開場攻擊＋天氣強化＋感電＋自由位」。天氣要在戰鬥開始時生效。若想刷常設 GB，可先試ジェダル・オリジン搭アルタリア・オリジン，先確認能穩定過關。<p><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://discord.com/channels/1135516105234993152/1222861383008391188/1471131759792881820\">Discord 配隊討論 ↗</a>　<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://discord.com/channels/1135516105234993152/1222861383008391188/1511686478315524137\">常設 GB 討論 ↗</a></p><button data-tab=\"7\">看特殊隊伍與 X 速刷實例 →</button><p class=\"fnote\">實例僅供參考配隊，關卡以本頁常駐清單為準。</p></details><div class=\"fnote\">不含期間活動與聯動。一般試練另標開放限制。點開各項可查日文來源。</div><article data-goals=\"Rank マナ\"><div class=\"fkey\">01　長時間自動</div><h3>天上界 I</h3>先試「妖精の大樹」25。想同時賺マナ和玩家經驗，就選隊伍能穩定自動通關的區域。<details><summary>刷法與停刷時機</summary>依主力種族選區。下列是推薦關號，並非通關順序。<dl><div><dt>妖精の大樹｜精靈</dt><dd>25、26、29</dd></div><div><dt>英知の書庫｜人類</dt><dd>1、3、29</dd></div><div><dt>碧翠の巨獣岩｜獸</dt><dd>3、13、28、29</dd></div><div><dt>逆天の妖魔城｜惡魔</dt><dd>1、25、28</dd></div><div><dt>煌影の竜宮殿｜龍</dt><dd>4、10、13、29</dd></div><div><dt>微睡の鋼星｜機械</dt><dd>2、27</dd></div><div><dt>激情の狭神像｜神</dt><dd>5</dd></div></dl>精靈 25 可參考 フォボス、炎機装ロゼッタ、ランカ、タカミムスビ，指定タカミムスビ。遇到マンドレイク可能拖長戰鬥。若有チームサポート，查看該關可否開倍速或增加報酬格。<div class=\"fstop\"><b>何時停？</b> 連跑 5 場，記下總時間與所得。會翻車就換同區另一關，穩定後再比每分鐘收益。</div><a href=\"https://altema.jp/elesto/tenjoukaisyuukai\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・天上界 ↗</a>　<a href=\"https://altema.jp/elesto/lankkouritu\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・Rank ↗</a>　<a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"Rank\"><div class=\"fkey\">02　前期替代</div><h3>夕闇の大陸 40</h3>天上界還沒開，或自動容易翻車時，先打闇大陸第 40 關練玩家 Rank。<details><summary>刷法與停刷時機</summary>有ジークフリート可先試用，攻略範例不要求究極融合。隊伍有空位再放ランク経験値アップ角色，別犧牲通關率。<div class=\"fstop\"><b>何時停？</b> 能穩刷天上界後，比較同樣時間的 Rank 經驗，再決定是否換關。</div><a href=\"https://altema.jp/elesto/lankkouritu\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・Rank ↗</a></details></article><article data-goals=\"素材 Soul\"><div class=\"fkey\">03　每日有限次</div><h3>各屬性深層 1 → 10</h3>想做モルス或補真究極融合素材，先打缺素材的屬性。每天先看剩餘次數。<details><summary>刷法與停刷時機</summary>攻略列出的條件是 Rank 100 且通過對應大陸 41。每次最多行動 7 回合，傷害可累積。第 10 關可取得龍，整輪打完從第 1 關再來。<div class=\"fstop\"><b>何時停？</b> 先滿足モルス的融合需求。需要真究極素材時，再把指定龍刷到 Soul 99。</div><a href=\"https://altema.jp/elesto/sinsouitiran\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・深層 ↗</a>　<a href=\"https://altema.jp/elesto/mitablog11\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・育成目標 ↗</a></details></article><article data-goals=\"素材 武器\"><div class=\"fkey\">04　可自動挑戰</div><h3>時空の狭間・未来の世界</h3>做未來與崩壞世界武器時，刷中央的「未来の世界」，順便收對應屬性スフィア。<details><summary>刷法與停刷時機</summary><dl><div><dt>火／火炎</dt><dd>01、06</dd></div><div><dt>水／水凍</dt><dd>02、07</dd></div><div><dt>木／森林</dt><dd>03、08</dd></div><div><dt>光／光明</dt><dd>04、09</dd></div><div><dt>闇／夕闇</dt><dd>05、10</dd></div></dl>同屬性兩關先挑通關快的。缺特定スフィア也能先看「スフィア・幻晶交換所」。<div class=\"fstop\"><b>何時停？</b> ロストエナジー 累積 9,999 個後，前往崩壊的「マナの泉」取得ロストエレメンタル。</div><a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"素材 武器\"><div class=\"fkey\">05　按缺口刷</div><h3>五屬性大陸 30、35</h3>缺武器材料時直接對照日文名稱。每種材料都有兩關可選。<details><summary>刷法與停刷時機</summary><dl><div><dt>火炎の大陸</dt><dd>何かの骨</dd></div><div><dt>水凍の大陸</dt><dd>永久凍土</dd></div><div><dt>森林の大陸</dt><dd>マテリアルマッシュ</dd></div><div><dt>光明の大陸</dt><dd>柔らかい糸</dd></div><div><dt>夕闇の大陸</dt><dd>ドロドロした液体</dd></div></dl><div class=\"fstop\"><b>何時停？</b> 先扣掉庫存，刷夠目前這把武器的製作或強化量就換關。</div><a href=\"https://gamerch.com/elemental-infolog/982901\" rel=\"noopener noreferrer\" target=\"_blank\">Gamerch・武器素材 ↗</a></details></article><article data-goals=\"GB 素材\"><div class=\"fkey\">06　封塔角色</div><h3>常設 GB ★1</h3>打算拿イノセンス時，從常設グランバトル的 ★1 BOSS 開始收集封塔角色碎片。<details><summary>刷法與停刷時機</summary>先核對報酬預覽。封塔五人是フォティア、ヴェイパー、ソイル、スヴェート、スキア。已取得的角色先確認還缺多少養成素材。<div class=\"fstop\"><b>何時停？</b> 集齊並育成五人後，確認イノセンス的取得條件。若只要特定角色，湊齊該角色即可。</div><a href=\"https://elementalstory.com/新コンテンツ「グランバトル」について/\" rel=\"noopener noreferrer\" target=\"_blank\">官方・常設 GB ↗</a></details></article><article data-goals=\"GB 武器\"><div class=\"fkey\">07　交換所</div><h3>常設 GB ★5</h3>先看目標武器或オーブ要哪種貨幣，再選對應的常設 BOSS。略過活動、合作與突發場。<details><summary>刷法與停刷時機</summary>攻略列出的武器價格是討伐証 4,000 張。部分虹色オーブ可用銀色オーブのかけら 60 枚交換。兩種貨幣分開計算，交換價格與剩餘次數以遊戲為準。<div class=\"fstop\"><b>何時停？</b> 目標已換完或達到交換上限就停，別為了已滿的項目繼續刷。</div><a href=\"https://elementalstory.com/新コンテンツ「グランバトル」について/\" rel=\"noopener noreferrer\" target=\"_blank\">官方・常設 GB ↗</a>　<a href=\"https://altema.jp/elesto/koukanaitemuguranbatoru\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・GB 交換所 ↗</a></details></article><article data-goals=\"Soul\"><div class=\"fkey\">08　補充｜需確認開放</div><h3>一般試練・Soul 99</h3>一般試練可能輪替或需開放券。只選遊戲內可開放的普通版本，排除活動與聯動。<details><summary>刷法與停刷時機</summary>第一次刷 Soul 99 可以試難度較低的ベリアル。缺究極融合素材可先看スレイプニル。重複打同一試練能提升對應角色的 Soul。<div class=\"fstop\"><b>何時停？</b> 當素材用就刷到配方所需數量。想增加報酬再以 Soul 99 為目標。</div><a href=\"https://altema.jp/elesto/shirenosusume\" rel=\"noopener noreferrer\" target=\"_blank\">Altema・試練 ↗</a>　<a href=\"https://altema.jp/elesto/qa-item/104\" rel=\"noopener noreferrer\" target=\"_blank\">玩家問答・開放方式 ↗</a></details></article></section>"}
+function farmPage(){return `
+<style>
+#farm{color:#352d24;max-width:930px;margin:16px auto 60px;font:16px/1.68 system-ui,sans-serif;overflow-wrap:anywhere}
+#farm *{box-sizing:border-box}#farm .fhero{position:static;display:block;background:#174a42;color:#fff9ea;border-radius:18px;padding:22px;box-shadow:none}
+#farm .fhero strong{display:block;font-size:27px;letter-spacing:.04em;color:inherit}#farm small{color:#ffe3a4;letter-spacing:.08em}
+#farm .fbar{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+#farm button,.fjump{font:inherit;color:#24564a;background:#fffcf3;border:1px solid #abc2b6;padding:7px 13px;border-radius:22px;cursor:pointer}
+#farm button[aria-pressed=true]{background:#174a42;color:white}
+#farm article p{margin:6px 0 10px}
+#farm article{background:#fffdf7;border:1px solid #e5d9c5;border-radius:15px;padding:17px;margin:12px 0}
+#farm h3{margin:4px 0 6px;font-size:20px;color:#302b23}#farm .fkey{font-size:14px;color:#935214;font-weight:bold}#farm summary{color:#175748;font-weight:650;cursor:pointer;padding:10px 0;display:list-item}
+#farm dl{margin:8px 0 14px}#farm dl div{border-bottom:1px solid #eee4d4;display:flex;justify-content:space-between;gap:10px;padding:6px 0}#farm dd{margin:0;text-align:right;color:#175748;font-weight:bold}#farm .fstop{background:#f2eee1;padding:10px;border-radius:9px;margin:10px 0}#farm a{font-size:14px;color:#226356;text-decoration:underline}#farm .fnote{font-size:14px;color:#6e5d48}
+</style>
+<section id="farm">
+  <div class="fhero"><strong>常駐周回建議</strong>依要刷的資源選關卡，查看隊伍、AUTO 設定與日文來源。</div>
+  <div class="fbar"><button data-farm-speed>用我的角色配速刷隊 →</button><button data-tab="8">關卡攻略</button></div>
+  <div class="fbar"><button data-goal="" aria-pressed="true">全部</button><button data-goal="Rank" aria-pressed="false">Rank 經驗</button><button data-goal="マナ" aria-pressed="false">馬那（マナ）</button><button data-goal="技能卡" aria-pressed="false">技能卡</button><button data-goal="覺醒" aria-pressed="false">覺醒</button><button data-goal="素材" aria-pressed="false">素材</button><button data-goal="武器" aria-pressed="false">武器</button><button data-goal="GB" aria-pressed="false">GB</button><button data-goal="Soul" aria-pressed="false">Soul</button></div><details><summary>先制速刷怎麼配？看 X 與 Discord 實例</summary>原站整理的 Discord 玩家配法是「開場攻擊＋天氣強化＋感電＋自由位」。天氣要在戰鬥開始時生效。若想刷常設 GB，可先試ジェダル・オリジン搭アルタリア・オリジン，先確認能穩定過關。<p><a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1135516105234993152/1222861383008391188/1471131759792881820">Discord 配隊討論 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1135516105234993152/1222861383008391188/1511686478315524137">常設 GB 討論 ↗</a></p><button data-tab="7">看特殊隊伍與 X 速刷實例 →</button><p class="fnote">實例僅供參考配隊，關卡以本頁常駐清單為準。</p></details><div class="fnote">不含期間活動與聯動。一般試練另標開放限制。點開各項可查日文來源。</div>
+  <article id="farm-god30" data-goals="Rank マナ">
+    <h3>激情の狭神像 HARD 30</h3>
+    <p>已能用先制攻擊清完全關時，這是日文玩家分享的 Rank 經驗與マナ周回點。有對應的「神天上界」倍速支援時，適合長時間自動挑戰。</p>
+    <details>
+      <summary>先制隊怎麼配</summary>
+      <p><b>Rank 隊</b>　神族先制主攻＋增傷裝備或アシスト。確定道中和尾王都能先制打掉，再把空位換成ランク経験値アップ角色，例如ランクニャン、ベル・クラネル、真奥貞夫&amp;遊佐恵美。主攻能獨立清場才帶滿 3 個經驗位。</p>
+      <p><b>先制火隊參考</b>　Altema 的天上界範例用救済の女神エスペランサ（特殊感電）、五河琴里（カラフルバルーン開火天候）、究極半神アスラ（オーバードハープ）、究極静寂のヒュプノス（增幅）。範例另配アシスト折原臨也、クリスタルボーグ。公開的 HARD 30 玩家心得只提供配隊原則，試用這組前要確認尾王也能先制倒下。</p>
+      <p>HARD 會大幅削弱非有利種族的 HP 與攻擊。打不掉尾王就先換能全程穩刷的天上界關卡。用同一段時間比較實收 Rank 經驗。</p>
+      <a href="https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13307527933" rel="noopener noreferrer" target="_blank">玩家心得・HARD 30 ↗</a>　<a href="https://altema.jp/elesto/god30" rel="noopener noreferrer" target="_blank">HARD 30 關卡機制 ↗</a>　<a href="https://altema.jp/elesto/tenjoukaisyuukai" rel="noopener noreferrer" target="_blank">天上界先制隊 ↗</a>　<a href="https://altema.jp/elesto/lankkouritu" rel="noopener noreferrer" target="_blank">Rank 加成角色 ↗</a>
+    </details>
+  </article>
+  <article id="farm-mana" data-goals="マナ Soul">
+    <h3>マナ｜天上界自發，或刷單場試練</h3>
+    <p>天上界用能穩定清關的隊伍自發，優先開對應區域的自動倍速。缺體力就用耗體減少，隊伍有餘裕再帶報酬增加角色或武器。</p>
+    <details>
+      <summary>報酬隊與替代關卡</summary>
+      <p><b>天上界</b>　先制主攻＋需要的開場增傷與機關對策＋報酬位。有 EX 的賢獣王女ゼノン可放進「碧翠の巨獣岩」隊伍，該區道具獲得數＋2。隊伍支援也有增加報酬格的選項。比較實收マナ／分鐘和マナ／體力，再決定是否保留報酬位。</p>
+      <p><b>單場試練備案</b>　已 Soul 99 的ペラム或アラハバキ，重複掉落同名角色時每隻換 1,000 マナ。ペラム可用木屬主攻如ブレイド。アラハバキ用光屬全體攻擊一起收掉敵人，避免復活拖時間。先確認試練開放。</p>
+      <a href="https://gamerch.com/elemental-infolog/982901" rel="noopener noreferrer" target="_blank">日文玩家・天上界刷法 ↗</a>　<a href="https://altema.jp/elesto/mananyuushu" rel="noopener noreferrer" target="_blank">マナ來源 ↗</a>　<a href="https://elementalstory.com/ability_4777/" rel="noopener noreferrer" target="_blank">官方・ゼノン EX ↗</a>　<a href="https://altema.jp/elesto/shirenosusume" rel="noopener noreferrer" target="_blank">單場試練 ↗</a>　<a href="https://eresutolabo.blog.jp/archives/2457745.html" rel="noopener noreferrer" target="_blank">玩家・ペラム打法 ↗</a>　<a href="https://altema.jp/elesto/worldstage_782" rel="noopener noreferrer" target="_blank">アラハバキ打法 ↗</a>
+    </details>
+  </article>
+  <article id="farm-cards" data-goals="技能卡 GB">
+    <h3>技能卡｜アビリティカード</h3>
+    <p>指定種族防禦卡走「グランバトル交換所 → その他」。想累積一般卡可打アリーナリーグ「大会モード」，達到對手角色擊破數就有卡片獎勵，勝負都可累計。</p>
+    <details>
+      <summary>刷哪關、用哪隊</summary>
+      <p><b>GB 討伐証</b>　例如常設 ★1 フォティア。玩家投稿隊是ジェダル・モルス＋スズカゴゼン＋究極アルキメデス＋自由位，AUTO 指定スズカゴゼン。缺這組時可帶能打穿バリアコア的水隊。種族防禦卡的攻略列價是每張 500 討伐証、每週一重置 5 次。實際價格和上限以交換所為準。</p>
+      <p><b>競技場擊破數</b>　大会モード需競技場 Class D 以上，用能穩定擊破對手的競技場隊。也可查看召喚的マナ宝箱與クリスタル宝箱，以及チームアイテム交換所的品項。</p>
+      <a href="https://elementalstory.com/ver-4-5-0アップデートのお知らせ/" rel="noopener noreferrer" target="_blank">官方・常設 GB 討伐証 ↗</a>　<a href="https://altema.jp/elesto/foteagranbatoru" rel="noopener noreferrer" target="_blank">フォティア・玩家投稿隊 ↗</a>　<a href="https://altema.jp/elesto/koukanaitemuguranbatoru" rel="noopener noreferrer" target="_blank">GB 交換表 ↗</a>　<a href="https://altema.jp/elesto/osusumeabica" rel="noopener noreferrer" target="_blank">技能卡取得路線 ↗</a>
+    </details>
+  </article>
+  <article id="farm-awaken" data-goals="覺醒">
+    <h3>角色覺醒｜練覺醒率、觸發覺醒</h3>
+    <p>省體力反覆進關選「はじまりの島 1」。要補單體角色的覺醒率，可用「夕闇の大陸 26」讓目標反覆放技能。聽到心跳並成功觸發覺醒後，記得通關才會保存。</p>
+    <details>
+      <summary>覺醒隊與 AUTO 設定</summary>
+      <p><b>練單體角色</b>　待覺醒角色（攻略範例為アルク）＋恋慕のアフロディーテ＋普通ディアヴォルカン＋オシアン。AUTO 指定恋慕のアフロディーテ補血，保留會復活其他敵人的ブラックシープ，確認待覺醒角色有一直放技能。有「覚醒率アップ」卡可裝上。全體攻擊角色可在其他低體力普通關練，配同屬供珠或轉珠，避免隊友搶先清場。</p>
+      <p><b>觸發覺醒</b>　覺醒率已達 100% 時，可帶一進場就氣絕的ファントムアドニス觸發，再通關。也能用庫存的「覚醒の実」直接完成。官方 FAQ 說明，グランバトル不會提高覺醒率，也不會觸發覺醒。</p>
+      <a href="https://elementalstory.com/qa/" rel="noopener noreferrer" target="_blank">官方・覺醒條件 ↗</a>　<a href="https://altema.jp/elesto/kakuseikouritu" rel="noopener noreferrer" target="_blank">覺醒關卡與隊伍 ↗</a>　<a href="https://note.com/yukinews/n/n09405e984418" rel="noopener noreferrer" target="_blank">日文玩家・技能與覺醒率 ↗</a>
+    </details>
+  </article>
+  <article id="farm-heaven" data-goals="Rank マナ"><div class="fkey">依手上的速刷隊選</div><h3>天上界 I｜穩刷備選</h3>先從主力能穩定自動清關的區域試起，再比較同一段時間拿到的 Rank 經驗和マナ。<details><summary>刷法與停刷時機</summary>依主力種族選區。以下是攻略列出的候選關卡。<dl><div><dt>妖精の大樹｜精靈</dt><dd>25、26、29</dd></div><div><dt>英知の書庫｜人類</dt><dd>1、3、29</dd></div><div><dt>碧翠の巨獣岩｜獸</dt><dd>3、13、28、29</dd></div><div><dt>逆天の妖魔城｜惡魔</dt><dd>1、25、28</dd></div><div><dt>煌影の竜宮殿｜龍</dt><dd>4、10、13、29</dd></div><div><dt>微睡の鋼星｜機械</dt><dd>2、27</dd></div><div><dt>激情の狭神像｜神</dt><dd>5</dd></div></dl>妖精の大樹 25 的攻略隊是フォボス、炎機装ロゼッタ、ランカ、タカミムスビ，AUTO 指定タカミムスビ。遇到マンドレイク可能拖長戰鬥。若有チームサポート，查看該關可否開倍速或增加報酬格。<div class="fstop"><b>何時停？</b> 連跑 5 場，記下總時間與所得。會翻車就換同區另一關，穩定後再比每分鐘收益。</div><a href="https://altema.jp/elesto/tenjoukaisyuukai" rel="noopener noreferrer" target="_blank">Altema・天上界 ↗</a>　<a href="https://altema.jp/elesto/lankkouritu" rel="noopener noreferrer" target="_blank">Altema・Rank ↗</a>　<a href="https://gamerch.com/elemental-infolog/982901" rel="noopener noreferrer" target="_blank">Gamerch・武器素材 ↗</a></details>
+  </article>
+  <article id="farm-early-rank" data-goals="Rank"><div class="fkey">前期替代</div><h3>夕闇の大陸 40</h3>天上界還沒開，或自動容易翻車時，先打闇大陸第 40 關練玩家 Rank。<details><summary>刷法與停刷時機</summary>攻略範例是ハンプティダンプティ＋ラオコーン＋ジークフリート＋キクリヒメ。ジークフリート可用普通型態。已解放反射能力的キクリヒメ可利用尾王攻擊反傷。能穩刷再用空位帶 Rank 經驗加成。<div class="fstop"><b>何時停？</b> 能穩刷天上界後，比較同樣時間的 Rank 經驗，再決定是否換關。</div><a href="https://altema.jp/elesto/lankkouritu" rel="noopener noreferrer" target="_blank">Altema・Rank ↗</a></details>
+  </article>
+  <article id="farm-depths" data-goals="Rank 素材 Soul"><div class="fkey">每日有限次</div><h3>各屬性深層 1 → 10</h3>深層單場的 Rank 經驗高，挑戰次數有限。要做モルス或補真究極融合素材，可順便打缺素材的屬性。<details><summary>刷法與停刷時機</summary>攻略列出的條件是 Rank 100 且通過對應大陸 41。每次最多行動 7 回合，傷害可累積。第 10 關可取得龍，整輪打完從第 1 關再來。<div class="fstop"><b>何時停？</b> 先滿足モルス的融合需求。需要真究極素材時，再把指定龍刷到 Soul 99。</div><a href="https://altema.jp/elesto/sinsouitiran" rel="noopener noreferrer" target="_blank">Altema・深層 ↗</a>　<a href="https://altema.jp/elesto/mitablog11" rel="noopener noreferrer" target="_blank">Altema・育成目標 ↗</a></details>
+  </article>
+  <article id="farm-future" data-goals="素材 武器"><div class="fkey">可自動挑戰</div><h3>時空の狭間・未来の世界</h3>做未來與崩壞世界武器時，刷中央的「未来の世界」，順便收對應屬性スフィア。<details><summary>刷法與停刷時機</summary><dl><div><dt>火／火炎</dt><dd>01、06</dd></div><div><dt>水／水凍</dt><dd>02、07</dd></div><div><dt>木／森林</dt><dd>03、08</dd></div><div><dt>光／光明</dt><dd>04、09</dd></div><div><dt>闇／夕闇</dt><dd>05、10</dd></div></dl>同屬性兩關先挑通關快的。缺特定スフィア也能先看「スフィア・幻晶交換所」。<div class="fstop"><b>何時停？</b> ロストエナジー 累積 9,999 個後，前往崩壊的「マナの泉」取得ロストエレメンタル。</div><a href="https://gamerch.com/elemental-infolog/982901" rel="noopener noreferrer" target="_blank">Gamerch・武器素材 ↗</a></details>
+  </article>
+  <article id="farm-continent-materials" data-goals="素材 武器"><div class="fkey">按缺口刷</div><h3>五屬性大陸 30、35</h3>缺武器材料時直接對照日文名稱。每種材料都有兩關可選。<details><summary>刷法與停刷時機</summary><dl><div><dt>火炎の大陸</dt><dd>何かの骨</dd></div><div><dt>水凍の大陸</dt><dd>永久凍土</dd></div><div><dt>森林の大陸</dt><dd>マテリアルマッシュ</dd></div><div><dt>光明の大陸</dt><dd>柔らかい糸</dd></div><div><dt>夕闇の大陸</dt><dd>ドロドロした液体</dd></div></dl><div class="fstop"><b>何時停？</b> 先扣掉庫存，刷夠目前這把武器的製作或強化量就換關。</div><a href="https://gamerch.com/elemental-infolog/982901" rel="noopener noreferrer" target="_blank">Gamerch・武器素材 ↗</a></details>
+  </article>
+  <article id="farm-gb-seals" data-goals="GB 素材"><div class="fkey">封塔角色</div><h3>常設 GB ★1</h3>打算拿イノセンス時，從常設グランバトル的 ★1 BOSS 開始收集封塔角色碎片。<details><summary>刷法與停刷時機</summary>先核對報酬預覽。封塔五人是フォティア、ヴェイパー、ソイル、スヴェート、スキア。已取得的角色先確認還缺多少養成素材。<div class="fstop"><b>何時停？</b> 集齊並育成五人後，確認イノセンス的取得條件。若只要特定角色，湊齊該角色即可。</div><a href="https://elementalstory.com/新コンテンツ「グランバトル」について/" rel="noopener noreferrer" target="_blank">官方・常設 GB ↗</a></details>
+  </article>
+  <article id="farm-gb-exchange" data-goals="GB 武器"><div class="fkey">交換所</div><h3>常設 GB ★5</h3>先看目標武器或オーブ要哪種貨幣，再選對應的常設 BOSS。略過活動、合作與突發場。<details><summary>刷法與停刷時機</summary>攻略列出的武器價格是討伐証 4,000 張。部分虹色オーブ可用銀色オーブのかけら 60 枚交換。兩種貨幣分開計算，交換價格與剩餘次數以遊戲為準。<div class="fstop"><b>何時停？</b> 目標已換完或達到交換上限就停，別為了已滿的項目繼續刷。</div><a href="https://elementalstory.com/新コンテンツ「グランバトル」について/" rel="noopener noreferrer" target="_blank">官方・常設 GB ↗</a>　<a href="https://altema.jp/elesto/koukanaitemuguranbatoru" rel="noopener noreferrer" target="_blank">Altema・GB 交換所 ↗</a></details>
+  </article>
+  <article id="farm-trials" data-goals="Soul"><div class="fkey">補充｜需確認開放</div><h3>一般試練・Soul 99</h3>一般試練可能輪替或需開放券。只選遊戲內可開放的普通版本，排除活動與聯動。<details><summary>刷法與停刷時機</summary>第一次刷 Soul 99 可以試難度較低的ベリアル。缺究極融合素材可先看スレイプニル。重複打同一試練能提升對應角色的 Soul。<div class="fstop"><b>何時停？</b> 當素材用就刷到配方所需數量。想增加報酬再以 Soul 99 為目標。</div><a href="https://altema.jp/elesto/shirenosusume" rel="noopener noreferrer" target="_blank">Altema・試練 ↗</a>　<a href="https://altema.jp/elesto/qa-item/104" rel="noopener noreferrer" target="_blank">玩家問答・開放方式 ↗</a></details>
+  </article>
+</section>`}
 document.addEventListener('click',function(e){
 const b=e.target.closest('#farm button[data-goal]');
 if(b){
