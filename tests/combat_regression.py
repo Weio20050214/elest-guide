@@ -676,7 +676,7 @@ print(t.evaluate("""async()=>{
 }"""))
 print(t.evaluate("""async()=>{
  const ok=(condition,label)=>{if(!condition)throw Error(label)};
- const ids=['3322','3323','2794','1720','868'];
+ const ids=['3322','3323'];
  const missing=teamCoverage(false).missing;
  const draftPool=pool(false,ids),regular=pool(false);
  const profiles=DB.verifiedPreviews;
@@ -702,7 +702,6 @@ print(t.evaluate("""async()=>{
  const packs=[
   {a:5,boss:4,pin:['3322','1932','2794','2154']},
   {a:4,boss:5,pin:['3323','160','1352','985']},
-  {a:1,boss:3,pin:['1720','868','3153','2207']},
  ];
  for(const pack of packs){
   const found=teams=>teams.some(r=>r.T.length===4&&pack.pin.every(id=>r.T.some(c=>c.id===id)));
@@ -731,7 +730,7 @@ print(t.evaluate("""async()=>{
   const measured=tev([c],pattern,O),human=tev([c],pattern,{...O,bsp:6});
   ok(measured.tot>0&&measured.best.k===2&&measured.hitCount===1,'base rate is used for the third skill');
   ok(human.tot===measured.tot,'about 17x remains a reference, leaving 8.5x as the conservative estimate');
-  ok(!c.t[0]&&!c.t[1]&&!tev([c],c.h[0],O).tot&&!tev([c],c.h[1],O).tot,'first two skills remain pending');
+  ok(c.t[0][0]===4&&!c.t[1]&&tev([c],c.h[0],O).tot>0&&!tev([c],c.h[1],O).tot,'measured first skill is active and unknown second skill is held');
   ok(aDmgBar({T:[c],P:pattern,e:measured}).includes(profile.turnEnd),'quest warns about curse after the turn');
   const speed={T:[c],pattern,as:[null],ws:[[]],probe:true,O:{...O,sfMode:1}};
   ok(sfDmg(speed).cells.find(cell=>cell.boss===O.boss)?.total===measured.tot&&sfDmgHtml(speed).includes(profile.turnEnd),'speed uses the same multiplier and shows the curse');
@@ -745,6 +744,40 @@ print(t.evaluate("""async()=>{
  await aRun();
  ok(AQ.res.teams.some(r=>r.T.some(member=>member.id===c.id))&&$('#ar').textContent.includes(profile.turnEnd),'Balin is ranked with a visible speed warning');
  return {balinBaseRate:8.5,teamModes:3,coverage:pool(false).length};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(condition,label)=>{if(!condition)throw Error(label)};
+ const byId=new Map(pool(false).map(c=>[c.id,c]));
+ const track=byId.get('2794'),empusa=byId.get('868'),balin=byId.get('1932'),vlad=byId.get('1720');
+ const first=poolEntry(CM['1930'],'1930',true);
+ ok(first.t[0][0]===4&&first.t.slice(1).every(x=>!x)&&first.row===balin.row,'Balin first evolution can be selected inside the existing roster entry');
+ ok(rosterSkillDetails(first).includes('720')&&rosterSkillDetails(empusa).includes('186'),'measured damage is available in the result');
+ for(const [id,count] of [['1718',1],['1719',2],['1720',3]]){
+  const form=poolEntry(CM[id],id,true);
+  ok(form.row===vlad.row&&form.h.filter(Boolean).length===count&&form.t[0][0]===4&&form.t.slice(1).every(x=>!x),'Vlad shares only the measured rate across forms: '+id);
+ }
+ for(const mp of [1,2]){
+  const O={boss:5,mp,V:AVO};
+  const cast=tev([track],track.h[1],{...O,enemyCount:1}),multi=tev([track],track.h[1],{...O,enemyCount:2});
+  ok(skillPower(track,1,{...O,enemyCount:1})===10.5&&skillPower(track,1,{...O,enemyCount:2})===3.5&&Math.abs(cast.tot/multi.tot-3)<1e-9,'Track skill two only triples against the sole target');
+  ok(!tev([track],track.h[2],O).tot,'unknown splash skill is held');
+  ok(skillPower(empusa,0,O)===3,'Empusa tested base is used');
+  for(const [c,k] of [[track,1],[empusa,0],[balin,0],[vlad,0]]){
+   const real=tev([c],c.h[k],O).tot;
+   const fast=sfDmg({T:[c],pattern:c.h[k],probe:true,as:[null],ws:[[]],O:{...O,sfMode:1}});
+   ok(real>0&&fast.cells[0].total===real,'each measured skill works in speed '+c.id);
+  }
+ }
+ const pin=['1720','868','3153','2207'];
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,mp,pin,m:0,all:0,bc:new Set(),out:[],mix:1});
+  await aRun();
+  ok(AQ.res.some(team=>team.T.length===4&&pin.every(id=>team.T.some(member=>member.id===id))),'Vlad and Empusa enter actual quest team search '+mp);
+ }
+ Object.assign(AQ,{m:2,sfMode:1,sfStage:0});
+ await aRun();
+ ok(AQ.res.teams.some(team=>team.T.length===4&&pin.every(id=>team.T.some(member=>member.id===id))),'Vlad and Empusa enter actual speed team search');
+ return {liveMeasuredSkills:4,coverage:byId.size};
 }"""))
 assert not errs,errs
 b.close()
