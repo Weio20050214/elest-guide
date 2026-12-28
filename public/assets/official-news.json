@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 266,
+      "verifiedCount": 48,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 24,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-28T10:20:06+08:00",
+      "checkedAt": "2026-12-28T19:22:18+08:00",
       "lastSweepAt": "2026-12-28T10:20:06+08:00",
-      "newestAt": "2026-12-28T10:00:00+08:00",
+      "newestAt": "2026-12-28T19:20:37+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 267,
+      "count": 271,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 24,
-          "scanned": 269,
-          "unique": 269,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 2,
+            "200": 7,
             "404": 1
           },
-          "items": 1
+          "items": 7
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-28T10:20:06+08:00"
+      "lastSuccessAt": "2026-12-28T19:22:18+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -238,6 +238,55 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137509019438998008",
+      "title": "＼📣エレスト超大感謝祭2027情報① #エレスト📣／ 「★6 リセ」が出るまで引き放題召喚が最大3回楽しめる！ さらに、モンスター・武器・アビリ",
+      "date": "2026-12-28T19:20:37+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137508629637169575",
+      "title": "＼📣新たなキャンペーン情報 #エレスト📣／ 「エレスト超大感謝祭2027 第1弾」開催！ 12/31(木) 18:00から24時間限定で【招福】",
+      "date": "2026-12-28T19:19:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137506583370445155",
+      "title": "名古屋エレスト宣伝大使VTuber 桜月花音さん 長野エレスト宣伝大使VTuber かしこまりさん 2026年最後の公式生放送に、特別ゲストとし",
+      "date": "2026-12-28T19:10:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137505748229972064",
+      "title": "『 Studio Z公式 #エレスト 生放送 vol.161 』 🎥放送開始！ Xでもリアルタイムで情報発信をしていくよ✨",
+      "date": "2026-12-28T19:07:37+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137474889724420534",
+      "title": "／ 🔥真究極融合 解禁！🔥 「★5 真究極アラジン」登場！ #エレスト ＼ 「★5 究極アラジン」がついに真究極融合✨ 👇必要な素材一覧はこちら",
+      "date": "2026-12-28T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137461046369480712",
+      "title": "『 Studio Z公式 #エレスト 生放送 vol.161 』 📷本日20時頃から放送開始！ 桜月花音(@SakurazukiKanon)さん",
+      "date": "2026-12-28T16:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137459272149881287",
+      "title": "📢本日の #エレスト 生放送 出演者変更 歌衣イツミさんは体調不良のためお休みとなりました🙇 急遽、桜月花音(@SakurazukiKanon)",
+      "date": "2026-12-28T16:02:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2137367933890257197",
@@ -2204,27 +2253,6 @@
       "url": "https://x.com/elementalstory/status/2126888884072030225",
       "title": "／ 「特別編開催記念！アタックグランプリ応援召喚」まもなく終了！ ⚔️★6出現率2倍！ ⚔️初回10連は200クリスタル！#エレスト ＼ 「★6",
       "date": "2026-11-29T12:00:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126632204352778709",
-      "title": "本日21時から！#エレスト宣伝大使 のVTuberちゃんるあ(@chanluuua)さんが #エレスト のゲーム配信を行うよー！ 今日の配信では",
-      "date": "2026-11-28T19:00:03+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126603252141838715",
-      "title": "／ 「新・精霊祭」まもなく終了！ #エレスト ＼ アリーナで活躍するモンスターをGETするチャンス🎵 この機会をお見逃しなく👀✨ ⏰11/30(",
-      "date": "2026-11-28T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126526496080851231",
-      "title": "／ まもなく販売終了‼️#エレスト 「ブラックフライデーパック」 ＼ 厳選されたアリーナ向け★6モンスター×4体と、★6確定召喚券などのアイテム",
-      "date": "2026-11-28T12:00:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
