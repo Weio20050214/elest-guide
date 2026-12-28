@@ -67,7 +67,7 @@ print(t.evaluate("""async()=>{
   for(const mp of [1,2]){
    const options={mp,boss:0,bc:[],V:AVO,bindCleared:1};
    const patterns=tops([unit],options);
-   const passiveOnly=unit.normalAura||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
+   const passiveOnly=unit.normalAura||unit.c[0]||unit.mpGather||unit.appearanceEnemy||unit.appearanceConvert||combatOps(unit,[unit],options).some(op=>(op[0]==='x'||op[0]==='s')&&op[3]);
    ok(patterns.length>0||passiveOnly,'reviewed form has a usable skill or team passive '+unit.id);
    for(const pattern of patterns){
     const normal=tev([unit],pattern,options);
@@ -572,6 +572,63 @@ print(t.evaluate("""async()=>{
   ok(uses(AQ.res.teams),'R9 speed team '+sfStage+' '+AQ.msg);
  }
  return {ninthBatchTeamModes:3,coverage:byId.size};
+}"""))
+print(t.evaluate("""async()=>{
+ const ok=(value,message)=>{if(!value)throw Error(message)};
+ const byId=new Map(pool(false).map(c=>[c.id,c]));
+ const [fran,silky,paris,oswald,poppa,pumpkin,khnum,amphi,zhang,ashura]=['3238','2106','946','3239','2555','5626','3077','5128','3003','1826'].map(id=>byId.get(id));
+ const base={bc:[],V:AVO};
+ const speed=(T,P,O)=>sfDmg({T,pattern:P,probe:!!P,as:T.map(()=>null),ws:T.map(()=>[]),O:{...O,sfMode:1}});
+ const near=(a,b)=>Math.abs(a-b)<1e-8*Math.max(1,Math.abs(b));
+ for(const mp of [1,2]){
+  const O={...base,mp,boss:3};
+  ok(fran.t.map(a=>a[0]).join()==='2.75,2,6.25','Fran published quest multipliers');
+  const board={...O,fireBoard:8,lightBoard:5};
+  ok(skillPower(silky,0,board)===8&&skillPower(silky,1,board)===6,'Silky uses separate remaining colours');
+  ok(puzzleSkills(silky,silky.h[2],85,board).length===0,'unmodeled third skill cannot become a substitute cast');
+  for(const k of [0,1]){
+   const q=tev([silky],silky.h[k],board);
+   const s=speed([silky],silky.h[k],board).cells[0];
+   ok(q.tot>0&&near(q.tot,s.total),'Silky board math same across quest and speed '+k);
+  }
+  ok(speed([silky],null,board).P===silky.h[0],'speed keeps the shorter fire shape when fire pieces give it more damage');
+  ok(speed([silky],null,{...board,fireBoard:2,lightBoard:12}).P===silky.h[1],'speed switches to the light-piece skill on a matching board');
+  const parisEval=tev([paris],paris.h[0],O);
+  ok(parisEval.hitCount===3&&paris.t[0][0]===1,'Paris shares ID 538 and exactly three hits');
+  ok(tev([paris],paris.h[0],{...O,bsp:5}).tot>parisEval.tot,'Paris God killer gated');
+  for(const [k,element,advantage] of [[0,1,3],[1,3,2],[2,2,1]]){
+   const fast=speed([oswald],oswald.h[k],{...O,boss:advantage}).cells[0];
+   const hit=fast.parts.find(x=>x.k===k)?.hits[0];
+   ok(hit?.el===element&&hit.em===2&&oswald.t[k][0]===4,'Oswald matchup follows actual attack element '+k);
+  }
+  const human={...O,bsp:6}, other={...O,bsp:5};
+  const first=tev([poppa],poppa.h[0],human);
+  ok(!first.tot&&first.appearance[0]?.enemy.nextAttack===20&&has(first.bits,['red']),'Poppa mitigates only the first human enemy attack');
+  ok(!tev([poppa],poppa.h[0],other).appearance.length&&!tev([poppa],poppa.h[0],{...human,opened:true}).appearance.length,'Poppa respects enemy race and timing');
+  ok(speed([poppa],null,{...human,sfStage:0}).cells[0].chips.join()==='20%'&&!speed([poppa],null,{...human,sfStage:1}).cells[0].chips.length,'human HP chip excluded in Grand Battle');
+  ok(speed([poppa],null,{...human,sfStage:1}).appearance[0]?.enemy.nextAttack===20,'Grand Battle still reports outgoing-attack reduction');
+  const pure=sfDmg({T:[poppa,pumpkin],as:[null,null],ws:[[],[]],O:{...human,sfMode:0,sfStage:0,strict:true}});
+  ok(pure.cells[0].total===0&&pure.cells[0].chips.join()==='20%'&&pure.appearance.some(x=>x.convert?.count===2),'pure opener shows chip and conversion without invented direct damage');
+  ok(tev([pumpkin],pumpkin.h[0],O).appearance[0]?.convert.count===2,'Pumpkin main slot conversion uses soul 99');
+  ok(!tev([pumpkin],pumpkin.h[0],{...O,opened:true}).appearance.length,'Pumpkin conversion is an appearance effect');
+  ok(!tev([amphi],amphi.h[0],O).tot&&has(amphi.c[0],['guts']),'Amphitrite contributes only the verified passive in this model');
+  ok(has(zhang.c[0],['heal'])&&has(ashura.c[0],['core'])&&has(ashura.c[2],['red']),'verified recovery, core, and reduction roles');
+  const khnumEval=tev([khnum],khnum.h[0],O);
+  ok(!khnumEval.tot&&Battle.profile([khnum],khnumEval,3).supply===1,'Khnum contributes wood MP support without an assumed HP curve');
+ }
+ const pins=['2106','946','1826','5774'];
+ const uses=teams=>teams.some(r=>r.T.length===4&&pins.every(id=>r.T.some(c=>c.id===id)));
+ for(const mp of [1,2]){
+  Object.assign(AQ,{a:1,boss:3,bsp:0,mp,pin:pins,m:0,fireBoard:8,lightBoard:5,waterBoard:0,woodBoard:0});
+  await aRun();
+  ok(AQ.O.mp===mp&&uses(AQ.res),'R10 quest team '+mp+' '+AQ.msg);
+ }
+ for(const sfStage of [0,1]){
+  Object.assign(AQ,{m:2,sfMode:1,sfStage});
+  await aRun();
+  ok(uses(AQ.res.teams),'R10 speed team '+sfStage+' '+AQ.msg);
+ }
+ return {tenthBatchTeamModes:3,coverage:byId.size};
 }"""))
 assert not errs,errs
 b.close()

@@ -67,6 +67,7 @@
   "441": {"name": "メガウィンドブラスト", "effect": "敵全体に強力な木属性攻撃", "shape": "001020111213", "element": 3, "multiplier": 3.25, "hits": 1, "form": "2310", "slot": 2, "source": "https://ads.altema.jp/elesto/chara/957"},
   "443": {"name": "ライトブラスト", "effect": "敵全体に光属性攻撃", "shape": "0010201112", "element": 4, "multiplier": 2.25, "hits": 1, "form": "711", "slot": 1, "source": "https://eresutolabo.blog.jp/archives/1822037.html"},
   "446": {"name": "ダークブラスト", "effect": "敵全体に闇属性攻撃", "shape": "0010201112", "element": 5, "multiplier": 2.25, "hits": 1, "form": "714", "slot": 1, "source": "https://eresutolabo.blog.jp/archives/1822037.html"},
+  "538": {"name": "ラッシュアロー", "effect": "3回、ランダムな敵に火属性攻撃を行う", "shape": "0010203040", "element": 1, "multiplier": 1, "hits": 3, "form": "946", "slot": 1, "source": "https://altema.jp/elesto/chara/423"},
   "607": {"name": "ブリザードクラッシュ", "effect": "敵全体に水属性の2連続攻撃", "shape": "10400111213141511242", "element": 2, "multiplier": 5, "hits": 2, "form": "1515", "slot": 3, "source": "https://eresutolabo.blog.jp/archives/cat_82877.html"},
   "611": {"name": "フレアバースト", "effect": "敵全体に超強力な火属性攻撃", "shape": "1020011121310212223213231424", "element": 1, "multiplier": 12, "hits": 1, "form": "793", "slot": 3, "source": "https://eresutolabo.blog.jp/archives/1935232.html"},
   "660": {"name": "キャトルエグゼキューション", "effect": "敵単体に木属性の4連続攻撃", "shape": "0010203002122232", "element": 3, "multiplier": 1.9, "hits": 4, "form": "1128", "slot": 3, "source": "https://eresutolabo.blog.jp/archives/2042281.html"},
