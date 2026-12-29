@@ -14,6 +14,10 @@ vm.runInContext(code.slice(0,code.indexOf('try{history.replaceState({i:0}')) ,ct
  const L=pool(),T=['5987','5988','5919','5832'].map(id=>L.find(c=>c.id===id));
  assert(T.every(Boolean),'fixture roster');
  const out={};
+ const maxOwned=growthPool({ownedMax:1,pin:[]});
+ assert(maxOwned.length===L.length&&maxOwned.every((c,i)=>c.lv===120&&c.id===L[i].id)&&L.some(c=>c.lv<120),'owned max isolates roster');
+ const maxGear=equip(T,T[0].h[2],{mp:2,bc:[],pin:[],out:[],ownedMax:1,combo:85,V:AVO});
+ assert(maxGear.ws.flat().length&&maxGear.ws.flat().every(([j,s])=>W[j].o&&s===5)&&maxGear.as.every(j=>!j||asl().includes(j)),'owned max gear');
  assert(stageGoal({stageLabel:"アタックグランプリ"})==="最高傷害","race");assert(stageGoal({stageLabel:"天上界 素材集め"})==="速刷","farm");assert(stageGoal({stageLabel:"周回",bc:new Set(["bd"])})==="穩定過關","mechanic");assert(teamEvidence({T}).includes("等級未記錄"),"unknown level");
  for(const mp of [1,2]){
    const O={mp,mpReady:true,boss:2,a:3,bc:[],pin:T.map(c=>c.id),out:[],mix:1,multiPieces:30,combo:85,V:AVO,pure:1};
