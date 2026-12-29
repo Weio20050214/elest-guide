@@ -1,0 +1,79 @@
+/* Last layer over the paper theme. Keep --fs, sprite sizing and user themes. */
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;
+  --caption:calc(var(--fs,16px) - 3px);--copy:var(--fs,16px);--title:calc(var(--copy) + 4px);
+  --radius:8px;--panel:12px;--edge:1px solid var(--line);
+  --shadow:0 1px 2px #44200a14,0 3px 8px #44200a08;
+  --bar:64px;--sticky:var(--bar);
+}
+body.rpg,body.book,body:not(.night){
+  --bg:#ebd8b5;--card:#fffaf0;--soft:#f6e8cd;--line:#cfb78f;
+  --ink:#332419;--mut:#69523b;--acc:#813d18;--jade:#803816;
+  --deep:#422c1f;--focus:#005ea3;--ok:#215a38;--bad:#982c22;--warn:#804109;--wbg:#fae9cd;
+}
+body.night{
+  color-scheme:dark;--bg:#221912;--card:#35281f;--soft:#4b3728;--line:#816246;
+  --ink:#fff4df;--mut:#ead2b2;--acc:#ffc481;--jade:#ffcc92;--deep:#251912;
+  --focus:#7dcaff;--ok:#a9e4ad;--bad:#ffbaaf;--warn:#ffd391;--wbg:#513719;
+  --shadow:0 2px 6px #0003;
+}
+body{font-variant-numeric:tabular-nums;line-height:1.55}
+body main#m{padding:var(--s4) var(--s3) calc(108px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+body #m :is(h2,h3){line-height:1.4;letter-spacing:.015em;color:var(--ink);margin:var(--s4) 0 var(--s2)}
+body #m h2{font-size:var(--title)}
+body #m h3{font-size:calc(var(--copy) + 1px)}
+body #m :is(h2,h3):first-child{margin-top:0}
+body #m :is(.box,details.c,.tm,.flt,.sk),body #uxMenu{
+  border:var(--edge);border-radius:var(--panel);background-color:var(--card);box-shadow:var(--shadow)
+}
+body #m :is(.box,.tm,.flt){padding:var(--s3);margin-block:var(--s3)}
+body #m :is(.box,.bd,.sk),body #db{font-size:var(--copy);line-height:1.62}
+body #m :is(.sub,.cnt,.ft),body #db .sub{font-size:var(--caption);color:var(--mut);line-height:1.5}
+body #m :is(input:not([type=checkbox],[type=radio]),select,textarea){border:var(--edge);border-radius:var(--radius);color:var(--ink);background:var(--card);max-width:100%}
+body #m :is(.ch,.owb,.go,.uxBar button,.uxEls button),#uxMenu button,#uxDock button,header :is(#farmQuick,#q){border-radius:var(--radius)}
+body>header{background:var(--deep);padding:10px var(--s3);box-shadow:0 1px 3px #26190f29}
+body>header #q{color:#fffaf0;border-color:#ac9279}
+body>header #q::placeholder{color:#fff5df;opacity:1}
+body #uxDock{background:var(--card);box-shadow:var(--shadow);border-color:var(--line)}
+body #uxDock button[aria-current]{background:var(--soft);color:var(--acc);box-shadow:inset 0 -3px var(--acc)}
+body #m .flt .ch.on,body #m .ch[aria-pressed=true],body #m .uxBar button:is([aria-pressed=true],[aria-expanded=true]){
+  background:var(--deep);color:#fff4db;border-color:var(--deep);font-weight:700
+}
+body #m :is(.owb.on,.g.o){color:var(--ok);background:var(--card);border:1px solid currentColor}
+body #m :is(.danger,.error,[role=alert]){color:var(--bad);background:var(--card);border-inline-start:3px solid}
+body #m :is(.empty,.tl-empty,#l:empty){background:var(--card);border:1px dashed var(--line);border-radius:var(--panel);padding:var(--s4);color:var(--mut)}
+#m #l:empty::before{content:"沒有符合條件的項目。請調整關鍵字或篩選條件。"}
+body #m :is(.loading,.tl-empty[role=status],[aria-busy=true]):not(button)::after{
+  content:"";display:block;width:70%;height:12px;margin:12px auto;border-radius:4px;
+  background:var(--line);box-shadow:0 20px var(--soft);margin-bottom:28px;animation:paper-load 1s ease-in-out infinite alternate
+}
+@keyframes paper-load{to{opacity:.4}}
+body :is(button,summary,.ch,.ow,.tl-open){transition:background-color 180ms,opacity 180ms,transform 180ms}
+body :is(button,summary,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--focus)!important;outline-offset:-3px!important
+}
+body header :focus-visible{--focus:#ffda8f}
+body :is(button:disabled,[aria-disabled=true]){opacity:.68;cursor:not-allowed;transform:none}
+@media(hover:hover){
+  body #m :is(.ch,summary,.uxBar button,.tl-open):hover,body #uxDock button:hover,body #uxMenu button:hover{
+    box-shadow:inset 0 0 0 1px var(--acc)
+  }
+}
+body :is(button:enabled,summary):active{transform:translateY(1px)}
+body #m :is(.ic,.hd-icon){aspect-ratio:1;flex-shrink:0}
+body #m img{max-width:100%}
+body #m :is(.row,.mem,.flt,.box,.tm,.c)>*{min-width:0}
+@media(min-width:850px){
+  body{--sticky:120px}
+  body #uxDock{top:var(--bar);padding:6px 0}
+  body main#m{padding:var(--s5) var(--s4) var(--s6)}
+}
+@media(max-width:849px),(pointer:coarse){
+  body :is(#m,#uxMenu,#db) :is(button,.ch,summary,input:not([type=radio],[type=checkbox]),select,.go,.owb){
+    min-height:40px;min-width:40px
+  }
+  body #m :is(input,select,textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

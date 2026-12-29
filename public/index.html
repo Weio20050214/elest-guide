@@ -415,7 +415,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 .healthRow{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line);font-size:.92em}
 .healthRow small{color:var(--mut)}
 @media(max-width:480px){.healthRow{grid-template-columns:1fr 1fr}.healthRow small{grid-column:1/-1}}
-</style></head><body class="rpg">
+</style><link rel="stylesheet" href="/assets/redesign.css"></head><body class="rpg">
 <header><div class="top"><h1>エレスト 評級與配裝</h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">📷 截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">✨ 自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
