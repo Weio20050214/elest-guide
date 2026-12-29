@@ -180,8 +180,8 @@ body main#m{max-width:1120px;padding:16px 14px 115px}
 .uxFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--mut);font-size:var(--size-13)}
 .uxFoot button.owb{font-size:var(--size-14);min-height:36px;color:var(--jade);padding:4px 12px;border-radius:var(--radius);background:var(--soft);border:none;font-weight:650}
 .uxFoot .uxOpen{font-weight:650;color:var(--jade);margin-left:auto}
-.uxOpen:before{content:'看配裝與技能 ﹀'}
-details[open]>summary .uxOpen:before{content:'收合 ︿'}
+.uxOpen:before{content:'配裝與技能'}
+details[open]>summary .uxOpen:before{content:'收合'}
 #m #l details.c>summary.uxCard{row-gap:6px;align-items:center}
 .uxJump{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .uxJump button{color:var(--jade);background:var(--soft);border:none;font-size:var(--size-14)}
@@ -707,9 +707,12 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
  h+=`<div><h3>用我現有的</h3>${(c.mw||[]).map(([w,s,f])=>`<div class="it">${wi(w)}<div>${wl(w)}<div class="sub">你的階段 ${RK[s-1]}，以這階段能力計算${f?'':'；形狀不同，裝得上但通常放不出武器技能'}</div>${lay(w,s)}</div></div>`).join('')||'<p class="sub">沒有同屬性的合適武器</p>'}${(c.ma||[]).map(j=>`<div class="it">${mi(j)}<div>${esc(N(j))}<div class="sub">輔助</div></div></div>`).join('')}</div></div><p class="sub">${c.sf?'這隻可無視裝備條件或能裝兩把。':'同屬性的武器就能裝；標「＋」的武器還要形狀一樣。依 X 過關隊的實際裝備整理，官方 Wiki 沒寫。'}</p>`}
  if(c.tm)h+=`<h3>實戰配隊（採用 ${c.tm.n} 隊、${c.tm.u} 位玩家，傷害中位數 ${c.tm.med}）</h3>${c.tm.pp.length?`<p>常見隊友：${c.tm.pp.map(([m,n])=>`${cl(m)} ${n} 次`).join('、')}</p>`:''}${c.tm.b.map(team).join('')}`;
  else if(c.inf)h+=`<h3>推論配隊（沒有合格的實戰隊伍，無傷害數據）</h3><div class="grid">${c.inf.map(m=>`<div class="it">${mi(m)}${cl(m)}</div>`).join('')}</div>`;
- if(big)h+=c.sk.map(([i,s,a])=>`<h3>技能：${esc(N(i))}</h3>${[...s,...a].map(([n,z,j])=>`<div class="sk"><b>${esc(n)}</b><br>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></div>`).join('')}`).join('');
+ if(big)h+=c.sk.map(([i,s,a])=>{
+  const lines=(rows,type)=>rows.map(([n,z,j],k)=>`<div class="sk"><dt><small>${type} ${k+1}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></dd></div>`).join('')
+  return `<h3>技能：${esc(N(i))}</h3><dl class="wiki-spec">${lines(s,'技能')}${lines(a,'能力')}</dl>`
+ }).join('');
  for(const i of c.i){
-  h+=auditDetails(i);
+  h+=auditDetails(i,!c.sk?.length);
   const unit=DB.AU[i],checked=unit?.checkedSkills;if(!checked?.names)continue;
   const skills=checked.names.map((name,k)=>{
    const attack=unit.t[k],rule=unit.skillPower?.[k];
@@ -932,7 +935,7 @@ function uxHome(){queueMicrotask(guideHealth);
 function uxDetail(){
  const c=CB[window.uxId]
  if(!c)return uxHome()
- return '<div class="uxTools"><button onclick="back()">← 返回上一頁</button></div><article class="uxBook"><div class="uxCard">'+uxHead(c)+'</div><div class="bd">'+chBody(c)+'</div></article>'
+ return '<div class="uxTools"><button onclick="back()">← 返回上一頁</button></div><article class="uxBook"><div class="uxCard">'+uxHead(c)+'</div><dl class="wiki-spec"><div><dt>屬性與種族</dt><dd>'+at(c.a)+'　'+esc(SP[c.sp]||'未標示')+'　'+esc(c.r)+' 星</dd></div><div><dt>持有型態</dt><dd>'+(c.o?esc(N(c.o)):'未持有')+'</dd></div></dl><div class="bd">'+chBody(c)+'</div></article>'
 }
 function uxGrade(n){return n==='—'?'':n>=98?'SSS':n>=95?'SS':n>=90?'S':n>=85?'A':n>=80?'B':n>=70?'C':'D'}
 
@@ -2389,7 +2392,7 @@ if(DB.AU[3328]?.t[2]?.[0]===6){
 }
 const auditLabels='MP 連擊 操作開始 操作結束 開場或敵出現 回合結束 競技場 貫通 上限 連擊攻擊 追加發動 強化 受傷量 會心 回復 氣絕 天候 消珠 固定傷害 再連擊 機率 下回合 EX追擊 HP條件'.split(' ');
 const auditTags=bits=>auditLabels.filter((s,k)=>bits&(1<<k)).join('、');
-function auditDetails(id){
+function auditDetails(id,expanded=false){
  const entry=audit.f[id],u=DB.AU[id];
  if(!entry)return '<p class="sub">此型態缺官方對照，基礎倍率待查。</p>';
  const [slots,rates,flags,blocked]=entry;
@@ -2414,9 +2417,9 @@ function auditDetails(id){
    txt+=' · '+(next?'下一擊':'每次')+'強化 ×'+v+(x?' + 餘珠 ×'+x:'')+(mp?' + MP ×'+mp:'')+' · '+link('https://altema.jp/elesto/chara/'+url,'Altema');
   }
   if(id==='2901'&&k===0)txt+=' · 單擊實測約 +52%（4383.33、7269，對照 2884）';
-  return '<li>技 '+(k+1)+' '+link('https://elementalstory.com/actionskill_'+sid+'/',name)+' · '+txt+(tags?'<br>'+auditTags(tags):'')+'</li>';
+  return '<li><b>技 '+(k+1)+'</b><span>'+link('https://elementalstory.com/actionskill_'+sid+'/',name)+' · '+txt+(tags?'<br>'+auditTags(tags):'')+'</span></li>';
  }).join('');
- return '<details class="sub"><summary>'+esc(N(id))+' · 逐技查核與來源</summary><ol>'+rows+'</ol>'+link('https://elementalstory.com/monster_'+id+'/','官方圖鑑 #'+id)+(flags?' · 能力涉及 '+auditTags(flags):'')+(blocked.some(([g])=>g===0||g>3)?' · 部分被動或連結增益待查':'')+'<p>標籤取自官方說明，僅供查閱。玩家表可能早於調整，既有紀錄未重新實測。'+(!u?'此型態尚無戰鬥模型。':'')+'</p></details>';
+ return '<details class="sub wiki-audit"'+(expanded?' open':'')+'><summary>'+esc(N(id))+' · 逐技查核與來源</summary><ol>'+rows+'</ol>'+link('https://elementalstory.com/monster_'+id+'/','官方圖鑑 #'+id)+(flags?' · 能力涉及 '+auditTags(flags):'')+(blocked.some(([g])=>g===0||g>3)?' · 部分被動或連結增益待查':'')+'<p>標籤取自官方說明，僅供查閱。玩家表可能早於調整，既有紀錄未重新實測。'+(!u?'此型態尚無戰鬥模型。':'')+'</p></details>';
 }
 function auditWarning(T){
  const gaps=T.flatMap(c=>{

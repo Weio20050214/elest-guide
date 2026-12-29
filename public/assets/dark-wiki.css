@@ -228,3 +228,73 @@ body #m #homePane {max-width:none}
 #m #news-feed-panel .nf-title {display:block;white-space:normal;overflow-wrap:anywhere;font-weight:500}
 #m #news-feed-panel .nf-body {gap:0;padding:0 16px 0 0}
 #m #news-feed-panel .nf-meta {color:var(--text-muted)}
+
+/* Character records */
+#m .uxBar {margin:0 0 8px;gap:8px;flex-wrap:wrap}
+#m .uxBar strong {font-size:var(--size-20);font-weight:700}
+#m .uxBar small {font-size:var(--size-12)}
+#m .uxEls {max-width:none;gap:8px;margin-bottom:16px}
+#m .uxEls button {color:var(--text);font-weight:500}
+#m .uxBar button[aria-expanded=true] {background:var(--text);color:var(--bg)}
+#m #l.uxList {display:block}
+#m #l.uxList details.c {
+  margin:0;border:0;border-bottom:var(--rule);border-radius:0;contain-intrinsic-size:auto 120px;
+}
+body #m #l.uxList details.c>summary.uxCard {
+  padding:8px 12px;
+  grid-template-columns:48px minmax(0,1fr);gap:8px;
+}
+body #m #l.uxList details.c>summary.uxCard>.ic {--s:48px}
+body #m #l .uxRow {gap:8px}
+body #m #l .uxRow .sub {font-size:var(--size-13)}
+body #m #l .uxName .nm {font-size:var(--size-14);font-weight:700}
+#m .uxScore {font-size:var(--size-16);font-weight:700}
+#m .uxScore small {border:none;padding:0;vertical-align:baseline}
+body #m #l .uxDesc {margin:0;font-size:var(--size-13);line-height:1.6}
+body #m .uxFoot,body #m #l .uxFoot {gap:8px;border:0;margin:0;padding:0;flex-wrap:wrap}
+body #m .uxFoot button.owb {padding:0 8px;min-height:32px;font-size:var(--size-13);border:var(--rule)}
+body #m .uxBook {margin:16px 0;padding:0;border:0;background:none;max-width:none}
+body #m .uxBook>.uxCard {grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px 12px;background:var(--surface)}
+body #m .uxBook>.uxCard .ic {--s:64px}
+body #m .uxBook .bd {padding:0;background:none;border:0}
+body #m .uxJump {gap:8px;padding:0;margin:16px 0;border:0}
+body :is(#m,#db) :is(.wiki-spec,.wiki-audit ol) {margin:0;padding:0}
+body :is(#m,#db) :is(.wiki-spec>div,.wiki-audit li) {
+  display:grid;grid-template-columns:minmax(96px,24%) minmax(0,1fr);gap:8px;
+  padding:8px 12px;border:0;border-top:var(--rule);border-radius:0;
+  margin:0;background:var(--surface);font-size:var(--fs);line-height:1.6;
+}
+body :is(#m,#db) :is(.wiki-spec>div,.wiki-audit li):hover {background:var(--surface-2)}
+.wiki-spec dt {font-weight:700;overflow-wrap:anywhere}
+.wiki-spec dt small {display:block;font-weight:400}
+.wiki-spec dd {margin:0;overflow-wrap:anywhere}
+.wiki-spec summary,.wiki-audit summary {cursor:pointer;color:var(--text-muted);padding:8px 0}
+.wiki-audit li {color:var(--text)}
+@media(min-width:900px){
+  #m .uxEls {max-width:480px}
+  body #m #l.uxList details.c>summary.uxCard {
+    grid-template-columns:48px minmax(0,3fr) minmax(0,4fr) minmax(176px,2fr);gap:16px;
+  }
+  body #m #l.uxList details.c>summary.uxCard :is(.uxDesc,.uxFoot) {grid-column:auto}
+  body.slim #m #l.uxList details.c:not([open])>summary.uxCard {grid-template-columns:48px minmax(0,3fr) minmax(0,6fr)}
+}
+@media(max-width:767px){
+  body #m .uxFoot button.owb {min-height:40px}
+  #m .uxBar button {padding:0 8px;font-size:var(--size-13)}
+  #m .uxBar strong {font-size:var(--size-16)}
+}
+body #m #l.uxList .uxFoot .owb.on,body #m .uxBook .uxFoot .owb.on {
+  color:var(--text)!important;background:var(--surface-2)!important;border:var(--rule)!important;
+}
+#tl-root .tl-note summary, #m .journal summary {min-height:40px;line-height:1.6;padding:8px 0}
+#tl-root .tl-note summary::marker,#m .journal summary::marker {color:var(--text-muted)}
+#tl-root .tl-filters {position:sticky;top:var(--pt-head-h);background:var(--bg);z-index:3;padding:8px 0}
+#tl-root .tl-card {scroll-margin-top:144px}
+#m #l .uxScore small {font-size:var(--size-12)}
+@media(min-width:900px) {
+  body #m #l.uxList .uxFoot {display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;text-align:right;font-size:var(--size-12)}
+  body.slim #m #l.uxList details:not([open]) .uxFoot {display:none}
+  body #m #l.uxList .uxFoot button {grid-row:1/3}
+  body #m #l.uxList .uxFoot .uxOpen {grid-column:2}
+}
+@media(max-height:540px) {#tl-root .tl-filters {position:static}}
