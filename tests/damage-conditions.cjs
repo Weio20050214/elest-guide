@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'../public');
 const noop=()=>{}, node={addEventListener:noop,querySelector:()=>node,querySelectorAll:()=>[],classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},style:{},dataset:{},value:'',setAttribute:noop,appendChild:noop,replaceChildren:noop};
 const ctx=vm.createContext({console,performance,setTimeout,clearTimeout,URL,AbortController,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(root+'/assets/battle-engine.v2.json','utf8'))}),localStorage:{getItem:()=>null,setItem:noop},document:{querySelector:()=>node,querySelectorAll:()=>[],getElementById:()=>node,addEventListener:noop,body:node,createElement:()=>node,documentElement:node},addEventListener:noop,history:{replaceState:noop,pushState:noop},location:{hash:'',search:'',href:'http://localhost'},scrollTo:noop,requestAnimationFrame:noop,window:null});
 ctx.window=ctx;
-for(const f of ['db.v9.js','roster.v1.js','assist-unlock.v1.js','combat-rules.v3.js'])vm.runInContext(fs.readFileSync(root+'/assets/'+f,'utf8'),ctx,{filename:f});
+for(const f of ['db.v9.js','roster.v1.js','assist-unlock.v1.js','combat-rules.v3.js','skill-audit.v1.js'])vm.runInContext(fs.readFileSync(root+'/assets/'+f,'utf8'),ctx,{filename:f});
 const html=fs.readFileSync(root+'/index.html','utf8'),code=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).sort((a,b)=>b.length-a.length)[0];
 // Exclude late DOM startup; combat and roster setup is real production code.
 vm.runInContext(code.slice(0,code.indexOf('try{history.replaceState({i:0}')) ,ctx,{filename:'index.html'});
@@ -16,10 +16,21 @@ vm.runInContext(`(()=>{
  const O={combo:85,mp:2,a:2,boss:1,V:AVO,sfMode:1,bc:[],extraPieces:0};
  const T=[4975,5725,5985,5695].map(unit),P=T[3].h[2];
  const ws=[[['545',1]],[],[],[['375',5],['627',3]]],as=['5626','5559','5988','4838'];
+ check(T[3].t[2][0]==null&&!T[2].k[2].some(o=>o[0]==='b'),'unverified water values leaked');
+ for(const mp of [1,2]){
+  const opt={...O,mp,multiPieces:39,ws};
+  check(tev(T,P,opt).dm[3]===0,'unknown quest attack');
+  check(sfDmg({T,ws,as,O:opt,probe:true,pattern:P}).cells.every(c=>c.direct[3]===0),'unknown speed attack');
+ }
+ // Recreate the legacy hypothetical coefficients only in an isolated arithmetic fixture.
+ const legacy=(c,rates)=>({...c,skillPower:undefined,t:c.t.map((t,k)=>t&&[rates[k],...t.slice(1)])});
+ T[0]=legacy(T[0],[5,15,150]);T[1]=legacy(T[1],[5,60]);
+ T[3]=JSON.parse(JSON.stringify(T[3]));T[3].t[2][0]=900;
+ T[2]=JSON.parse(JSON.stringify(T[2]));T[2].k[2].push(['b',130,'a2',2,0,0,1,1]);
  const run=(mp,multiPieces,extraPieces)=>{
   const opt={...O,mp,multiPieces,extraPieces,ws};
   const sup=as.map((id,i)=>Aid46.get(id,T[i],2,opt)?.ops);
-  const e=tev(T,P,opt,sup),r={T,ws,as,O:opt},D=sfDmg(r),C=D.cells[0];
+  const e=tev(T,P,opt,sup),r={T,ws,as,O:opt,probe:true,pattern:P},D=sfDmg(r),C=D.cells[0];
   check(D.P===P&&near(C.total,e.tot)&&near(e.tot,e.dm.reduce((a,b)=>a+b)),'water engines disagree');
   check(C.parts.find(x=>x.i===3).h===e.best.h,'water hit display');
   return e;
@@ -33,7 +44,7 @@ vm.runInContext(`(()=>{
  }
  check(near(run(2,0,0).tot,1322289663.75),'water 9 pieces');
  check(run(2,0,20).best.Z.x===1&&run(2,0,21).best.Z.x===6,'29/30 water');
- const old=sfDmg({T:[T[0],T[1],unit(2644),T[3]],ws,as:['5626','5559','4912','4838'],O});
+ const old=sfDmg({probe:true,pattern:P,T:[T[0],T[1],legacy(unit(2644),[5,5,5]),T[3]],ws,as:['5626','5559','4912','4838'],O});
  check(near(old.cells[0].total,8972265),'old team');
  const count=(id,k,combo,mp=0,spent=0)=>hitTotal(unit(id),k,unit(id).t[k],0,combo,mp,spent);
  check(count(5761,2,4)===1&&count(5761,2,5)===2&&count(5761,2,85)===6,'fire combo');

@@ -38,7 +38,7 @@ print(t.evaluate("""()=>{
   const y=tev(T,'',{...O,mp,bsp:6});
   ok(y.tapDamage===18603408512&&y.hitCount===18,'calibrated opener');
   const mixed=team(['5987','5988','5522','5832']);
-  ok(tev(mixed,'',{...O,mp}).tapDamage>0&&tev(mixed,'',{...O,mp,strict:true}).tapDamage===0,'generic opener');
+  ok(tev(mixed,'',{...O,mp}).tapDamage===0&&tev(mixed,'',{...O,mp,strict:true}).tapDamage===0,'generic opener');
   const m=pt545=>weaponEffect('545',1,D[3],true,0,true,{...O,mp,pt545}).m;
   ok(m(0)===1&&m(1)===(mp===2?1.5:1),'PT gate')
  }
