@@ -187,10 +187,10 @@
   }
 
   function page() {
-    return '<section id="tl-root"><div class="tl-hero"><div><h2>🏆 評價榜</h2><p>クエスト（關卡／高難）與競技場（アリーナ）最強角色榜，隨自動同步更新。</p></div>' +
+    return '<section id="tl-root"><div class="tl-hero"><div><h2>評價榜</h2><p>クエスト（關卡／高難）與競技場（アリーナ）最強角色榜，隨自動同步更新。</p></div>' +
       '<div class="tl-seg" role="group" aria-label="選擇榜單">' +
-      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">⚔️ クエスト最強榜（關卡／高難）</button>' +
-      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">🏟️ 競技場最強榜（アリーナ）</button>' +
+      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">關卡與高難</button>' +
+      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">競技場</button>' +
       '</div></div><div data-tl-content>' + contentHtml() + "</div></section>";
   }
 

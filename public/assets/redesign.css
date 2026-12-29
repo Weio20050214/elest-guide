@@ -77,3 +77,66 @@ body #m :is(.row,.mem,.flt,.box,.tm,.c)>*{min-width:0}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+/* Tier board: keep both modes visible and use the same track widths per rank. */
+body #tl-root{
+  --tl-fire:#a53828;--tl-water:#205e99;--tl-wood:#246342;--tl-light:#805907;
+  --tl-dark:#664187;--tl-none:#665846;min-width:0
+}
+body #tl-root .tl-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0 0 var(--s3)}
+body #tl-root .tl-hero>div{min-width:0}
+body #tl-root .tl-hero p{line-height:1.5}
+body #tl-root .tl-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--panel)}
+body #tl-root .tl-seg button{min-height:40px;border-radius:var(--radius);color:var(--ink);padding:6px 12px;line-height:1.4}
+body #tl-root .tl-seg button[aria-pressed=true]{background:var(--deep);color:#fff3dc}
+body #tl-root .tl-summary{grid-template-columns:1.5fr 1fr 1fr 1fr}
+body #tl-root .tl-stat{min-width:0;padding:var(--s2) var(--s3);line-height:1.45;border-radius:var(--radius)}
+body #tl-root .tl-stat .v{margin-top:4px}
+body #tl-root .tl-filters{position:sticky;top:var(--sticky);z-index:4;box-shadow:var(--shadow);padding:var(--s2);gap:var(--s2);margin-bottom:var(--s2)}
+body #tl-root .tl-chip{border-radius:var(--radius);background:var(--soft);color:var(--ink);padding:4px 8px;min-height:34px}
+body #tl-root .tl-chip[aria-pressed=true]{color:white;background:var(--deep);box-shadow:inset 0 -3px #edc380}
+body #tl-root .tl-chip:is(.e1,.e2,.e3,.e4,.e5,.e9){border-bottom-width:3px}
+#tl-root .tl-chip.e1{border-bottom-color:var(--tl-fire)}
+#tl-root .tl-chip.e2{border-bottom-color:var(--tl-water)}
+#tl-root .tl-chip.e3{border-bottom-color:var(--tl-wood)}
+#tl-root .tl-chip.e4{border-bottom-color:var(--tl-light)}
+#tl-root .tl-chip.e5{border-bottom-color:var(--tl-dark)}
+body #tl-root .tl-row{grid-template-columns:76px minmax(0,1fr)}
+body #tl-root .tl-rank{background:#625446;text-shadow:none}
+body #tl-root .tl-rank.r-SSS{background:#932633}
+body #tl-root .tl-rank.r-SS{background:#8c431a}
+body #tl-root .tl-rank.r-S{background:#ebc367;color:#402706}
+body #tl-root .tl-rank.r-A{background:#24598b}
+body #tl-root .tl-rank.r-B{background:#366447}
+body #tl-root .tl-card{min-width:0;background:var(--card);padding:8px 4px;border-radius:var(--radius);scroll-margin-top:180px}
+body #tl-root .tl-card.owned{background:var(--soft)}
+body #tl-root .tl-name{display:block;overflow:visible;overflow-wrap:anywhere;word-break:normal;color:var(--ink);min-height:2.8em;line-height:1.4;font-size:var(--caption)}
+body #tl-root :is(.tl-role,.tl-meta){font-size:12px;line-height:1.4;color:var(--mut)}
+body #tl-root .tl-meta{margin-top:auto;font-weight:650}
+body #tl-root :is(.tl-own,.tl-ext){background:var(--card);color:var(--ink);border-radius:var(--radius);border-color:var(--line)}
+body #tl-root .tl-own.on{background:#245a39;color:white}
+body #tl-root .tl-note[role=status]{background:var(--card);color:var(--bad);border-color:currentColor}
+@media(max-width:900px){
+  body #tl-root .tl-hero{grid-template-columns:minmax(0,1fr)}
+  body #tl-root .tl-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body #tl-root .tl-stat{padding:8px}
+  body #tl-root .tl-fgroup{gap:4px}
+  body #tl-root .tl-chip{padding:4px 6px;min-height:40px}
+  body #tl-root .tl-ext{width:40px;height:40px}
+  body #tl-root .tl-own{min-height:40px;padding:2px 4px}
+  body #tl-root .tl-cells{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));padding:8px}
+}
+@media(max-width:600px){
+  body #tl-root .tl-row{grid-template-columns:48px minmax(0,1fr)}
+  body #tl-root .tl-rank b{font-size:18px}
+  body #tl-root .tl-fgroup{width:100%}
+  body #tl-root .tl-fgroup>span{position:absolute;clip-path:inset(50%)}
+  body #tl-root .tl-fgroup:first-child{display:grid;grid-template-columns:auto repeat(6,minmax(40px,1fr))}
+  body #tl-root .tl-fgroup:nth-child(2)>button{flex:1}
+  body #tl-root .tl-stat .v small{display:block}
+  body #tl-root .tl-filters{gap:4px}
+}
+@media(max-height:560px),(max-width:365px){
+  body #tl-root .tl-filters{position:static}
+  body #tl-root .tl-fgroup:first-child{display:flex}
+}
