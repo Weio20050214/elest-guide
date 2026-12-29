@@ -244,19 +244,20 @@ function configFor(x){
  const boss=score?2:x.i<2?5:x.i===2?2:0
  const a=score?3:x.i<2?4:+(v.sg||0)
  const split=t=>(t||'').split(',').filter(Boolean)
- return {mp:0,mpStage:score||x.i<2?1:Battle.infer(x.full,x.s?.g),a,boss,lv:+v.sl||lvS(x.full)||0,bsp:0,rc:new Set(),rx:new Set(split(v.sx).map(Number)),bc:new Set(split(v.sb)),ck:split(v.sk).map(Number),mix:score||x.i<2?1:+(v.sp||0),m:0,all:0,pure:0,pin:split(v.si).filter(i=>String(CM[i]?.o)===i),out:[],msg:'',res:null,rt:0}
+ return {mp:0,mpStage:score||x.i<2?1:Battle.infer(x.full,x.s?.g),a,boss,lv:+v.sl||lvS(x.full)||0,bsp:0,rc:new Set(),rx:new Set(split(v.sx).map(Number)),bc:new Set(split(v.sb)),ck:split(v.sk).map(Number),mix:score||x.i<2?1:+(v.sp||0),m:0,aid:null,all:0,ownedMax:0,pure:0,pin:split(v.si).filter(i=>String(CM[i]?.o)===i),out:[],msg:'',res:null,rt:0}
 }
 function stageControls(x){
  const o=configFor(x)
  const info=[o.a?AT[o.a]+'隊':'全屬性試算',o.boss?'對'+AT[o.boss]+'屬':'',o.lv?'Lv.'+o.lv:'',o.bc.size?o.bc.size+' 項機制':'機制待確認'].filter(Boolean).join(' · ')
  return '<div class="row">'+btn('build','用我的角色配這一關 ›','on')+'</div><small>'+esc(info)+' · '+Battle.label(o.mpStage)+' · 僅使用已持有角色</small>'+
- (x.i===scoreIdx?note('水屬 · 5 回合 AUTO，已核對 8 場。相同四人會附實測條件，採實戰綜合推薦，傷害賽不扣生存分。花楓先於シャルルナ碰珠時，指定木隊另計首回實測值與 EX 追擊，五回合成績分開顯示。這組四人隊第 4 格單裝時，泳裝布莉姬特 +11.54%，猫又むらゆき +3.15%。換隊後會依宿主、出手時機與剩餘 EX 次數重算。可在「盤面與武器條件」調整隊首同屬珠數與武器被動，單輪估算未含 MP 累積和武器追加攻擊。'):'')+
+ (x.i===scoreIdx?note('水屬 · 5 回合 AUTO，已核對 8 場。相同四人會附實測條件，預設純火力，實測資料另列，傷害賽不扣生存分。花楓先於シャルルナ碰珠時，指定木隊另計首回實測值與 EX 追擊，五回合成績分開顯示。這組四人隊第 4 格單裝時，泳裝布莉姬特 +11.54%，猫又むらゆき +3.15%。換隊後會依宿主、出手時機與剩餘 EX 次數重算。可在「盤面與武器條件」調整隊首同屬珠數與武器被動，單輪估算未含 MP 累積和武器追加攻擊。'):'')+
  (x.news?link(x.news.url,'官方公告 ↗'):'')
 }
 function buildForStage(){
  if(AQ.run){alert('上一隊仍在計算，請稍後再試。');return}
  const x=catalog[n],config=configFor(x)
  Object.assign(AQ,config,{stageLabel:x.key,scoreTrial:n===scoreIdx})
+ applyStageGoal(AQ)
  d.close()
  setTab(6,'')
  aRun()
