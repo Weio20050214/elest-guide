@@ -1204,8 +1204,20 @@ return {rules,get,choose,combo,info,guide}
 // Keep this scoped to the measured burst. Explicit boss rules take precedence.
 // EX 上限以追擊段數計，1 表示首次攻擊的一整批。末批可只剩部分段數。
 function exPack(o){return [o[1]*o[2]/100,o[3]===1?1:o[3]/Math.max(1,o[2]),o[2]]}
+// 2026-12-30, no-MP dummy. The effective power includes all neutral
+// skill scaling except ATK, critical damage and the 30-piece passive.
+const dummyNotes={
+ 5695:'無 MP 木樁技 3，ATK 1,125。含再消共 39／45／48 水珠，會心 313,875／362,475／386,775。僅在 39～48 顆內採 7＋0.8×（總水珠−9），再計會心及滿 30 珠的 6 倍。有 MP、開場及範圍外不套用。',
+ 5985:'與ゲフィオン同隊，主擊 41,149,568，追擊 20,574,784。另兩回 54,882,768 與 27,441,384。只驗證 EX 50%，未推算技 3 強化或跨回疊加。',
+ 5987:'木天候 5、19 連擊，三技連動。首擊 687,997,056，等值 EX 5 次。技 3 獨立倍率仍未知。',
+ 5522:'技 1 與技 3 同時發動。主擊每段 44,185,600，EX 每段 22,092,800。每擊追 2 段，每回最多 10 段。未由總傷倒推技 1。'
+};
+function dummyEvidence(T){
+ const rows=T.filter(c=>dummyNotes[c.id]).map(c=>'<li>'+esc(N(c.id))+' · '+dummyNotes[c.id]+'</li>');
+ return rows.length?'<details class="sub"><summary>實測對照 · 2026/12/30 無 MP 木樁</summary>未裝武器、輔助及能力卡。一般技能不另乘普攻連擊倍率。<ul>'+rows.join('')+'</ul></details>':'';
+}
 const skillChecks={
- 5695:'技 3 每 1 水 MP 加 1 次，最多 39 次追加。消除至少 30 顆水珠才套用 6 倍。基礎倍率及 MP 威力成長待實測。',
+ 5695:'技 3 每 1 水 MP 加 1 次，最多 39 次追加。MP 威力成長待查。'+dummyNotes[5695],
  5109:'技 3 基本 3 倍，火 MP 達 15 才計額外 2 倍。消珠成長係數未確認。',
  5761:'技 3 每 5 連擊追加 1 次攻擊，最多追加 5 次，不重複計入強化。',
  5984:'技 3 在 50 連擊前為 7 倍，達標後 10 倍。消珠與 MP 成長係數未確認。',
@@ -1284,6 +1296,8 @@ function castEffects(c,k,O,dom=c.a){
  return c.k[k];
 }
 function combatOps(c,T,O){
+ // These two observed panels already include their own flat +30.
+ if(c.panelAtk)return c.b.filter(o=>!(o[0]==='s'&&o[1]===9&&o[2]===30&&o[3]===0));
  // Official monster_5847, 進化：特異点の星核. Explicit board input only.
  if(c.id==='5847'&&O.leaderCount>0)return [...c.b,['s',4,20*Math.min(30,O.leaderCount),1,0]];
  if(c.hardModeDamage){
@@ -1369,7 +1383,16 @@ function exWeight(e,start,count,hits=false){
  for(const [fraction,limit,num] of e)weight+=(hits?num:fraction)*Math.max(0,Math.min(limit-start,count));
  return weight
 }
-function skillPower(c,k,O,boss=O.boss,combo=O.combo??85,dom=c.a){
+function gefionFit(c,k,O,dom,P){
+ if(c.id!=='5695'||k!==2||c.a!==2||dom!==2||O.mp!==2||!P||!c.t[k]||c.t[k][0]!=null)return 0;
+ const water=spentPieces(O,P,dom,2);
+ return Number.isInteger(water)&&water>=39&&water<=48?7+.8*(water-9):0;
+}
+// The older coefficients use an additional normalization. The fitted
+// series already measures neutral damage. Do not apply that 1.5 twice.
+const skillScale=(c,k,O,dom,P)=>gefionFit(c,k,O,dom,P)?1:1.5;
+function skillPower(c,k,O,boss=O.boss,combo=O.combo??85,dom=c.a,P=c.h?.[k]){
+ if(c.id==='5695'&&k===2&&c.t[k]?.[0]==null)return gefionFit(c,k,O,dom,P);
  if(c.t[k]?.[0]==null)return 0;
  const rule=c.skillPower?.[k];
  if(!rule)return c.t[k][0];
@@ -1559,11 +1582,11 @@ function tev(T,P,O,sup){const n=T.length,at=T.map(c=>c.a),combo=(O.combo??85)+te
  const amp=(am,h,i,k,p0,credit)=>{const A=am.filter(m=>see(m,i,k)),tA=grp(A.filter(m=>!m[1]&&m[2]<2))*A.reduce((r,m)=>m[2]==2?r*m[0]:r,1)*curseMarkMultiplier(A.filter(m=>m[2]===3).map(m=>m[0])),Cm=A.filter(m=>m[1]&&m[2]<2);if(!Cm.length){credit?.(h,tA,0);return tA}let r=0,p=0;for(const l of[...new Set(Cm.map(m=>m[1]))].sort((x,y)=>x-y).concat(1/0)){const e=Math.min(l-p0,h);if(e>p){const times=grp(Cm.filter(m=>m[1]-p0>=e));credit?.(e-p,times*tA,p);r+=(e-p)*times;p=e}}return tA*r/h};
  let tot=0,best=null,mh=0,used=0;const dm=T.map(()=>0),Q=[],ue=T.map((_,i)=>O.spent?.[i]||0),previous=T.map(()=>-Infinity),all=VV.ord?null:mk(null);
  T.forEach((c,i)=>{for(const k of (i===ti&&!tap?[-1,...fd[i]]:fd[i])){const early=k===-1,a=c.t[early?2:k];if(!a)continue;const g=early?mk(null,true):all||mk([i,k]),Z=g.S[i],s=Z.s,cp_=Math.max(0,Math.min(1,(s[0]+5-(O.cn?O.cn-100:0))/100)),cm=O.cn?cp_*(1+s[1]/100)+(1-cp_)*.05:1+cp_*s[1]/100,mu=a[1]>1;let h=hitTotal(c,k,a,s[7],combo,castMP(O,dom,c.a),spentPieces(O,P,dom,c.a));
-  const skill=early?2:k,power=skillPower(c,skill,O,O.boss,combo,dom)*(c.id==='1513'&&T.some(t=>N(t.id)==='ヘラ')?2:1),fixed=skillFixed(c,skill,T,O.boss,combo);
+  const skill=early?2:k,power=skillPower(c,skill,O,O.boss,combo,dom,early?null:P)*(c.id==='1513'&&T.some(t=>N(t.id)==='ヘラ')?2:1),fixed=skillFixed(c,skill,T,O.boss,combo);
   const rule=c.skillPower?.[skill],elementHits=rule?.elementHits;
   if(elementHits)h=elementHits.length;
   if((power<=0&&!fixed)||h<=0)continue;
-  let cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm,raw=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*power*normalSkillAura(T,c,skill,at[i])*(a[6]&&a[6]!=dom?.02:1)*Z.b*(1+s[4]/100)*cm*1.5;
+  let cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm,raw=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*power*normalSkillAura(T,c,skill,at[i])*(a[6]&&a[6]!=dom?.02:1)*Z.b*(1+s[4]/100)*cm*skillScale(c,skill,O,dom,P);
   if(elementHits&&power>0)raw/=power;
   else raw*=sfElemMul(rule?.attackElement??at[i],O.boss);
   if(O.cp)cap=Math.min(cap,1e7);
@@ -1702,7 +1725,12 @@ const atkProfile=(()=>{
 const atkKey=(id,ideal)=>(ideal?'max:':'own:')+id;
 function withStats(c,ideal){
  const q=atkProfile[atkKey(c.id,ideal)];
- return !c.draft&&Number.isSafeInteger(q)&&q>0&&q<=999999?{...c,q,customAtk:true}:c;
+ const custom=!c.draft&&Number.isSafeInteger(q)&&q>0&&q<=999999;
+ // Lv99/Soul99 Gefion is already at the observed cap. Never extrapolate
+ // Poseidon's Soul10 panel to an ideal build.
+ const panel=c.id==='5695'?1125:c.id==='5522'&&!ideal&&c.lv===99?748:0;
+ if(panel)return {...c,q:custom?q:panel,customAtk:custom,panelAtk:true};
+ return custom?{...c,q,customAtk:true}:c;
 }
 function saveTeamStats(btn){
  if(AQ.run)return;
@@ -1982,7 +2010,7 @@ function teamEvidence(r){
   const data=skillChecks[c.id]?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:skillChecks[c.id]+' 官方文字只確認上述條件，未確認的基礎倍率不計入。'}:c.draft&&preview?{sources:[preview.source,preview.rateSource].filter(Boolean),note:preview.gap}:c.supportNote?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:c.supportNote}:c.checkedSkills||DB.AU[c.id]?.checkedSkills;
   const links=(data?.sources||[]).filter(url=>/^https:\/\//.test(url)).map((url,k)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">來源 '+(k+1)+'</a>');
   const level=LVD[c.row]||roster.levels[c.row];
-  const stats=c.draft?'':`<label> · ${c.customAtk?'自訂':'圖鑑'} ATK ${c.q}<br><input type="number" min="1" max="999999" step="1" data-form-atk="${esc(c.id)}" value="${c.customAtk?c.q:''}" placeholder="留空使用圖鑑"></label>`;
+  const stats=c.draft?'':`<label> · ${c.customAtk?'自訂':c.panelAtk?'實測面板':'圖鑑'} ATK ${c.q}<br><input type="number" min="1" max="999999" step="1" data-form-atk="${esc(c.id)}" value="${c.customAtk?c.q:''}" placeholder="留空使用${c.panelAtk?'面板':'圖鑑'}"></label>`;
   return '<p><b>'+esc(N(c.id))+'</b> · '+((AQ.all||AQ.ownedMax)?'理想條件':level?'紀錄 Lv'+level:'等級未記錄，暫按 Lv99')+stats+'<br>'+(links.join(' · ')||(c._cc?'自訂數值，請核對技能觸發與上限':/^\d+$/.test(c.id)?'<a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">官方圖鑑</a> · 倍率來源待補':'技能來源欄待補'))+(data?.note?'<br>'+esc(data.note):'')+'</p>'+auditDetails(c.id)
  });
  return clearNote(r)+'<details class="box"><summary>養成與技能資料來源</summary><p>可輸入'+(AQ.all||AQ.ownedMax?'滿養成':'目前持有')+'的角色基礎 ATK，排除武器、隊友與戰鬥被動。依型態儲存在本機，兩種養成分開。自訂時停用特定隊伍的開場實測套值。</p>'+rows.join('')+'<button class="ch" onclick="saveTeamStats(this)">儲存攻擊力並重新配隊</button><p class="sub">等級用於門檻。未另推算魂、覺醒、Grade 與究極珠加成。</p></details>'
@@ -2401,6 +2429,7 @@ function auditDetails(id){
    const [,url,v,x,mp,next]=sourcedBoost[id];
    txt+=' · '+(next?'下一擊':'每次')+'強化 ×'+v+(x?' + 餘珠 ×'+x:'')+(mp?' + MP ×'+mp:'')+' · '+link('https://altema.jp/elesto/chara/'+url,'Altema');
   }
+  if(String(id)==='5695'&&k===2)txt='限定實測條件計分 · '+dummyNotes[5695];
   if(id==='2901'&&k===0)txt+=' · 單擊實測約 +52%（4383.33、7269，對照 2884）';
   return '<li>技 '+(k+1)+' '+link('https://elementalstory.com/actionskill_'+sid+'/',name)+' · '+txt+(tags?'<br>'+auditTags(tags):'')+'</li>';
  }).join('');
@@ -2413,7 +2442,7 @@ function auditWarning(T){
   if(e[3].some(([g])=>g===0||g>3))missing.push('被動或連結');
   return missing.length?[esc(N(c.id))+' '+missing.join('、')]:[];
  });
- return gaps.length?'<p class="sub">隊內待查項目（含未發動技能） · '+gaps.join('／')+'。缺少的倍率不計分，實際傷害未知。</p>':'';
+ return gaps.length?'<p class="sub">隊內待查項目（含未發動技能） · '+gaps.join('／')+'。只計已知效果與符合條件的實測擬合。</p>':'';
 }
 
 const AQ={noMpRound:1,combo:85,leaderCount:0,mpOpeningCap:0,mpGrowth:0,mpNet:0,mpCeil:0,mpRound:1,sfHP:0,joint:1,pieces:5,fullHP:0,extraPieces:0,multiPieces:0,firePieces:0,burnOrBind:0,bindCleared:0,enemySex:0,openDoor:0,fireBoard:0,lightBoard:0,woodBoard:0,waterBoard:0,pt545:0,mp:0,mpStage:0,a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),rt:0,bc:new Set(),pin:[],out:[],res:null,run:0,msg:'',m:0,aid:null,all:0,ownedMax:0,pure:0,lv:0,mix:0,sfMode:0,sfWave:0,sfPen:0,sfPref:0,sfStage:0};
@@ -2804,7 +2833,7 @@ function* farmSteps(extraUnit){
   const aoe=mains.filter(c=>SF[c.id]?.tgt==='all'||CombatRules.m[c.id]?.aoe?.some(k=>autoTap(c).includes(k)));
   if(aoe.length&&!O.pin.length)mains=aoe;
  }else{
-  const reviewed=L.filter(c=>elemOk(c)&&(c.checkedSkills||c._cc||c.t.some(t=>t&&t[0]>0))&&c.t.some(Boolean));
+  const reviewed=L.filter(c=>elemOk(c)&&(c.checkedSkills||c._cc||c.t.some(t=>t&&t[0]>0)||gefionFit(c,2,O,c.a,c.h[2]))&&c.t.some(Boolean));
   mains=L.filter(c=>elemOk(c)&&(sfHas(c.id,'tap')||sfHas(c.id,'atk')||sfHas(c.id,'penSkill')||c.sc>=90||c._cc&&c.t.some(Boolean)));
   const canPen=c=>O.sfPen!==1||has4870||sfHas(c.id,'penOpen')||sfHas(c.id,'penSkill')||canPenW(c);
   mains=mains.filter(canPen);
@@ -3145,7 +3174,7 @@ function sfDmg(r){
    if(A.sneak)a=[1/3,A.h,0,0,0,9.99,0];
    if(!A.a&&!A.sneak)continue;
    const levelFactor=levelDamageFactor(c,O);
-   const power=A.sneak?a[0]:skillPower(c,A.k,O,boss,fixedCombo,dom)*(c.id==='1513'&&T.some(t=>N(t.id)==='ヘラ')?2:1);
+   const power=A.sneak?a[0]:skillPower(c,A.k,O,boss,fixedCombo,dom,A.src==='開場'||A.tap?null:P)*(c.id==='1513'&&T.some(t=>N(t.id)==='ヘラ')?2:1);
    const flat=(A.flat||0)+fixedAgainst(c,A.k,boss);
    if(power<=0&&!(tap?.i===A.i&&A.k===2)){
     const fixed=flat*levelFactor;
@@ -3167,7 +3196,7 @@ function sfDmg(r){
    const WM=wMulOf(A,firstAtk);
    const measured=tap?.i===A.i&&A.k===2;
    if(measured)boost=tap.boost;
-   const base=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*power*normalSkillAura(T,c,A.k,at[A.i])*(a[6]&&a[6]!=dom?.02:1)*boost*(1+(s[4]+kill-(A.sneak?Z.skill:0))/100)*cm*1.5*WM.m*firstAttack;
+   const base=(c.q+s[9])*Math.max(.01,1+s[10]/100)*Z.x*(mu?1+s[6]/100:1)*power*normalSkillAura(T,c,A.k,at[A.i])*(a[6]&&a[6]!=dom?.02:1)*boost*(1+(s[4]+kill-(A.sneak?Z.skill:0))/100)*cm*skillScale(c,A.k,O,dom,P)*WM.m*firstAttack;
    const cap=(a[5]+s[3])*1e8*(1+s[2]/100)*cm;
    const hits=elementHits?elementHits.map(([el,partPower])=>({el,partPower})):[{el:rule?.attackElement??c.a}];
    if(!elementHits&&!measured){if(A.add)hits.push({el:A.add,extra:1});else if(luna)hits.push({el:2,extra:1});}
@@ -3215,12 +3244,15 @@ function sfDmg(r){
    c.tev=e.tot;c.extra=extra;c.exParts=exParts;c.total=e.tot+extra;c.capped=!!e.best?.capped||opening.some(p=>p.hits.some(h=>h.hc));
   });
  }
- return{cells,mode,W:[...W],turnW:[...turnW],luna,P,nAtk:atks.length,fd,appearance};
+ return{cells,mode,dom,W:[...W],turnW:[...turnW],luna,P,nAtk:atks.length,fd,appearance};
 }
 function forecastNote(r,o){
- const caveat=auditWarning(r.T);
+ const caveat=auditWarning(r.T)+dummyEvidence(r.T);
+ const unit=r.T.find(c=>c.id==='5695'),P=r.P;
+ const fit=unit&&P&&r.e?.fd?.[r.T.indexOf(unit)]?.includes(2)&&gefionFit(unit,2,o,r.e.dom,P);
+ const note=unit?'<p class="sub">ゲフィオン技 3 · '+(fit?'無 MP 共 '+spentPieces(o,P,2,2)+' 水珠，實測擬合 ×'+fit.toFixed(1):'未套用木樁擬合，需發動技 3 且無 MP 共 39～48 水珠')+'</p>':'';
  const combo=o.combo??85,mp=o.mp===1?o.multiPieces||0:0;
- return '<p class="sub">比較用試算 · 基礎 '+combo+' 連擊 · 出手 MP '+mp+' · 額外同色珠 '+(o.extraPieces||0)+'。僅估已建模部分，未確認的倍率與消珠成長不另加成。實測開場傷害另列，不能保證秒殺。</p>'+caveat;
+ return '<p class="sub">比較用試算 · 基礎 '+combo+' 連擊 · 出手 MP '+mp+' · 額外同色珠 '+(o.extraPieces||0)+'。僅估已建模部分，未確認的倍率與消珠成長不另加成。實測開場傷害另列，不能保證秒殺。</p>'+note+caveat;
 }
 function sfDmgHtml(r){
  let D;try{D=sfDmg(r)}catch(err){return '<p class="sub">預估傷害暫時算不出來。</p>'}
@@ -3240,7 +3272,7 @@ function sfDmgHtml(r){
  const rows=D.cells.map(c=>'<div class="dl"><b>對'+AT[c.boss]+'</b>：'+(c.mainDamage&&!c.parts.some(p=>p.flat)?c.mainDamage.map((d,i)=>d?esc(N(r.T[i].id))+' '+sfFmt(d)+(i===c.mainHit?.[0]?'（主要技 '+(c.mainHit[1]+1)+'，'+c.mainHit[2]+' 下，強化 ×'+sfX(c.mainHit[3])+'，增幅 ×'+sfX(c.mainHit[4])+'）':''):'').filter(Boolean).join(' ／ '):c.parts.length?c.parts.map(p=>{const label=esc(p.name)+' '+p.skill+'（'+p.src+'）';if(p.flat&&!p.hits.length)return label+'＝固定傷害 '+sfX(p.flat);return label+(p.calibrated?'以美東美織碰珠實測單段估算，含會心狀態':'＝攻擊 '+sfX(p.atk)+' × 倍率 '+sfX(p.mult)+' × 強化 '+sfX(p.boost)+(p.wm&&p.wm!==1?' × 武器 '+sfX(p.wm):'')+' × 增幅 '+sfX(p.amp)+' × 會心')+'，'+p.h+' 下'+(p.ex>1?' × EX '+sfX(p.ex):'')+'；'+p.hits.map(h=>(h.extra?'追加':'')+AT[h.el]+'屬性'+(h.mult!=null?' ×'+sfX(h.mult):'')+(h.em==2?'（剋制 ×2）':h.em==.5?'（減半 ×0.5）':'')+' '+sfFmt(h.d)+(h.hc?' 觸頂':'')).join('＋')+(p.flat?'（含固定追加 '+sfX(p.flat)+'）':'')+(p.wtags&&p.wtags.length?'［武器：'+p.wtags.map(esc).join('、')+'］':'')}).join('　／　'):'這隊在這個打法下沒有會自動造成傷害的攻擊')+(c.chips.length?'　／　另有開場 '+c.chips.join('、')+' 割合削血（不算進上面的固定傷害）':'')+'　＝ <b>'+sfFmt(c.total)+'</b>'+(D.mode===1&&c.tev!=null?'（技能小計 '+sfFmt(c.tev)+(c.extra?' ＋ 補上 '+c.exParts.join('、'):'')+'）':'')+'</div>').join('');
  const wn=D.W.length?'開場天氣：'+D.W.map(w=>AT[w]).join('、'):'開場沒有換天氣';const weatherNote=D.turnW.length?'，進入操作前可能變為'+D.turnW.map(w=>AT[w]).join('、')+'天氣':'';
  const note='<details class="sf-dd"><summary>預估傷害怎麼算（'+(D.mode===0?sfLabel(r)+'，不含排珠或操作結束效果':'1 回合快攻：開場自動效果＋操作開始自動技＋排出的技能，基礎 '+(r.O.combo??85)+' 連擊')+'）</summary><div class="dl0">'+rows+'<div class="sub">'+wn+weatherNote+'。屬性倍率沿用本檔公式：火→木→水→火，剋制 ×2、被剋 ×0.5；光與闇互相剋制 ×2。'+(D.luna?'真夏のルナ 技1 讓全隊攻擊追加水屬性，追加的水屬性一擊以同一招的傷害另計，並各自套水屬性的剋制。':'')+'指定木隊對水開場採實測校準，其他組合按技能估算。假設滿等／覺醒有效／0防或貫通生效，實戰受敵方防禦・減傷・上限影響。武器本身的攻擊力與追加攻擊、能力卡、連結沒有算進去（與本檔自動配隊公式一致）；已計入可確認的武器被動。無 MP 且勾選自訂時才套用 バイソクン（545）自身技能1威力 1.5 倍（PT 需自訂 10pt，加オート加速 10pt 合計 20pt，上限 25pt；クエスト限定）、ヴァンデミエール（472）技能1（持有 III 為 1.5 倍）、ロンゴミアント（627）第一擊（持有 III 為 1.2 倍）、バビロニアの栄光（480）木屬味方傷害 +2%（持有 I）。0 回合不會裝只在轉珠後作用的變珠／マルチ珠武器，沒有合適武器的格子顯示「自由武器格」。</div></div></details>';
- return '<div class="sf-dh">理論粗估（'+sfLabel(r)+'，對單一敵人）</div>'+strip+(D.mode===1?forecastNote(r,r.O):auditWarning(r.T))+share+appearanceNote(D.appearance,false)+percentDamageNote(r.T,D.fd)+verifiedEffectsNote(r.T,D.fd)+(D.mode===1?verifiedRosterNotes(r.T,D.P):'')+note;
+ return '<div class="sf-dh">理論粗估（'+sfLabel(r)+'，對單一敵人）</div>'+strip+(D.mode===1?forecastNote({...r,P:D.P,e:{dom:D.dom,fd:D.fd}},r.O):auditWarning(r.T)+dummyEvidence(r.T))+share+appearanceNote(D.appearance,false)+percentDamageNote(r.T,D.fd)+verifiedEffectsNote(r.T,D.fd)+(D.mode===1?verifiedRosterNotes(r.T,D.P):'')+note;
 }
 const FM_SRC={'4021':'Altema 實測倍率（altema.jp/elesto/chara/3379）','4022':'Altema 實測倍率（altema.jp/elesto/chara/3379）','5398':'公式 Wiki 數值；技能倍率未標採推估','1869':'Altema 實測倍率（altema.jp/elesto/chara/1229）','5162':'Altema 實測技1/2（altema.jp/elesto/chara/1229）；技3 推估','2829':'Altema 實測技1/2（altema.jp/elesto/chara/1594）','3506':'Altema 實測技1（altema.jp/elesto/chara/1355）'};
 function fmHtml(c){const proof=rosterSkillDetails(c);if(c.draft||c.normalEvidence)return proof;const ch=CM[c.id];if(!ch||ch.i.length<=1)return proof;const pen=c.c&&((c.c[0]|c.c[1]|c.c[2]|c.c[3])&1);const maxCap=Math.max(0,...(c.t||[]).map(x=>x?x[5]||0:0));const st='ATK '+c.q+(pen?'・貫通':'')+(maxCap>10?'・上限'+maxCap+'億':'')+(c._fb?'（沿用同系數值）':'');return '<div class="fm-sw" role="group" aria-label="'+esc(N(c.id))+' 型態切換">'+ch.i.map(fid=>{const on=String(fid)===String(c.id);return '<button class="fm-b'+(on?' on':'')+'" data-fm="'+ch.b+','+fid+'" aria-pressed="'+on+'">'+esc(formLbl(ch,fid))+'</button>'}).join('')+'</div><div class="fm-st" title="'+esc(FM_SRC[c.id]||(c.checkedSkills?'已核對倍率來源':'公式 Wiki 數值／未標倍率採本檔推估'))+'">'+esc(st)+'</div>'+proof}
