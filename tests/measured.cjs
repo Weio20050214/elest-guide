@@ -17,6 +17,26 @@ vm.runInContext(`(async()=>{
  const L=growthPool(O),unit=id=>L.find(c=>c.id===String(id));
  const g=unit(5695),p=g.h[2],m=unit(5985),ka=unit(5987),po=unit(5522);
  const speed=(T,opt,P)=>sfDmg({T,O:opt,as:T.map(()=>null),ws:T.map(()=>[]),probe:true,pattern:P}).cells.find(x=>x.boss===opt.boss);
+ // Corinna is stored under the catalogue's temporary ID. No writes to inventory.
+ const row=CM.c1;
+ const current=poolEntry(row,'c1',false),max=poolEntry(row,'c1',true);
+ check(current.p===5&&current.lv===1&&current.q===438&&!current.awakened,'current panel');
+ check(max.w===2&&max.g===1&&max.awakened&&max.lv===99,'ideal unlocks');
+ check(autoTap(current).length===0&&autoTap(max)[0]===0,'automatic S1 timing');
+ check(current.h.join()==='001020,0010203040,1001112131415112','shapes');
+ for(const [profile,soul] of [[current,120],[max,500]]){
+  check(!profile.t.some(Boolean),'no guessed damage');
+  for(const mp of [1,2]){
+   const fire=unit(744),o={...O,a:1,mp,boss:1,extraPieces:0},pat=fire.h[0];
+   const e=tev([profile,fire],pat,o);
+   near(e.dm[0],0); near(e.best.Z.s[9]-tev([fire],pat,o).best.Z.s[9],soul);
+   near(tev([g,m,profile],p,{...O,mp}).tot,tev([g,m],p,{...O,mp}).tot);
+   check((e.bits&8)!==0,'seal immunity');
+   check(memberBits(profile,[2],o)&1,'piercing');
+   near(speed([profile],{...o,sfMode:0},null).total,0);
+   near(speed([profile,fire],o,pat).total,e.tot);
+  }
+ }
  for(const [water,combo,actual] of [[39,5,313875],[45,9,362475],[48,10,386775]]){
   const o={...O,combo,extraPieces:water-9};
   near(1125*1.5*6*(7+.8*(water-9)),actual);

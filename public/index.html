@@ -443,6 +443,28 @@ function mpTranslation(zh,ja){
 }
 for(const c of DB.CH)for(const [,skills,abilities] of c.sk||[])for(const x of [...(skills||[]),...(abilities||[])])if(Array.isArray(x))x[1]=mpTranslation(x[1],x[2]);
 for(const x of DB.SUP)if(x.z)x.z=mpTranslation(x.z,x.j);
+// Manual supplement for the existing temporary catalogue ID. Never create
+// a second entry or override a future official model or any ownership flag.
+const corinnaSource='https://note.com/elest_altema/n/n65a000bf90b4';
+const corinnaPanel=CM.c1&&N('c1')==='コリンナ'&&!DB.AU.c1;
+const corinnaSoul={7:100,10:120,15:150,20:200,30:230,40:250,50:270,60:300,70:350,80:370,90:400,99:500};
+if(corinnaPanel){
+ const c=CM.c1;
+ c.sp=5;c.x=2;c.tg=['封技'];
+ c.xr=[["コリンナ","アルテマ","關卡 90／競技場 100／グラバト 90","既有攻略評分",c.q.l[0]]];
+ c.s=['火隊封印無效，技 1 設置沉默核心','技 2、3 全體貫通，技 3 可再連鎖',...c.s.slice(1)];
+ c.q={...c.q,t:'大感謝祭特別召喚。檔期請以遊戲內公告為準。',l:[corinnaSource,...c.q.l]};
+ c.sk=[['c1',[
+  ['カースド・スマイル','橫排 3 珠。全體火攻，放置 1 個沉默核心，最多 2 個。操作結束後清除非火珠並再連鎖。','敵全体に火属性攻撃、サイレントコアを1個設置する（最大2つ）、ピース操作終了後、火以外のピースを全て消し去り、再コンボする'],
+  ['デビルズ・スマイル','橫排 5 珠。全體火屬貫通。僅競技場讓敵我部分能力和輔助效果經過 1 回合。','敵全体に貫通効果を持った超強力な火属性攻撃、アリーナ時、敵味方全体の一部のアビリティや補助効果のターンを1ターン経過させる'],
+  ['ヘルズ・スマイル','橫排 6 珠，左起第 2 格上下各 1 珠。全體火屬貫通。競技場推進 3 回合，操作結束後清除非火珠並再連鎖。','敵全体に貫通効果を持った超強力な火属性攻撃、アリーナ時、敵味方全体の一部のアビリティや補助効果のターンを3ターン経過させる、ピース操作終了後、火以外のピースを全て消し去り、再コンボする']
+ ],[
+  ['笑いの絶えない世界へ','開戰賦予火隊封印無效。競技場前 2 回合封鎖正面敵人的武器技，可疊加。全隊 HP、攻擊 +100%，關卡效果降低，降幅待查。','バトル開始時、火属性の味方全員に「封印無効」「アリーナ時、バトル開始から2ターンの間、正面の敵の武器スキルを発動不可状態にする（重複あり）」を付与する、さらに味方全員のHPと攻撃力が100%アップ（クエスト時、効果減少）'],
+  ['笑顔の根底','覺醒後敵出現、操作開始、回合結束自動發動技 1。可雙持，同屬武器無視裝備條件。技 3 可觸發已充能的武器。此能力不會被敵方變更。','敵出現時とピース操作開始時とターン終了時に「カースド・スマイル」を発動する、武器を2本まで装備可能（自身と同じ属性の武器なら装備条件を無視）、スキル3を揃えた時も、装備していてチャージ済みの武器スキルが発動する、このアビリティは敵に変更されない'],
+  ['剥がれない笑顔','EX 僅競技場。前 7 回合自身免傷，防止一般氣絕，使對方魂能力無效，符合形狀的技能全部發動。','アリーナ時、バトル開始から7ターンの間、自身へのダメージを無効にする、さらに気絶しない（味方のみが対象となる効果を除く）、相手パーティのソウルアビリティを無効にする、スキル形状を揃えたスキルをすべて発動できる'],
+  ['火属性HP＆攻撃力','火隊 HP 與攻擊固定加成。'+Object.entries(corinnaSoul).map(([n,v])=>'魂 '+n+' ＋'+v).join('、')+'。','火属性HP＆攻撃力+120（ソウル10）']
+ ]]];
+}
 const inventory=DB.CH.slice(),rosterById={...CM};
 function rosterIcon(i){
  const v=roster.catalog[i]?.[4];
@@ -1486,6 +1508,7 @@ function verifiedRosterNotes(T,pattern){
  return notes.length?'<div class="sub">'+notes.join('')+'</div>':'';
 }
 function rosterSkillDetails(c){
+ if(c.id==='c1'&&corinnaPanel)return '<div class="sub">'+esc(c.supportNote)+'</div>';
  const preview=DB.verifiedPreviews?.[c.id];
  if(!preview)return c.draft?'<div class="sub">技能與倍率待查，這格未計分</div>':'';
  const title=c.draft?'已查證的技能 · 傷害未計分':'技能效果與倍率來源';
@@ -1701,7 +1724,18 @@ function combatUnit(i,u){
  if(r.ban){t.k=u.k.slice();t.t=u.t.slice();for(const j of r.ban){t.k[j]=[];t.t[j]=0;t.c[j+1]=0}}
  return t
 }
-const hasCombatModel=id=>DB.AU[id]?.h?.length===3;
+function corinnaUnit(ideal){
+ const soul=ideal?99:10,bonus=corinnaSoul[soul];
+ // Only the fire soul passive is numerically known in quests. Zero attack
+ // entries prevent phantom damage, EX and consumption of limited hit buffs.
+ return {a:1,p:5,lv:ideal?99:(LVD.c1||1),q:ideal?0:438,h:['001020','0010203040','1001112131415112'],
+  t:[0,0,0],k:[[],[],[]],b:[['s',9,bonus,'a1',0]],c:[1<<BIT.sil,0,1<<BIT.pen,1<<BIT.pen],
+  f:0,w:ideal?2:1,g:ideal?1:0,partial:true,awakened:!!ideal,
+  supportNote:'コリンナ · 魂 '+soul+'，火屬攻擊 +'+bonus+'，火隊封印無效。'+
+   (ideal?'覺醒雙武器。敵出現、操作開始與回合結束自動技 1。':'面板未解放覺醒與 EX。')+
+   '三技傷害、關卡降幅與武器充能待查。競技場限定效果未計入關卡。'};
+}
+const hasCombatModel=id=>DB.AU[id]?.h?.length===3||id==='c1'&&!!corinnaPanel;
 function canDraftForm(c,id){
  if(!c||['5833','k5081'].includes(String(id)))return false;
  const skills=c.sk?.find(row=>String(row[0])===id)?.[1];
@@ -1709,6 +1743,7 @@ function canDraftForm(c,id){
 }
 function poolEntry(c,fid,all,allowDraft=false){
  const id=String(fid),level=all?120:lvOf(c.b);
+ if(id==='c1'&&corinnaPanel)return {id,row:c.b,sc:c.f[0][2],...corinnaUnit(all)};
  if(hasCombatModel(id))return {id,row:c.b,lv:level,sc:(c.f.find(f=>String(f[0])===id)||c.f[0])[2],...combatUnit(id,DB.AU[id])};
  if(!allowDraft||!canDraftForm(c,id))return null;
  return {id,row:c.b,lv:level,sc:0,a:+c.a,p:+c.sp,q:0,h:['','',''],t:[0,0,0],k:[[],[],[]],b:[],c:[0,0,0,0],w:0,g:0,f:0,draft:true};
@@ -1724,6 +1759,7 @@ const atkProfile=(()=>{
 })();
 const atkKey=(id,ideal)=>(ideal?'max:':'own:')+id;
 function withStats(c,ideal){
+ if(c.id==='c1'&&corinnaPanel&&ideal&&!c.awakened)c={...c,...corinnaUnit(true)};
  const q=atkProfile[atkKey(c.id,ideal)];
  const custom=!c.draft&&Number.isSafeInteger(q)&&q>0&&q<=999999;
  // Lv99/Soul99 Gefion is already at the observed cap. Never extrapolate
@@ -1747,7 +1783,7 @@ function saveTeamStats(btn){
 }
 function growthPool(O){
  const units=pool(O.all,O.pin).map(c=>withStats(c,O.all||O.ownedMax));
- return O.ownedMax&&!O.all?units.map(c=>({...c,lv:120})):units;
+ return O.ownedMax&&!O.all?units.map(c=>({...c,lv:c.id==='c1'&&corinnaPanel?99:120})):units;
 }
 function tops(T,O){
  const shapes=new Set(),conditional=new Set();
@@ -2007,10 +2043,10 @@ function clearNote(r){
 function teamEvidence(r){
  const rows=r.T.map(c=>{
   const preview=DB.verifiedPreviews?.[c.id];
-  const data=skillChecks[c.id]?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:skillChecks[c.id]+' 官方文字只確認上述條件，未確認的基礎倍率不計入。'}:c.draft&&preview?{sources:[preview.source,preview.rateSource].filter(Boolean),note:preview.gap}:c.supportNote?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:c.supportNote}:c.checkedSkills||DB.AU[c.id]?.checkedSkills;
+  const data=c.id==='c1'&&corinnaPanel?{sources:[corinnaSource],note:c.supportNote}:skillChecks[c.id]?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:skillChecks[c.id]+' 官方文字只確認上述條件，未確認的基礎倍率不計入。'}:c.draft&&preview?{sources:[preview.source,preview.rateSource].filter(Boolean),note:preview.gap}:c.supportNote?{sources:['https://elementalstory.com/monster_'+c.id+'/'],note:c.supportNote}:c.checkedSkills||DB.AU[c.id]?.checkedSkills;
   const links=(data?.sources||[]).filter(url=>/^https:\/\//.test(url)).map((url,k)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">來源 '+(k+1)+'</a>');
-  const level=LVD[c.row]||roster.levels[c.row];
-  const stats=c.draft?'':`<label> · ${c.customAtk?'自訂':c.panelAtk?'實測面板':'圖鑑'} ATK ${c.q}<br><input type="number" min="1" max="999999" step="1" data-form-atk="${esc(c.id)}" value="${c.customAtk?c.q:''}" placeholder="留空使用${c.panelAtk?'面板':'圖鑑'}"></label>`;
+  const level=LVD[c.row]||roster.levels[c.row]||(c.id==='c1'?c.lv:0);
+  const stats=c.draft||c.id==='c1'&&corinnaPanel?'':`<label> · ${c.customAtk?'自訂':c.panelAtk?'實測面板':'圖鑑'} ATK ${c.q}<br><input type="number" min="1" max="999999" step="1" data-form-atk="${esc(c.id)}" value="${c.customAtk?c.q:''}" placeholder="留空使用${c.panelAtk?'面板':'圖鑑'}"></label>`;
   return '<p><b>'+esc(N(c.id))+'</b> · '+((AQ.all||AQ.ownedMax)?'理想條件':level?'紀錄 Lv'+level:'等級未記錄，暫按 Lv99')+stats+'<br>'+(links.join(' · ')||(c._cc?'自訂數值，請核對技能觸發與上限':/^\d+$/.test(c.id)?'<a target="_blank" rel="noopener" href="https://elementalstory.com/monster_'+c.id+'/">官方圖鑑</a> · 倍率來源待補':'技能來源欄待補'))+(data?.note?'<br>'+esc(data.note):'')+'</p>'+auditDetails(c.id)
  });
  return clearNote(r)+'<details class="box"><summary>養成與技能資料來源</summary><p>可輸入'+(AQ.all||AQ.ownedMax?'滿養成':'目前持有')+'的角色基礎 ATK，排除武器、隊友與戰鬥被動。依型態儲存在本機，兩種養成分開。自訂時停用特定隊伍的開場實測套值。</p>'+rows.join('')+'<button class="ch" onclick="saveTeamStats(this)">儲存攻擊力並重新配隊</button><p class="sub">等級用於門檻。未另推算魂、覺醒、Grade 與究極珠加成。</p></details>'
@@ -2406,6 +2442,7 @@ if(DB.AU[3328]?.t[2]?.[0]===6){
 const auditLabels='MP 連擊 操作開始 操作結束 開場或敵出現 回合結束 競技場 貫通 上限 連擊攻擊 追加發動 強化 受傷量 會心 回復 氣絕 天候 消珠 固定傷害 再連擊 機率 下回合 EX追擊 HP條件'.split(' ');
 const auditTags=bits=>auditLabels.filter((s,k)=>bits&(1<<k)).join('、');
 function auditDetails(id){
+ if(id==='c1'&&corinnaPanel)return '<div class="box"><b>遊戲面板 · 2026/12/30</b><p>火 ★6 女性 ゴッド。Lv1／99、魂10，HP 675＋136、ATK 308＋130。覺醒與 EX 未解放。技 1～3 倍率待實測，僅計火隊已知支援。暫用編號 c1。</p><a href="'+corinnaSource+'" target="_blank" rel="noopener">Altema 攻略與技能對照</a></div>';
  const entry=audit.f[id],u=DB.AU[id];
  if(!entry)return '<p class="sub">此型態缺官方對照，基礎倍率待查。</p>';
  const [slots,rates,flags,blocked]=entry;
@@ -2437,6 +2474,7 @@ function auditDetails(id){
 }
 function auditWarning(T){
  const gaps=T.flatMap(c=>{
+  if(c.id==='c1'&&corinnaPanel)return ['コリンナ 技 1～3 直接傷害與關卡強化率'];
   const e=audit.f[c.id];if(!e)return [esc(N(c.id))+' 缺對照'];
   const missing=e[0].flatMap((sid,k)=>sid&&((c.t?.[k]&&c.t[k][0]==null)||e[3].some(([g])=>g===k+1)||(!e[1][k]&&audit.s[sid][2]&&!c.t?.[k]))?['技'+(k+1)]:[]);
   if(e[3].some(([g])=>g===0||g>3))missing.push('被動或連結');
@@ -3042,7 +3080,7 @@ const SF_OPEN={
 const SF_OPENK={'4021':[0],'4022':[0],'5398':[0],'3454':[0],'5837':[0],'5174':[0],'5184':[0],'4053':[0],'5920':[1],'4353':[0],'5984':[0],'5385':[0]};
 const SF_CHIP={'5725':{pct:70,not:2},'3198':{pct:10,not:4},'4121':{pct:10,not:4},'2644':{pct:10,dbl:1},'2558':{pct:20,vs:3},'3380':{pct:10,dbl:4}};
 function sfAssistOps(j,c,dom,O={}){return Aid46.get(j,c,dom,O)?.ops||[]}
-const autoTap=c=>c._cc?c.o||[]:CombatRules.m[c.id]?.tap||[]
+const autoTap=c=>c.id==='c1'&&corinnaPanel&&c.awakened?[0]:c._cc?c.o||[]:CombatRules.m[c.id]?.tap||[]
 const tapAttack=c=>autoTap(c).some(k=>c.t[k])
 for(const [id,rule] of Object.entries(CombatRules.m)){
  const u=DB.AU[id];if(!u||!rule.open)continue
@@ -3061,6 +3099,7 @@ function timingHtml(r){
  const appear=[],tap=[]
  for(const c of r.T){
   if(CombatRules.m[c.id]?.next)appear.push(esc(N(c.id))+' 下次攻擊 +'+CombatRules.m[c.id].next*100+'%')
+  if(c.id==='c1'&&corinnaPanel&&c.awakened&&!r.O.before)appear.push(line(c,0)+'（敵出現，傷害待查）')
   for(const k of SF_OPENK[c.id]||[])appear.push(line(c,k))
   if(c.appearanceSupport!=null)appear.push(line(c,c.appearanceSupport))
   if(c.appearanceFixed!=null)appear.push(line(c,c.appearanceFixed))

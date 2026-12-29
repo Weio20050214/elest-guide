@@ -28,8 +28,8 @@ vm.runInContext(`(async()=>{
   if(!c||!teamMatches(searchableForms(all),id).includes('data-team-pin'))throw Error('not searchable '+id);
   const t=gen(c.a,list,o).next().value;
   const r=equip(t,tops(t,o)[0],o);
-  if(!Number.isFinite(r.e.tot)||!comparisonText(r,r).includes(c.draft?'缺少':r.e.tot?'0.0%':'未固定時'))throw Error('compare '+id);
-  if(id==='c1'&&rOk(c,{rx:[4]}))throw Error('unknown species');
+  if(!Number.isFinite(r.e.tot)||!comparisonText(r,r).includes(c.draft||c.supportNote?'缺少':r.e.tot?'0.0%':'未固定時'))throw Error('compare '+id);
+  if(id==='c1'&&(!rOk(c,{rx:[4]})||rOk(c,{rx:[5]})||c.p!==5))throw Error('Corinna is God');
  }
  for(const id of ['4296','2002','3322']){
   Object.assign(AQ,{a:0,m:2,pin:[id],aid:null,sfMode:0});
