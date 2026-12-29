@@ -1,4 +1,4 @@
-/* Elest Custom Card Creator v1 — ✨ 新增／編輯自訂角色・輔助・武器
+/* Elest Custom Card Creator v1 — 新增／編輯自訂角色・輔助・武器
  * - 手動表單 + Gemini 詳細頁截圖自動建卡（使用使用者自己的免費 Key：localStorage.elest_gemini_key）
  * - 儲存於 localStorage.elest_custom_cards，登入 Google 後同步到 /users/{uid}/private/custom_cards
  * - 合併進 DB.CH / DB.SUP / DB.WE / DB.AU / DB.AW / DB.AS / DB.NM，讓搜尋、清單、持有清單、自動配隊、速刷都能使用
@@ -17,7 +17,7 @@
   const SP_ = typeof SP !== "undefined" ? SP : { 1: "ビースト", 2: "スピリット", 3: "ドラゴン", 4: "デビル", 5: "ゴッド", 6: "ヒューマン", 7: "マシン", 9: "巨人" };
   const SX_ = typeof SX !== "undefined" ? SX : { 0: "無性別", 1: "男性", 2: "女性", 3: "不明" };
   const RK_ = typeof RK !== "undefined" ? RK : ["I", "II", "III", "IV", "V"];
-  const ELEM_COLOR = { 1: "#c8452f", 2: "#2f6fc8", 3: "#3f8f3a", 4: "#d2a21c", 5: "#6d3f9c", 9: "#7a6a58" };
+  const ELEM_COLOR = { 1: "var(--fire)", 2: "var(--water)", 3: "var(--wood)", 4: "var(--light)", 5: "var(--dark)", 9: "var(--none)" };
   const KIND_LBL = { character: "角色", assist: "輔助", weapon: "武器" };
 
   const esc_ = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -113,7 +113,7 @@
       i: [id], b: id, a: +c.element || 9, sp: String(c.species || "6"), r: +c.rarity || 6,
       f: [[id, nm + searchAlias(c), 0, 1, 0]],
       au: c.opening || c.tap ? 2 : 1, tg: ["自訂"],
-      q: { k: "unk", t: "✨ 自訂新卡（你自己新增的" + (c.form && c.form !== "一般" ? "・" + c.form : "") + "）" + (stats.length ? "　" + stats.join("・") : "") + (c.note ? "　" + c.note : ""), l: [], c: 1 },
+      q: { k: "unk", t: "自訂新卡（你自己新增的" + (c.form && c.form !== "一般" ? "・" + c.form : "") + "）" + (stats.length ? "　" + stats.join("・") : "") + (c.note ? "　" + c.note : ""), l: [], c: 1 },
       s, ev: [], x: c.gender === "" || c.gender == null ? 3 : +c.gender,
       _cc: 1,
     };
@@ -155,7 +155,7 @@
     if (anyOpen) bits.push("敵出現時自動攻擊");
     if (anyTap) bits.push("ピース操作開始時自動技");
     if (anyPen) bits.push("貫通");
-    return { role, tgt: tgt === "one" ? "one" : "all", unlock: 0, desc: "✨ 自訂新卡：" + bits.join("・") + (tgt === "one" ? "（單體）" : "（全體）") };
+    return { role, tgt: tgt === "one" ? "one" : "all", unlock: 0, desc: "自訂新卡：" + bits.join("・") + (tgt === "one" ? "（單體）" : "（全體）") };
   }
 
   function buildSup(c) {
@@ -163,8 +163,8 @@
     return {
       i: id, n: dispName(c) + searchAlias(c), a: +c.element || 0, r: +c.rarity || 6, t: Math.max(1, Math.min(5, +c.assistTier || 1)),
       z: c.assistText || c.abilities || (c.skills || []).map((s) => s.desc).filter(Boolean).join("、") || "（自訂輔助，未填能力）",
-      j: c.assistJp || "", an: c.assistName || "自訂輔助", e: ["✨ 自訂新卡"],
-      q: { k: "unk", t: "✨ 自訂新卡（你自己新增的輔助）" + (c.note ? "　" + c.note : ""), l: [], c: 1 },
+      j: c.assistJp || "", an: c.assistName || "自訂輔助", e: ["自訂新卡"],
+      q: { k: "unk", t: "自訂新卡（你自己新增的輔助）" + (c.note ? "　" + c.note : ""), l: [], c: 1 },
       o: 0, u: 0, k: 0, _cc: 1,
     };
   }
@@ -174,13 +174,13 @@
     const skTxt = c.weaponSkill || (c.skills || []).map((s) => s.desc).filter(Boolean).join("、") || "（未填武器技能）";
     const ab = c.weaponAbility ? [c.weaponAbility] : [];
     const pt = String(c.weaponPt || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => [x, ""]);
-    const s = ["✨ 自訂武器"];
+    const s = ["自訂武器"];
     if (c.piercing || /貫通/.test(skTxt)) s.push("貫通");
     if (pt.length) s.push("PT");
     return {
       i: id, n: (String(c.name || "").trim() || String(c.nameZh || "").trim() || "未命名") + searchAlias(c), a: +c.element || 9, r: +c.rarity || 5,
       t1: 1, t5: 1, v: [0, 0], p: pt.length ? 1 : 0, u: 0,
-      q: { k: "unk", t: "✨ 自訂新卡（你自己新增的武器）" + (c.weaponCond ? "　裝備條件：" + c.weaponCond : "") + (c.note ? "　" + c.note : ""), l: [], c: 1 },
+      q: { k: "unk", t: "自訂新卡（你自己新增的武器）" + (c.weaponCond ? "　裝備條件：" + c.weaponCond : "") + (c.note ? "　" + c.note : ""), l: [], c: 1 },
       s, sk: [[skTxt, "", ""], [c.weaponSkill5 || skTxt, "", ""]], ab: [ab, c.weaponAbility5 ? [c.weaponAbility5] : ab], pt,
       _cc: 1,
     };
@@ -534,10 +534,10 @@
     const ctx = cv.getContext("2d");
     ctx.drawImage(crop.img, 0, 0, cv.width, cv.height);
     const r = cropRect();
-    ctx.fillStyle = "rgba(0,0,0,.45)";
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg');
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.drawImage(crop.img, r.x, r.y, r.side, r.side, r.x * sc, r.y * sc, r.side * sc, r.side * sc);
-    ctx.strokeStyle = "#3fdf6a"; ctx.lineWidth = 2;
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text'); ctx.lineWidth = 2;
     ctx.strokeRect(r.x * sc, r.y * sc, r.side * sc, r.side * sc);
   }
   function makeIcon() {
@@ -618,16 +618,16 @@
     ].join("");
     ov.innerHTML = [
       '<div class="cc-md" role="dialog" aria-modal="true" aria-label="新增或編輯自訂角色與武器">',
-      '<div class="cc-hd"><h2>✨ 新增／編輯自訂角色與武器</h2><button type="button" class="cc-x" id="cc-close">關閉</button>',
-      '<div class="cc-tabs"><button type="button" class="cc-tab on" data-cctab="ai">📷 上傳詳細頁截圖 AI 自動建卡</button><button type="button" class="cc-tab" data-cctab="form">✏️ 手動新增／編輯表單</button><button type="button" class="cc-tab" data-cctab="list">📋 已新增的自訂卡片</button></div></div>',
+      '<div class="cc-hd"><h2>新增／編輯自訂角色與武器</h2><button type="button" class="cc-x" id="cc-close">關閉</button>',
+      '<div class="cc-tabs"><button type="button" class="cc-tab on" data-cctab="ai">上傳詳細頁截圖 AI 自動建卡</button><button type="button" class="cc-tab" data-cctab="form">手動新增／編輯表單</button><button type="button" class="cc-tab" data-cctab="list">已新增的自訂卡片</button></div></div>',
       '<div class="cc-body">',
       // AI pane
       '<div class="cc-pane on" id="cc-pane-ai">',
-      '<p class="cc-note">把遊戲裡「單隻角色／輔助／武器的詳細頁」截圖丟進來，Gemini 會自動讀出名稱、屬性、種族、技能、先制、貫通等資料，先填進表單讓你確認修改後再儲存。使用你在「📷 截圖辨識」裡儲存的免費 Gemini Key。</p>',
+      '<p class="cc-note">把遊戲裡「單隻角色／輔助／武器的詳細頁」截圖丟進來，Gemini 會自動讀出名稱、屬性、種族、技能、先制、貫通等資料，先填進表單讓你確認修改後再儲存。使用你在「截圖辨識」裡儲存的免費 Gemini Key。</p>',
       '<div class="cc-drop" id="cc-drop" tabindex="0"><b>拖放詳細頁截圖到這裡、點一下選圖，或按 Ctrl+V 貼上</b><div class="cc-note">手機可直接從相簿選取截圖</div><input type="file" id="cc-ai-file" accept="image/*" style="display:none"></div>',
-      '<div class="cc-row" style="margin-top:8px"><span id="cc-key-badge" class="cc-badge">檢查 Key…</span><button type="button" class="cc-btn" id="cc-open-key">🔑 設定／查看 Gemini Key（截圖辨識設定）</button></div>',
+      '<div class="cc-row" style="margin-top:8px"><span id="cc-key-badge" class="cc-badge">檢查 Key…</span><button type="button" class="cc-btn" id="cc-open-key">設定／查看 Gemini Key（截圖辨識設定）</button></div>',
       '<div id="cc-ai-prev" class="cc-row"></div>',
-      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-ai-run" disabled>✨ 用 Gemini 讀取並填入表單</button><button type="button" class="cc-btn" id="cc-ai-manual">不使用 AI，直接手動填寫</button></div>',
+      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-ai-run" disabled>用 Gemini 讀取並填入表單</button><button type="button" class="cc-btn" id="cc-ai-manual">不使用 AI，直接手動填寫</button></div>',
       '<div class="cc-msg" id="cc-ai-msg"></div>',
       "</div>",
       // form pane
@@ -677,20 +677,20 @@
       "</div></div>",
       '<div class="cc-card"><h3>頭像（選填）</h3>',
       '<div class="cc-iconbox"><div><span class="cc-prev" id="cc-icon-prev">自</span><div class="cc-note" id="cc-icon-size"></div></div>',
-      '<div style="flex:1;min-width:200px"><div class="cc-row"><button type="button" class="cc-btn" id="cc-icon-pick">🖼️ 選擇截圖裁切頭像</button><button type="button" class="cc-btn" id="cc-icon-useshot" style="display:none">使用剛才的詳細頁截圖</button><button type="button" class="cc-btn" id="cc-icon-clear">清除頭像</button><input type="file" id="cc-icon-file" accept="image/*" style="display:none"></div>',
+      '<div style="flex:1;min-width:200px"><div class="cc-row"><button type="button" class="cc-btn" id="cc-icon-pick">選擇截圖裁切頭像</button><button type="button" class="cc-btn" id="cc-icon-useshot" style="display:none">使用剛才的詳細頁截圖</button><button type="button" class="cc-btn" id="cc-icon-clear">清除頭像</button><input type="file" id="cc-icon-file" accept="image/*" style="display:none"></div>',
       '<div id="cc-crop-area" style="display:none"><div class="cc-cropwrap"><canvas id="cc-crop-cv"></canvas></div>',
       '<div class="cc-row"><label class="cc-f" style="flex:1">裁切大小<input type="range" id="cc-crop-size" min="5" max="100" value="35"></label></div>',
       '<div class="cc-note">點一下或拖曳圖片上的位置來移動綠色框，拉桿調整大小。會縮成 64×64 小圖（約 8KB 以下）。</div>',
-      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-crop-ok">✂️ 使用這個範圍當頭像</button></div></div>',
+      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-crop-ok">使用這個範圍當頭像</button></div></div>',
       "</div></div></div>",
       '<div class="cc-grid"><label class="cc-f wide">備註（選填）<input id="cc-note"></label></div>',
       '<div class="cc-row"><label class="cc-chk"><input type="checkbox" id="cc-owned" checked>儲存後直接標記為「持有」</label></div>',
-      '<div class="cc-row"><button type="button" class="cc-btn ok" id="cc-save">💾 儲存自訂卡片</button><button type="button" class="cc-btn" id="cc-reset">清空表單</button><button type="button" class="cc-btn danger" id="cc-del-edit" style="display:none">🗑️ 刪除這張</button></div>',
+      '<div class="cc-row"><button type="button" class="cc-btn ok" id="cc-save">儲存自訂卡片</button><button type="button" class="cc-btn" id="cc-reset">清空表單</button><button type="button" class="cc-btn danger" id="cc-del-edit" style="display:none">刪除這張</button></div>',
       "</div>",
       // list pane
       '<div class="cc-pane" id="cc-pane-list">',
       '<div class="cc-row"><span class="cc-sync"></span></div>',
-      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-new">＋ 新增一張</button><button type="button" class="cc-btn" id="cc-export">⬇️ 匯出 JSON</button><button type="button" class="cc-btn" id="cc-import">⬆️ 匯入 JSON</button><input type="file" id="cc-import-file" accept="application/json,.json" style="display:none"></div>',
+      '<div class="cc-row"><button type="button" class="cc-btn pri" id="cc-new">＋ 新增一張</button><button type="button" class="cc-btn" id="cc-export">匯出 JSON</button><button type="button" class="cc-btn" id="cc-import">匯入 JSON</button><input type="file" id="cc-import-file" accept="application/json,.json" style="display:none"></div>',
       '<div class="cc-msg" id="cc-list-msg"></div>',
       '<div class="cc-list" id="cc-list"></div>',
       "</div>",
@@ -846,13 +846,13 @@
     const box = $id("cc-list");
     if (!box) return;
     const L = activeCards().sort((a, b) => (+b.id) - (+a.id));
-    if (!L.length) { box.innerHTML = '<p class="cc-note">還沒有自訂卡片。可以從「📷 上傳詳細頁截圖 AI 自動建卡」或「✏️ 手動新增／編輯表單」開始。</p>'; updateSyncLabel(); return; }
+    if (!L.length) { box.innerHTML = '<p class="cc-note">還沒有自訂卡片。可以從「上傳詳細頁截圖 AI 自動建卡」或「手動新增／編輯表單」開始。</p>'; updateSyncLabel(); return; }
     box.innerHTML = L.map((c) => {
       const icon = window.__elestCustomIcon("M", c.id, dispName(c)) || "";
       const own = c.owned !== false;
       const extra = c.kind === "weapon" ? "突破 " + (RK_[(+c.weaponStage || 1) - 1] || "I") : c.kind === "character" ? (c.form || "一般") + (c.opening ? "・先制" : "") + (c.piercing ? "・貫通" : "") : "";
       return '<div class="cc-item" data-ccid="' + esc_(c.id) + '">' + icon + '<div class="cc-meta"><b>' + esc_(dispName(c)) + '</b><div class="sub"><span class="cc-badge">' + KIND_LBL[c.kind] + '</span>' + esc_(AT_[c.element] || "") + " ★" + esc_(c.rarity) + (extra ? "・" + esc_(extra) : "") + "・#" + esc_(c.id) + "・" + (own ? "持有" : "未持有") + "</div></div>" +
-        '<div class="cc-acts"><button type="button" class="cc-btn" data-ccedit="' + esc_(c.id) + '">✏️ 編輯</button><button type="button" class="cc-btn danger" data-ccdel="' + esc_(c.id) + '">🗑️ 刪除</button></div></div>';
+        '<div class="cc-acts"><button type="button" class="cc-btn" data-ccedit="' + esc_(c.id) + '">編輯</button><button type="button" class="cc-btn danger" data-ccdel="' + esc_(c.id) + '">刪除</button></div></div>';
     }).join("");
     updateSyncLabel();
   }
@@ -906,7 +906,7 @@
       const im = document.createElement("img");
       im.src = shotImg.src;
       im.alt = "詳細頁截圖預覽";
-      im.style.cssText = "max-width:220px;max-height:300px;border-radius:var(--radius);border:1px solid var(--line,#e6dbc7)";
+      im.style.cssText = "max-width:220px;max-height:300px;border-radius:var(--radius);border:1px solid var(--line)";
       // shotImg.src may be revoked; draw to canvas instead
       const cv = document.createElement("canvas");
       const sc = Math.min(1, 300 / Math.max(shotImg.naturalWidth, shotImg.naturalHeight));
@@ -915,14 +915,14 @@
       cv.style.cssText = im.style.cssText;
       prev.appendChild(cv);
       $id("cc-ai-run").disabled = false;
-      msg("cc-ai-msg", "info", "已載入截圖，按「✨ 用 Gemini 讀取並填入表單」。");
+      msg("cc-ai-msg", "info", "已載入截圖，按「用 Gemini 讀取並填入表單」。");
     } catch (e) { msg("cc-ai-msg", "err", e.message); }
   }
 
   async function runAi() {
     if (!shotImg) { msg("cc-ai-msg", "err", "請先上傳詳細頁截圖。"); return; }
     const key = getGeminiKey();
-    if (!key) { msg("cc-ai-msg", "err", "尚未設定 Gemini Key。請按「🔑 設定／查看 Gemini Key」，或改用手動填寫。"); return; }
+    if (!key) { msg("cc-ai-msg", "err", "尚未設定 Gemini Key。請按「設定／查看 Gemini Key」，或改用手動填寫。"); return; }
     const btn = $id("cc-ai-run");
     btn.disabled = true;
     msg("cc-ai-msg", "info", "Gemini 讀取中…");
@@ -940,7 +940,7 @@
       // default crop from screenshot
       setCropImage(shotImg);
       setTab("form");
-      msg("cc-form-msg", "info", "Gemini（" + model + "）已讀取截圖並填入表單。AI 可能有誤，請逐欄確認、修正後再按「💾 儲存自訂卡片」。");
+      msg("cc-form-msg", "info", "Gemini（" + model + "）已讀取截圖並填入表單。AI 可能有誤，請逐欄確認、修正後再按「儲存自訂卡片」。");
     } catch (e) {
       msg("cc-ai-msg", "err", "AI 讀取失敗：" + (e && e.message ? e.message : e) + "。可以改用手動填寫。");
     } finally { btn.disabled = !shotImg; }
@@ -1058,7 +1058,7 @@
     if (!pane || pane.querySelector(".sc-cc-link")) return;
     const div = document.createElement("div");
     div.className = "sc-cc-link";
-    div.innerHTML = '<span>找不到新角色？</span><button type="button" class="sc-btn pri" data-open-custom="ai">✨ 點此直接截圖建新卡</button><button type="button" class="sc-btn" data-open-custom="list">📋 管理自訂卡片</button>';
+    div.innerHTML = '<span>找不到新角色？</span><button type="button" class="sc-btn pri" data-open-custom="ai">點此直接截圖建新卡</button><button type="button" class="sc-btn" data-open-custom="list">管理自訂卡片</button>';
     const drop = document.getElementById("sc-drop");
     if (drop && drop.parentElement === pane) drop.insertAdjacentElement("afterend", div);
     else pane.insertBefore(div, pane.firstChild);

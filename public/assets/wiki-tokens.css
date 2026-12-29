@@ -28,9 +28,25 @@
   --wide: 1100px;
 }
 @media (max-width: 767px) { :root { --gutter: 16px } }
-/* Kept during the component migration. */
+
 :root {
-  --paper: #e6cd9e; --panel: #fff7e5; --divider: #d6b782;
-  --primary: #372518; --secondary: #6d533a; --link: #864219;
-  --raised: #f3dfb8; --header: #49311e;
+  color-scheme: dark;
+  --card: var(--surface);
+  --line: var(--border);
+  --ink: var(--text);
+  --mut: var(--text-muted);
+  --soft: var(--surface-2);
+  --acc: var(--text);
+  --deep: var(--surface);
+  --jade: var(--text);
+  --warn: var(--text);
+  --wbg: var(--surface-2);
+  --t1: var(--surface-2);
+  --t2: var(--surface-2);
+  --t3: var(--surface-2);
+  --t4: var(--surface-2);
+  --t5: var(--surface-2);
+  --s: 48px;
+  --motion: color 120ms, background-color 120ms, border-color 120ms;
+  --overlay: color-mix(in srgb, var(--bg) 88%, transparent);
 }

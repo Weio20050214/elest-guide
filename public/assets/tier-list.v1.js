@@ -1,4 +1,4 @@
-/* tier-list.v1.js — 「🏆 評價榜」分頁：クエスト最強榜＋競技場最強榜（每 12 小時自動同步）
+/* tier-list.v1.js — 「評價榜」分頁：クエスト最強榜＋競技場最強榜（每 12 小時自動同步）
  * 讀取 ./assets/tier-list.json（由 scripts/sync_tier_list.mjs 產生），只顯示檔案內實際存在的資料。
  * 由站內分頁和返回機制掛載，榜內篩選只更新結果區。 */
 (function () {
@@ -187,10 +187,10 @@
   }
 
   function page() {
-    return '<section id="tl-root"><div class="tl-hero"><div><h2>🏆 評價榜</h2><p>クエスト（關卡／高難）與競技場（アリーナ）最強角色榜，隨自動同步更新。</p></div>' +
+    return '<section id="tl-root"><div class="tl-hero"><div><h2>評價榜</h2><p>クエスト（關卡／高難）與競技場（アリーナ）最強角色榜，隨自動同步更新。</p></div>' +
       '<div class="tl-seg" role="group" aria-label="選擇榜單">' +
-      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">⚔️ クエスト最強榜（關卡／高難）</button>' +
-      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">🏟️ 競技場最強榜（アリーナ）</button>' +
+      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">クエスト最強榜（關卡／高難）</button>' +
+      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">競技場最強榜（アリーナ）</button>' +
       '</div></div><div data-tl-content>' + contentHtml() + "</div></section>";
   }
 

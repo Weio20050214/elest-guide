@@ -95,7 +95,7 @@
     dash.setAttribute("aria-label", "攻略總覽快覽");
     dash.innerHTML =
       '<div class="pt-dash-in">' +
-        '<span class="pt-dash-title">📊 攻略總覽</span>' +
+        '<span class="pt-dash-title">攻略總覽</span>' +
         '<div class="pt-stats">' +
           '<span class="pt-stat" data-pt-stat="c">角色 <b>—</b></span>' +
           '<span class="pt-stat" data-pt-stat="s">輔助 <b>—</b></span>' +
@@ -103,10 +103,10 @@
           '<span class="pt-stat pt-sync" data-pt-sync><i class="pt-dot" aria-hidden="true"></i><span data-pt-sync-tx>同步狀態讀取中</span></span>' +
         '</div>' +
         '<div class="pt-jumps">' +
-          '<button type="button" class="pt-jump" data-pt-jump="tier" hidden>🏆 評價榜</button>' +
-          '<button type="button" class="pt-jump pt-primary" data-pt-jump="auto">⚡ 速刷配隊</button>' +
-          '<button type="button" class="pt-jump" data-pt-jump="scan">📷 截圖辨識</button>' +
-          '<button type="button" class="pt-jump" data-pt-jump="db">🗄️ 資料庫</button>' +
+          '<button type="button" class="pt-jump" data-pt-jump="tier" hidden>評價榜</button>' +
+          '<button type="button" class="pt-jump pt-primary" data-pt-jump="auto">速刷配隊</button>' +
+          '<button type="button" class="pt-jump" data-pt-jump="scan">截圖辨識</button>' +
+          '<button type="button" class="pt-jump" data-pt-jump="db">資料庫</button>' +
         '</div>' +
         '<button type="button" class="pt-toggle" data-pt-toggle aria-expanded="true" title="收合／展開總覽">收合 ▴</button>' +
       '</div>';

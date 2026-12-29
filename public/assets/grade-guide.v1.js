@@ -1,4 +1,4 @@
-/* grade-guide.v1.js — 「資料庫」分頁：💎 モンスターグレード與階級被動（解放の刻印）參考表
+/* grade-guide.v1.js — 「資料庫」分頁：モンスターグレード與階級被動（解放の刻印）參考表
  * 自帶樣式、零外部依賴。只在「資料庫」分頁（#m 內第一個 h2 以「資料庫（供協作與查核使用）」開頭）附加一個區塊，
  * 以固定 id 保持唯一（切換分頁不會重複）；若最新情報面板已存在，會插在它前面。
  * 資料來源：wei Lu 實機截圖（2026-12-26）、官方 ver.10.8.0 公告、Altema（Wayback 存檔）、Gamerch、Ameblo。
@@ -138,38 +138,38 @@
       P + "{scroll-margin-top:70px}" +
       P + " > summary{display:block!important;grid-template-columns:none!important;padding:14px 16px;cursor:pointer;list-style:none}" +
       P + " > summary::-webkit-details-marker{display:none}" +
-      P + " > summary .gg-title{font-size:var(--size-16);font-weight:800;color:var(--acc,#8a5a2b)}" +
-      P + " > summary .gg-caret{float:right;color:var(--mut,#726553);transition:transform .15s}" +
+      P + " > summary .gg-title{font-size:var(--size-16);font-weight:800;color:var(--acc)}" +
+      P + " > summary .gg-caret{float:right;color:var(--mut);transition:var(--motion)}" +
       P + "[open] > summary .gg-caret{transform:rotate(90deg)}" +
       P + " .gg-bd{padding:0 16px 16px}" +
       P + " .gg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}" +
-      P + " .gg-tabs .ch.on{background:var(--acc,#8a5a2b);color:#fff;border-color:var(--acc,#8a5a2b)}" +
+      P + " .gg-tabs .ch.on{background:var(--acc);color:var(--text);border-color:var(--acc)}" +
       P + " h3{margin:16px 0 6px}" +
       P + " h4{margin:12px 0 4px;font-size:var(--size-14)}" +
       P + " table{font-size:var(--size-13)}" +
       P + " td.gg-num," + P + " th.gg-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
-      P + " tr.gg-cap td{background:#fff6df}" +
-      P + " tr.gg-plat td{background:#f1f3fb}" +
+      P + " tr.gg-cap td{background:var(--surface)}" +
+      P + " tr.gg-plat td{background:var(--surface)}" +
       P + " .gg-badge{display:inline-block;padding:1px 8px;border-radius:var(--radius);font-size:var(--size-12);font-weight:700;line-height:1.6;white-space:nowrap;margin:1px 2px}" +
-      P + " .gg-b-gold{background:#f6d77a;color:#5a3d00}" +
-      P + " .gg-b-plat{background:#dfe4f5;color:#2f3d78}" +
-      P + " .gg-b-legend{background:linear-gradient(90deg,#f7c6e6,#c9d4ff,#bff0e4);color:#3a2a55}" +
-      P + " .gg-b-silver{background:#e6e8ec;color:#3d4450}" +
-      P + " .gg-b-sss{background:#c0392b;color:#fff}" +
-      P + " .gg-b-ss{background:#d9822b;color:#fff}" +
-      P + " .gg-b-s{background:#6f7d3c;color:#fff}" +
-      P + " .gg-b-no{background:#eee6d8;color:#726553}" +
-      P + " .gg-src{display:inline;font-size:var(--size-12);color:var(--mut,#726553)}" +
-      P + " .gg-src a{color:var(--acc,#8a5a2b)}" +
-      P + " .gg-note{border-left:3px solid #d8c6a6;padding:4px 10px;margin:8px 0;background:#fbf6ec;font-size:var(--size-13)}" +
-      P + " .gg-warn{border-left-color:#c97a2b;background:#fdf1e3}" +
+      P + " .gg-b-gold{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-plat{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-legend{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-silver{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-sss{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-ss{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-s{background:var(--surface);color:var(--text)}" +
+      P + " .gg-b-no{background:var(--surface);color:var(--text)}" +
+      P + " .gg-src{display:inline;font-size:var(--size-12);color:var(--mut)}" +
+      P + " .gg-src a{color:var(--acc)}" +
+      P + " .gg-note{border-left:3px solid var(--border);padding:4px 10px;margin:8px 0;background:var(--surface);font-size:var(--size-13)}" +
+      P + " .gg-warn{border-left-color:var(--border);background:var(--surface)}" +
       P + " .gg-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}" +
       "@media (min-width:820px){" + P + " .gg-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
-      P + " .gg-card{border:1px solid var(--line,#e6dbc7);border-radius:var(--radius);padding:10px 12px;background:var(--card,#fffcf5)}" +
-      P + " .gg-card b.gg-step{display:inline-block;width:22px;height:22px;border-radius:var(--radius);background:var(--acc,#8a5a2b);color:#fff;text-align:center;line-height:22px;font-size:var(--size-12);margin-right:6px}" +
+      P + " .gg-card{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--card)}" +
+      P + " .gg-card b.gg-step{display:inline-block;width:22px;height:22px;border-radius:var(--radius);background:var(--acc);color:var(--text);text-align:center;line-height:22px;font-size:var(--size-12);margin-right:6px}" +
       P + " .gg-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}" +
-      P + " .gg-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line,#e6dbc7);border-radius:var(--radius);background:#fff;color:inherit;text-decoration:none;font-size:var(--size-13)}" +
-      P + " a.gg-pill:hover{border-color:#d8c6a6;text-decoration:none;box-shadow:var(--shadow)}" +
+      P + " .gg-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:inherit;text-decoration:none;font-size:var(--size-13)}" +
+      P + " a.gg-pill:hover{border-color:var(--border);text-decoration:none;box-shadow:var(--shadow)}" +
       P + " .gg-abil td:first-child{white-space:nowrap;font-weight:700}" +
       "@media (max-width:560px){" + P + " .gg-bd{padding:0 10px 12px}" + P + " table{font-size:var(--size-12)}}";
     document.head.appendChild(st);
@@ -346,7 +346,7 @@
     var open = panel.open;
     var cur = TABS.filter(function (t) { return t[0] === state.tab; })[0] || TABS[0];
     panel.innerHTML =
-      '<summary><span class="gg-caret" aria-hidden="true">▶</span> <span class="gg-title">💎 モンスターグレード與階級被動（解放の刻印）參考表</span>' +
+      '<summary><span class="gg-caret" aria-hidden="true">▶</span> <span class="gg-title">モンスターグレード與階級被動（解放の刻印）參考表</span>' +
       '<div class="sub">15 階成長、★6 升到プラチナ III 的素材合計與刷取指南、解放の刻印／エレメンタルキューブ、グレードアビリティ詞條與養成建議。每項都附來源。</div></summary>' +
       '<div class="gg-bd"><div class="gg-tabs" role="tablist">' + TABS.map(function (t) {
         return '<button type="button" class="ch' + (state.tab === t[0] ? " on" : "") + '" data-gg-tab="' + t[0] + '" role="tab" aria-selected="' + (state.tab === t[0]) + '">' + esc(t[1]) + "</button>";

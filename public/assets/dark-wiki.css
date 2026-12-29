@@ -1,0 +1,102 @@
+/* Shared appearance for the legacy inline views and the optional panels. */
+*, *::before, *::after {
+  font-family:var(--font)!important;
+  font-variant-numeric:tabular-nums;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  scroll-behavior:auto!important;
+}
+html body {
+  background:var(--bg);
+  color:var(--text);
+  font-size:var(--fs,var(--size-14));
+  line-height:1.6;
+  font-feature-settings:normal;
+}
+body #m, body .ft {
+  max-width:var(--wide);
+  padding:var(--section) var(--gutter) 32px;
+  margin:auto;
+}
+body #m :is(h1,h2,h3,h4), body header h1 {
+  color:var(--text);
+  font-weight:700;
+  letter-spacing:normal;
+  line-height:1.4;
+  padding:0;
+  border:none;
+  background:none;
+}
+body #m h2 {font-size:var(--size-20);margin:24px 0 8px}
+body #m h2:first-child {margin-top:0}
+body #m h3 {font-size:var(--size-16);margin:16px 0 8px}
+body #m :is(h2,h3,.cnt,.uxEls button)::before,
+body #m :is(h2,h3)::after {content:none}
+small, .sub, .ft {color:var(--text-muted);font-size:var(--size-13)}
+:is(button, a, summary, input, textarea, select) {
+  transition:var(--motion);
+  accent-color:var(--text);
+  text-underline-offset:3px;
+}
+body :is(button, input:not([type=checkbox],[type=radio]), textarea, select) {
+  background:var(--surface);
+  border:var(--rule);
+  border-radius:var(--radius);
+  color:var(--text);
+  font-size:var(--size-14);
+  max-width:100%;
+}
+body button {cursor:pointer;padding:0 12px;min-height:32px}
+body button:disabled {cursor:default;opacity:.55}
+body :focus-visible {outline:2px solid var(--text)!important;outline-offset:2px}
+body :is(input,textarea)::placeholder {color:var(--text-muted);opacity:1}
+body :is(button:enabled,summary,tr):hover,
+body #m :is(button:enabled,summary,tr):hover {background-color:var(--surface-2);color:var(--text)}
+body #m :is(button.on,button[aria-pressed=true],.ch.on,.tl-chip.active),
+#uxMenu button[aria-current] {
+  background:var(--text)!important;
+  color:var(--bg)!important;
+  border-color:var(--text)!important;
+  font-weight:700;
+}
+body #m .uxEls button[aria-pressed=true],body #m .ch.on[data-pt-el] {
+  background:var(--surface-2)!important;
+  color:var(--text)!important;
+  border-color:var(--el,var(--pt-elc))!important;
+}
+body #m b:is(.a1,.a2,.a3,.a4,.a5,.a9) {
+  background:var(--surface-2);
+  color:var(--text);
+  border-left:4px solid var(--element);
+  padding:0 8px;
+}
+.a1 {--element:var(--fire)}
+.a2 {--element:var(--water)}
+.a3 {--element:var(--wood)}
+.a4 {--element:var(--light)}
+.a5 {--element:var(--dark)}
+.a9 {--element:var(--none)}
+body #m :is(.box,.journal,details.c,.sk,.bd,#farm article) {
+  border-color:var(--border);
+  background:var(--surface);
+  border-radius:var(--radius);
+}
+body #m :is(.box,.journal,#farm article,.bd) {padding:16px;margin-block:0 16px}
+body #m :is(th,td,.healthRow,details.c>summary) {
+  padding:8px 12px;
+  border-color:var(--border);
+  overflow-wrap:anywhere;
+}
+body #m :is(table,details.c) {margin:0 0 8px}
+body #m :is(details.c>summary,.row,.flt,.flt>div) {gap:8px}
+body #m .flt {margin-bottom:16px}
+body #m :is(.nm,.it,.box,.journal,.sk) {overflow-wrap:anywhere}
+body #m .ic {aspect-ratio:1}
+body #m .hd-icon {border-radius:var(--radius)}
+body #m .cnt {margin:8px 0}
+body #m .sub {line-height:1.6}
+body #m :is(.ch,.g,.t) {border-radius:var(--radius)}
+@media (max-width:767px) {
+  body :is(button,select,input:not([type=checkbox],[type=radio])) {min-height:40px}
+  body #m :is(.box,.journal,#farm article,.bd) {padding:8px 12px}
+}
