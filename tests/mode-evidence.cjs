@@ -15,7 +15,7 @@ vm.runInContext(`(()=>{
  ok(Battle.config().multiPieces===100&&Battle.config().turn===5,'capped growth');
  ok(roundMP(10,-4,0,5)===0&&roundMP(71,13,0,5)===123,'net gain and consumption');
  AQ.mp=2;
- ok(Battle.config().turn===1&&!scenarioFields(),'no MP mode');
+ ok(Battle.config().turn===1&&scenarioFields().includes('noMpRound')&&!scenarioFields().includes('mpOpeningCap'),'no MP mode');
  const unit={t:[[4]],skillPower:[{multiPiece:2}]};
  ok(skillPower(unit,0,Battle.config())===4,'stale MP ignored');
  AQ.mp=1;
@@ -32,4 +32,22 @@ vm.runInContext(`(()=>{
  }
  ok(n>0,'no matching records');
  console.log('matched stage and mode',n);
+})()`,ctx);
+vm.runInContext(`(()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
+ const timeline=mpHistory({multiPieces:20,mpOpeningCap:5,mpGrowth:3,mpCeil:10,mpNet:1},4);
+ ok(timeline.map(s=>s.value).join()==='5,6,7,8'&&timeline[0].lost===15&&timeline[3].cap===10,'no phantom MP carry');
+ const c=pool(true).find(c=>c.id==='5847');
+ ok(combatOps(c,[c],{leaderCount:4}).at(-1)[2]===80&&combatOps(c,[c],{}).length===0,'Colapser board count');
+ const own=pool()[0],key=searchKey();
+ atkProfile[atkKey(own.id,false)]=1234;
+ ok(withStats(own,false).q===1234&&withStats(own,true)===own&&searchKey()!==key,'isolate ATK');
+ delete atkProfile[atkKey(own.id,false)];
+ AQ.mp=2;AQ.noMpRound=4;
+ ok(Battle.config().turn===4&&Battle.config().opened,'no MP later round');
+ AQ.noMpRound=1;
+ const base=searchKey();AQ.bc.add('cp');ok(searchKey()!==base,'mechanic cache');
+ AQ.bc.delete('cp');ok(searchKey()===base,'restored key');
+ for(let i=0;i<7;i++){AQ.extraPieces=i;rememberSearch(searchKey(),[i])}
+ ok(searchMemo.size===4,'cache bounded');
 })()`,ctx);
