@@ -1,0 +1,36 @@
+/* Interface palette. Game artwork and sprite coordinates are independent. */
+:root {
+  --bg: #14161A;
+  --surface: #1D2026;
+  --surface-2: #23272F;
+  --border: #2A2E37;
+  --text: #E8E6E3;
+  --text-muted: #9A958E;
+  --fire: #E0524D;
+  --water: #4D9DE0;
+  --wood: #5FB85F;
+  --light: #E0B84D;
+  --dark: #9B6DD6;
+  --none: var(--text-muted);
+  --font: system-ui, "Noto Sans TC", sans-serif;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --radius: 4px;
+  --shadow: none;
+  --rule: 1px solid var(--border);
+  --unit: 8px;
+  --section: 16px;
+  --gutter: 24px;
+  --wide: 1100px;
+}
+@media (max-width: 767px) { :root { --gutter: 16px } }
+/* Kept during the component migration. */
+:root {
+  --paper: #e6cd9e; --panel: #fff7e5; --divider: #d6b782;
+  --primary: #372518; --secondary: #6d533a; --link: #864219;
+  --raised: #f3dfb8; --header: #49311e;
+}

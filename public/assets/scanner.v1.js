@@ -1259,7 +1259,7 @@
       '              <option value="gemini-flash-lite-latest">gemini-flash-lite-latest（備援 1）</option>',
       '              <option value="gemini-3.8-flash">gemini-3.8-flash（備援 2）</option>',
       '            </select>',
-      '            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:700;font-size:12.5px">前往 Google AI Studio 免費取得 Key ↗</a>',
+      '            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:700;font-size:var(--size-12)">前往 Google AI Studio 免費取得 Key ↗</a>',
       '          </div>',
       '          <div id="sc-gem-msg" class="sc-note"></div>',
       '          <div class="sc-note">隱私說明：API Key 僅儲存在你的瀏覽器本機 <code>localStorage</code>；若已登入 Google 帳號，會同步到你專屬私密的 Firestore 路徑 <code>/users/{uid}/private/config</code>（僅本人帳號可讀寫），手機與電腦只需貼一次。</div>',
@@ -1401,7 +1401,7 @@
         '<label>上緣偏移 %<input type="number" min="0" max="75" step="1" value="' + im.tune.topPct + '" data-tk="topPct" data-ti="' + im.id + '"></label>' +
         '<label>下緣偏移 %<input type="number" min="20" max="100" step="1" value="' + im.tune.botPct + '" data-tk="botPct" data-ti="' + im.id + '"></label>' +
         '<label>行距係數<input type="number" min="0.90" max="1.45" step="0.02" value="' + im.tune.rowPitch + '" data-tk="rowPitch" data-ti="' + im.id + '"></label>' +
-        '<button type="button" class="sc-btn" style="padding:4px 8px;font-size:11.5px;align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
+        '<button type="button" class="sc-btn" style="padding:4px 8px;font-size:var(--size-12);align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
         '</div></details></div>';
     }).join("");
     ST.images.forEach((im) => {

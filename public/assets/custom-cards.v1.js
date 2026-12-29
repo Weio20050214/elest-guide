@@ -906,7 +906,7 @@
       const im = document.createElement("img");
       im.src = shotImg.src;
       im.alt = "詳細頁截圖預覽";
-      im.style.cssText = "max-width:220px;max-height:300px;border-radius:8px;border:1px solid var(--line,#e6dbc7)";
+      im.style.cssText = "max-width:220px;max-height:300px;border-radius:var(--radius);border:1px solid var(--line,#e6dbc7)";
       // shotImg.src may be revoked; draw to canvas instead
       const cv = document.createElement("canvas");
       const sc = Math.min(1, 300 / Math.max(shotImg.naturalWidth, shotImg.naturalHeight));

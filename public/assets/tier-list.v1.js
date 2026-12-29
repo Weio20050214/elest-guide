@@ -124,9 +124,9 @@
     var srcName = d.preservedFromPrevious ? (d.activeSource==="altema"?"Altema 已保存榜單":"Altema 官方 note 已保存榜單") : used ? (used.key === "altema" ? "Altema 最強キャラランキング" : "Altema 官方 note：最強キャラランキング") : "—";
     var h = '<div class="tl-summary">';
     h += '<div class="tl-stat"><span class="k">已持有頂級角色（' + esc(tops.map(function (t) { return t.rank; }).join("／")) + '）</span><span class="v">' + owned + " <small>/ " + total + "　" + esc(per.join("・")) + "</small></span></div>";
-    h += '<div class="tl-stat"><span class="k">榜單資料更新時間（台北時間）</span><span class="v" style="font-size:15px">' + esc(fmtTaipei(d.updatedAt)) + "</span></div>";
-    h += '<div class="tl-stat"><span class="k">原始來源最後更新（台北時間）</span><span class="v" style="font-size:15px">' + esc(used && used.lastUpdated ? fmtTaipei(used.lastUpdated) : "來源未標示") + "</span></div>";
-    h += '<div class="tl-stat"><span class="k">原始來源</span><span class="v" style="font-size:14px">' + (srcLink ? '<a href="' + esc(srcLink) + '" target="_blank" rel="noopener">' + esc(srcName) + " ↗</a>" : esc(srcName)) + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">榜單資料更新時間（台北時間）</span><span class="v" style="font-size:var(--size-14)">' + esc(fmtTaipei(d.updatedAt)) + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">原始來源最後更新（台北時間）</span><span class="v" style="font-size:var(--size-14)">' + esc(used && used.lastUpdated ? fmtTaipei(used.lastUpdated) : "來源未標示") + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">原始來源</span><span class="v" style="font-size:var(--size-14)">' + (srcLink ? '<a href="' + esc(srcLink) + '" target="_blank" rel="noopener">' + esc(srcName) + " ↗</a>" : esc(srcName)) + "</span></div>";
     h += "</div>";
     if (altema && !altema.ok && used && used.key !== "altema") {
       h += '<div class="tl-note">Altema 原站目前無法讀取' + (altema.note ? "（" + esc(altema.note) + "）" : "") + "，本榜改用 Altema 官方在 note.com 發布的同一份「最強キャラランキング」。Altema 恢復後，自動同步會改回直接讀取 Altema 榜單。" +
