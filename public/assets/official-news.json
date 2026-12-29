@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T05:03:37+08:00",
+  "updatedAt": "2026-12-29T12:22:53+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,32 +11,32 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2026-12-29T05:03:37+08:00"
+      "lastSuccessAt": "2026-12-29T12:22:53+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 288,
+      "verifiedCount": 287,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 27,
+      "pages": 26,
       "interrupted": false,
-      "checkedAt": "2026-12-29T05:03:37+08:00",
-      "lastSweepAt": "2026-12-29T05:03:37+08:00",
+      "checkedAt": "2026-12-29T12:22:53+08:00",
+      "lastSweepAt": "2026-12-29T12:22:53+08:00",
       "newestAt": "2026-12-29T01:14:00+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 289,
+      "count": 288,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 27,
-          "scanned": 299,
-          "unique": 299,
+          "pages": 26,
+          "scanned": 289,
+          "unique": 289,
           "deep": true,
           "end": true,
           "overlap": true,
@@ -45,14 +45,14 @@
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 19,
+            "200": 1,
             "404": 1
           },
-          "items": 18
+          "items": 0
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-29T05:03:37+08:00"
+      "lastSuccessAt": "2026-12-29T12:22:53+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -257,7 +257,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
         }
       ],
-      "lastSuccessAt": "2026-12-29T05:03:37+08:00"
+      "lastSuccessAt": "2026-12-29T12:22:53+08:00"
     },
     "altema": {
       "ok": false,
@@ -2433,13 +2433,6 @@
       "url": "https://x.com/elementalstory/status/2126965136774889585",
       "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ」 開催予告！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【💧水属性のマナ",
       "date": "2026-11-29T17:03:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126888884072030225",
-      "title": "／ 「特別編開催記念！アタックグランプリ応援召喚」まもなく終了！ ⚔️★6出現率2倍！ ⚔️初回10連は200クリスタル！#エレスト ＼ 「★6",
-      "date": "2026-11-29T12:00:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
