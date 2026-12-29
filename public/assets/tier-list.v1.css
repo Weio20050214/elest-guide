@@ -39,15 +39,15 @@
 #tl-root .r-A {--stripe:var(--water)}
 #tl-root .r-B {--stripe:var(--dark)}
 #tl-root .tl-rank b {font-size:var(--size-20)}
-#tl-root .tl-rank small {display:block;font-size:var(--size-12);padding:0 4px;word-break:keep-all}
+#tl-root .tl-rank small {display:block;font-size:var(--size-12);padding:0 0;word-break:keep-all}
 #tl-root .tl-cells {display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 #tl-root .tl-card {
   position:relative;display:flex;flex-direction:column;min-width:0;
   border:var(--rule);border-radius:var(--radius);background:var(--surface);
 }
 #tl-root .tl-open {
-  display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;
-  background:none;width:100%;min-width:0;border:0;padding:8px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;
+  background:none;width:100%;min-width:0;border:0;padding:8px 0;
   text-decoration:none;text-align:center;
 }
 #tl-root .tl-card:not(.owned) .tl-portrait {filter:grayscale(1);opacity:.65}
@@ -60,11 +60,11 @@
 }
 #tl-root .tl-open:is(:hover,:focus-visible) .tl-name {text-decoration:underline}
 #tl-root .tl-stars {
-  position:absolute;top:0;right:0;background:var(--surface-2);padding:0 4px;
+  position:absolute;top:0;right:0;background:var(--surface-2);padding:0 0;
   color:var(--text-muted);font-size:var(--size-12);border-radius:var(--radius);
 }
 #tl-root .tl-role {font-size:var(--size-12);color:var(--text-muted);overflow-wrap:anywhere}
-#tl-root .tl-meta {justify-content:center;font-size:var(--size-12);gap:4px}
+#tl-root .tl-meta {justify-content:center;font-size:var(--size-12);gap:8px}
 #tl-root .tl-actions {gap:0;flex-wrap:nowrap;border-top:var(--rule)}
 #m #tl-root :is(.tl-own,.tl-ext) {
   display:flex;align-items:center;justify-content:center;padding:0;min-height:32px;
@@ -78,7 +78,7 @@
   #tl-root .tl-summary {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
   #tl-root .tl-row {grid-template-columns:48px minmax(0,1fr)}
   #tl-root .tl-rank b {font-size:var(--size-16)}
-  #tl-root .tl-rank small {padding:0 4px}
+  #tl-root .tl-rank small {padding:0}
   #tl-root .tl-cells {grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
   #tl-root :is(.tl-chip,.tl-search),#m #tl-root :is(.tl-own,.tl-ext) {min-height:40px}
   #m #tl-root .tl-ext {width:40px}

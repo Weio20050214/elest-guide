@@ -1247,7 +1247,7 @@
       '        <div class="sc-gem-bd">',
       '          <div class="sc-gem-in">',
       '            <input type="password" id="sc-gem-key" placeholder="貼上你的免費 Google AI Studio API Key（AIza...）" autocomplete="off">',
-      '            <button type="button" class="sc-btn" id="sc-gem-eye" title="顯示/隱藏">顯示</button>',
+      '            <button type="button" class="sc-btn" id="sc-gem-eye" title="顯示/隱藏">顯示/隱藏</button>',
       '            <button type="button" class="sc-btn pri" id="sc-gem-save">儲存 Key</button>',
       '            <button type="button" class="sc-btn" id="sc-gem-test">測試連線</button>',
       '            <button type="button" class="sc-btn" id="sc-gem-clear">清除 Key</button>',
@@ -1402,7 +1402,7 @@
         '<label>上緣偏移 %<input type="number" min="0" max="75" step="1" value="' + im.tune.topPct + '" data-tk="topPct" data-ti="' + im.id + '"></label>' +
         '<label>下緣偏移 %<input type="number" min="20" max="100" step="1" value="' + im.tune.botPct + '" data-tk="botPct" data-ti="' + im.id + '"></label>' +
         '<label>行距係數<input type="number" min="0.90" max="1.45" step="0.02" value="' + im.tune.rowPitch + '" data-tk="rowPitch" data-ti="' + im.id + '"></label>' +
-        '<button type="button" class="sc-btn" style="padding:4px 8px;font-size:var(--size-12);align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
+        '<button type="button" class="sc-btn" style="padding:0 8px;font-size:var(--size-12);align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
         '</div></details></div>';
     }).join("");
     ST.images.forEach((im) => {

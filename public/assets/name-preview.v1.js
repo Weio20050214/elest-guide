@@ -37,15 +37,15 @@ tip.setAttribute('role','tooltip')
 tip.hidden=true
 const style=document.createElement('style')
 style.textContent=`
-#guidePeek{position:fixed;inset:auto;margin:0;z-index:2147483647;pointer-events:none;box-sizing:border-box;width:min(218px,90vw);max-height:92dvh;overflow:hidden;background:var(--surface);border:3px double var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:11px;color:var(--text);text-align:center;font:var(--size-14)/1.45 var(--font);overflow-wrap:anywhere}
+#guidePeek{position:fixed;inset:auto;margin:0;z-index:2147483647;pointer-events:none;box-sizing:border-box;width:min(218px,90vw);max-height:92dvh;overflow:hidden;background:var(--surface);border:3px double var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px;color:var(--text);text-align:center;font:var(--size-14)/1.45 var(--font);overflow-wrap:anywhere}
 #guidePeek[hidden]{display:none!important}
-#guidePeek .art{position:relative;display:flex;justify-content:center;gap:5px;margin:6px auto}
+#guidePeek .art{position:relative;display:flex;justify-content:center;gap:8px;margin:6px auto}
 #guidePeek .art>*{--s:min(108px,28vw,32vh);display:block;width:var(--s);height:var(--s);border-radius:var(--radius);object-fit:contain;overflow:hidden;position:relative}
 #guidePeek .many>*{--s:min(55px,20vw,25vh)}
 #guidePeek small{color:var(--text);display:block;font:var(--size-13)/1.4 var(--font)}
 #guidePeek strong{font-size:var(--size-16)}
 #guidePeek .mana img{position:absolute;left:0;top:0;width:245%;max-width:none;height:auto}
-#guidePeek .mana em{position:absolute;right:2px;bottom:2px;background:var(--surface);color:var(--text);border-radius:var(--radius);padding:1px 7px;font:bold var(--size-16) var(--font)}
+#guidePeek .mana em{position:absolute;right:2px;bottom:2px;background:var(--surface);color:var(--text);border-radius:var(--radius);padding:0 8px;font:bold var(--size-16) var(--font)}
 #guidePeek .sketch{background:var(--surface);color:var(--text);font-size:var(--size-24);line-height:var(--s)}
 `
 document.head.append(style)

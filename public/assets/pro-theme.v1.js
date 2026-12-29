@@ -132,7 +132,7 @@
       }
       var names = j === "tier" ? ["評價榜", "クエスト評價", "評價"] : j === "auto" ? ["自動配隊", "速刷"] : ["資料庫"];
       var tb = tabButton(names);
-      if (tb) { tb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      if (tb) { tb.click(); window.scrollTo({ top: 0, behavior: "auto" }); }
     });
   }
 
@@ -185,8 +185,7 @@
     topBtn.title = "回到頂部";
     topBtn.innerHTML = svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>') + '<span class="pt-top-tx">回到頂部</span>';
     topBtn.addEventListener("click", function () {
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     });
     document.body.appendChild(topBtn);
     onScroll();

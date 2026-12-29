@@ -136,21 +136,21 @@
     st.id = "grade-guide-style";
     st.textContent =
       P + "{scroll-margin-top:70px}" +
-      P + " > summary{display:block!important;grid-template-columns:none!important;padding:14px 16px;cursor:pointer;list-style:none}" +
+      P + " > summary{display:block!important;grid-template-columns:none!important;padding:16px 16px;cursor:pointer;list-style:none}" +
       P + " > summary::-webkit-details-marker{display:none}" +
       P + " > summary .gg-title{font-size:var(--size-16);font-weight:800;color:var(--acc)}" +
       P + " > summary .gg-caret{float:right;color:var(--mut);transition:var(--motion)}" +
       P + "[open] > summary .gg-caret{transform:rotate(90deg)}" +
       P + " .gg-bd{padding:0 16px 16px}" +
-      P + " .gg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}" +
-      P + " .gg-tabs .ch.on{background:var(--acc);color:var(--text);border-color:var(--acc)}" +
-      P + " h3{margin:16px 0 6px}" +
-      P + " h4{margin:12px 0 4px;font-size:var(--size-14)}" +
+      P + " .gg-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}" +
+      P + " .gg-tabs .ch.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}" +
+      P + " h3{margin:16px 0 8px}" +
+      P + " h4{margin:16px 0 0;font-size:var(--size-14)}" +
       P + " table{font-size:var(--size-13)}" +
       P + " td.gg-num," + P + " th.gg-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
       P + " tr.gg-cap td{background:var(--surface)}" +
       P + " tr.gg-plat td{background:var(--surface)}" +
-      P + " .gg-badge{display:inline-block;padding:1px 8px;border-radius:var(--radius);font-size:var(--size-12);font-weight:700;line-height:1.6;white-space:nowrap;margin:1px 2px}" +
+      P + " .gg-badge{display:inline-block;padding:0 8px;border-radius:var(--radius);font-size:var(--size-12);font-weight:700;line-height:1.6;white-space:nowrap;margin:0 0}" +
       P + " .gg-b-gold{background:var(--surface);color:var(--text)}" +
       P + " .gg-b-plat{background:var(--surface);color:var(--text)}" +
       P + " .gg-b-legend{background:var(--surface);color:var(--text)}" +
@@ -161,17 +161,17 @@
       P + " .gg-b-no{background:var(--surface);color:var(--text)}" +
       P + " .gg-src{display:inline;font-size:var(--size-12);color:var(--mut)}" +
       P + " .gg-src a{color:var(--acc)}" +
-      P + " .gg-note{border-left:3px solid var(--border);padding:4px 10px;margin:8px 0;background:var(--surface);font-size:var(--size-13)}" +
+      P + " .gg-note{border-left:var(--rule);padding:0 8px;margin:8px 0;background:var(--surface);font-size:var(--size-13)}" +
       P + " .gg-warn{border-left-color:var(--border);background:var(--surface)}" +
-      P + " .gg-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}" +
+      P + " .gg-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}" +
       "@media (min-width:820px){" + P + " .gg-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
-      P + " .gg-card{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--card)}" +
-      P + " .gg-card b.gg-step{display:inline-block;width:22px;height:22px;border-radius:var(--radius);background:var(--acc);color:var(--text);text-align:center;line-height:22px;font-size:var(--size-12);margin-right:6px}" +
-      P + " .gg-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}" +
-      P + " .gg-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:inherit;text-decoration:none;font-size:var(--size-13)}" +
+      P + " .gg-card{border:var(--rule);border-radius:var(--radius);padding:8px 16px;background:var(--card)}" +
+      P + " .gg-card b.gg-step{display:inline-block;width:22px;height:22px;border-radius:var(--radius);background:var(--acc);color:var(--bg);text-align:center;line-height:22px;font-size:var(--size-12);margin-right:8px}" +
+      P + " .gg-pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}" +
+      P + " .gg-pill{display:inline-flex;align-items:center;gap:8px;padding:0 8px;border:var(--rule);border-radius:var(--radius);background:var(--surface);color:inherit;text-decoration:none;font-size:var(--size-13)}" +
       P + " a.gg-pill:hover{border-color:var(--border);text-decoration:none;box-shadow:var(--shadow)}" +
       P + " .gg-abil td:first-child{white-space:nowrap;font-weight:700}" +
-      "@media (max-width:560px){" + P + " .gg-bd{padding:0 10px 12px}" + P + " table{font-size:var(--size-12)}}";
+      "@media (max-width:560px){" + P + " .gg-bd{padding:0 8px 16px}" + P + " table{font-size:var(--size-12)}}";
     document.head.appendChild(st);
   }
 
@@ -317,7 +317,7 @@
       '<div class="gg-cards">' +
       '<div class="gg-card"><b>第一階段：先升到ゴールド III</b><p>ゴールド III 就達到 HP +450／ATK +255 的上限，之後升プラチナ不會再增加基礎素質。蜃気楼の塔4層以降官方建議シルバー3 以上，所以先把常用角色升到シルバー III～ゴールド III，就能拿到全部素質加成。' + srcLinks(["shot", "mg", "noteShinki"]) + "</p></div>" +
       '<div class="gg-card"><b>第二階段：プラチナ留給長期主力</b><p>プラチナ I～III 的價值在グレードアビリティ。★6 角色升到プラチナ III 合計要 15,020,000 マナ，素材消耗也大，建議只投資長期使用的核心角色。' + srcLinks(["shot", "official"]) + "</p></div>" +
-      '<div class="gg-card"><b>優先培養的類型</b><ol style="padding-left:18px;margin:6px 0">' +
+      '<div class="gg-card"><b>優先培養的類型</b><ol style="padding-left:16px;margin:8px 0">' +
       "<li><b>強力先制／速刷主攻</b>：Altema 指出周回內容多，先制攻擊能通關的關卡越多越省時，而且先制角色不常推出，不容易很快出現上位替代。" + srcLinks(["ikusei"]) + "</li>" +
       "<li><b>獨特技能／アビリティ角色</b>：Altema 指出這類角色比一般 boost 或攻擊角色更難被取代。" + srcLinks(["ikusei"]) + "</li>" +
       "<li><b>競技場上位角色</b>：這是依站內競技場評價榜整理的方向，並非上述 Altema 文章原文列出的優先類別；可對照下方持有名單。</li>" +
@@ -351,7 +351,7 @@
       '<div class="gg-bd"><div class="gg-tabs" role="tablist">' + TABS.map(function (t) {
         return '<button type="button" class="ch' + (state.tab === t[0] ? " on" : "") + '" data-gg-tab="' + t[0] + '" role="tab" aria-selected="' + (state.tab === t[0]) + '">' + esc(t[1]) + "</button>";
       }).join("") + '</div><div data-gg-body="' + cur[0] + '">' + cur[2]() + "</div>" +
-      '<p class="sub" style="margin-top:12px">資料查核：2026-12-26（台北時間）。Altema 目前維護中，部分 Altema 內容取自 Wayback Machine 存檔。</p></div>';
+      '<p class="sub" style="margin-top:16px">資料查核：2026-12-26（台北時間）。Altema 目前維護中，部分 Altema 內容取自 Wayback Machine 存檔。</p></div>';
     panel.open = open;
   }
 

@@ -17,7 +17,6 @@
   const SP_ = typeof SP !== "undefined" ? SP : { 1: "ビースト", 2: "スピリット", 3: "ドラゴン", 4: "デビル", 5: "ゴッド", 6: "ヒューマン", 7: "マシン", 9: "巨人" };
   const SX_ = typeof SX !== "undefined" ? SX : { 0: "無性別", 1: "男性", 2: "女性", 3: "不明" };
   const RK_ = typeof RK !== "undefined" ? RK : ["I", "II", "III", "IV", "V"];
-  const ELEM_COLOR = { 1: "var(--fire)", 2: "var(--water)", 3: "var(--wood)", 4: "var(--light)", 5: "var(--dark)", 9: "var(--none)" };
   const KIND_LBL = { character: "角色", assist: "輔助", weapon: "武器" };
 
   const esc_ = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -306,9 +305,8 @@
     if (c.icon && /^data:image\/(webp|jpeg|png);base64,/.test(c.icon)) {
       return '<span class="ic cc-ic" style="background-image:url(' + c.icon + ')" title="' + esc_(nm) + '" role="img" aria-label="' + esc_(nm) + '"></span>';
     }
-    const col = ELEM_COLOR[+c.element] || ELEM_COLOR[9];
     const mono = String(dispName(c)).replace(/^(真究極|究極)/, "").slice(0, 2) || "自";
-    return '<span class="ic cc-mono" style="background:' + col + '" title="' + esc_(nm) + '（自訂）" role="img" aria-label="' + esc_(nm) + '">' + esc_(mono) + "</span>";
+    return '<span class="ic cc-mono" style="background:var(--surface-2)" title="' + esc_(nm) + '（自訂）" role="img" aria-label="' + esc_(nm) + '">' + esc_(mono) + "</span>";
   };
 
   // ---------------------------------------------------------------- cloud sync (private Firestore doc)
@@ -535,7 +533,9 @@
     ctx.drawImage(crop.img, 0, 0, cv.width, cv.height);
     const r = cropRect();
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg');
+    ctx.globalAlpha = 0.45;
     ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalAlpha = 1;
     ctx.drawImage(crop.img, r.x, r.y, r.side, r.side, r.x * sc, r.y * sc, r.side * sc, r.side * sc);
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text'); ctx.lineWidth = 2;
     ctx.strokeRect(r.x * sc, r.y * sc, r.side * sc, r.side * sc);
@@ -567,13 +567,12 @@
     if (!pv) return;
     if (crop.icon) pv.innerHTML = '<img src="' + crop.icon + '" alt="自訂頭像預覽">';
     else {
-      const el = +($id("cc-element") && $id("cc-element").value) || 9;
       const nm = (($id("cc-name") && $id("cc-name").value) || "自").replace(/^(真究極|究極)/, "").slice(0, 2);
-      pv.style.background = ELEM_COLOR[el] || ELEM_COLOR[9];
+      pv.style.background = "var(--surface-2)";
       pv.textContent = nm;
     }
     const sz = $id("cc-icon-size");
-    if (sz) sz.textContent = crop.icon ? "頭像約 " + (Math.round(crop.icon.length * 0.75 / 102.4) / 10) + " KB" : "未裁切頭像：會用屬性顏色的文字徽章";
+    if (sz) sz.textContent = crop.icon ? "頭像約 " + (Math.round(crop.icon.length * 0.75 / 102.4) / 10) + " KB" : "未裁切頭像時顯示名稱縮寫";
   }
 
   // ---------------------------------------------------------------- form
@@ -906,7 +905,7 @@
       const im = document.createElement("img");
       im.src = shotImg.src;
       im.alt = "詳細頁截圖預覽";
-      im.style.cssText = "max-width:220px;max-height:300px;border-radius:var(--radius);border:1px solid var(--line)";
+      im.style.cssText = "max-width:220px;max-height:300px;border-radius:var(--radius);border:var(--rule)";
       // shotImg.src may be revoked; draw to canvas instead
       const cv = document.createElement("canvas");
       const sc = Math.min(1, 300 / Math.max(shotImg.naturalWidth, shotImg.naturalHeight));
