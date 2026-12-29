@@ -59,6 +59,8 @@
     for (let i = DB.SUP.length - 1; i >= 0; i--) if (DB.SUP[i] && DB.SUP[i]._cc) DB.SUP.splice(i, 1);
     for (let i = DB.WE.length - 1; i >= 0; i--) if (DB.WE[i] && DB.WE[i]._cc) DB.WE.splice(i, 1);
     for (let i = ALL_SUP.length - 1; i >= 0; i--) if (ALL_SUP[i] && ALL_SUP[i]._cc) ALL_SUP.splice(i, 1);
+    for(let i=inventory.length-1;i>=0;i--)if(inventory[i]._cc)inventory.splice(i,1);
+    injected.chars.forEach(id=>{delete rosterById[id];delete SF_OPEN[id];delete SF_OPENK[id]});
     injected.ids.forEach((id) => {
       delete CB[id]; delete CM[id]; delete W[id]; delete ASM[id];
       delete DB.NM[id]; delete DB.AU[id]; delete DB.AW[id]; delete DB.AS[id];
@@ -130,7 +132,7 @@
       const m = +s.mult || 0;
       if (!m) return 0;
       const hits = Math.max(1, +s.hits || 1);
-      return [m, hits, 0, 0, 0, +s.cap || 9.99, s.piercing ? 1 : 0];
+      return [m, hits, 0, 0, 0, +s.cap || 9.99, 0];
     });
     while (t.length < 3) t.push(0);
     return { a: +c.element || 9, p: +c.species || 6, h: shapes, k: [[], [], []], t, b: [], c: [0, 0, 0, 0], f: 0, w: 1, g: 0, q: +c.atk || 0, _cc: 1 };
@@ -208,21 +210,39 @@
         if (ASM[id] || DB.SUP.some((s) => String(s.i) === id)) return;
         const s = buildSup(c);
         DB.SUP.push(s);
+        DB.NM[id]=s.n;
+        // Reserve a seat only on request. Free text supplies no numeric effect.
+        DB.AS[id]=[["",[],0,0,0]];
         const as = { i: id, n: s.n, a: s.a, r: s.r, t: s.t, z: s.z, j: s.j, o: 0, inSup: 1, _cc: 1 };
         ALL_SUP.push(as); ASM[id] = as;
         injected.sups.add(id);
       } else {
         if (CB[id]) return;
         const ch = buildChar(c);
-        DB.CH.push(ch); CB[id] = ch; CM[id] = ch;
+        DB.CH.push(ch); inventory.push(ch); rosterById[id]=ch; CB[id] = ch; CM[id] = ch;
         DB.NM[id] = dispName(c);
         DB.AU[id] = buildAU(c);
+        const unit=DB.AU[id],skills=(c.skills||[]).slice(0,3);
+        const chosen=key=>{
+          const explicit=skills.findIndex(x=>x[key]);
+          const k=explicit>=0?explicit:c[key]?unit.t.findIndex(Boolean):-1;
+          return k>=0&&unit.t[k]?k:-1;
+        };
+        const open=chosen('opening'),tap=chosen('tap');
+        if(open>=0){SF_OPENK[id]=[open];SF_OPEN[id]={k:open,h:unit.t[open][1]}}
+        if(tap>=0&&tap!==open)unit.o=[tap];
         const sf = buildSF(c);
+        if(sf)sf.role=sf.role.filter(role=>!(['atk','penOpen'].includes(role)&&open<0)&&!(role==='tap'&&tap<0));
         if (sf && typeof SF !== "undefined") { SF[id] = sf; injected.sf.add(id); }
         injected.chars.add(id);
       }
       injected.ids.add(id);
     });
+    searchMemo.clear();
+    if(AQ.run&&AQ.O)AQ.O.stop=1;
+    AQ.res=null;AQ.msg='';GN=null;
+    AQ.pin=AQ.pin.filter(id=>!!rosterById[id]);
+    if(AQ.aid&&!DB.AS[AQ.aid])AQ.aid=null;
     applyOwnership();
   }
 
