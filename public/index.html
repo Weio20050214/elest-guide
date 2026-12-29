@@ -127,7 +127,7 @@ footer.ft{max-width:1040px;margin:0 auto;padding:10px 16px 36px;font-size:var(--
 @media(max-width:640px){.fb-bar{width:100%;margin-left:0;margin-top:4px;justify-content:space-between}.fb-user{max-width:140px}}
 </style><link rel="stylesheet" href="/assets/scanner.v1.css"><link rel="stylesheet" href="/assets/custom-cards.v1.css">
 <link rel="stylesheet" href="/assets/pro-theme.v1.css">
-<link rel="stylesheet" href="/assets/tier-list.v1.css?v=stableboard"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:var(--surface);color:var(--text);border:0;border-radius:var(--radius);padding:0 12px;min-height:40px;font-size:var(--size-14);font-weight:700;white-space:nowrap;cursor:pointer;margin-left:7px}</style><style>:root{--bg:var(--surface);--ink:var(--surface);--mut:var(--surface);--card:var(--surface);--line:var(--surface);--acc:var(--surface);--soft:var(--surface);--jade:var(--surface);--deep:var(--surface);--pt-head-h:68px}
+<link rel="stylesheet" href="/assets/tier-list.v1.css?v=stableboard"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:var(--surface);color:var(--text);border:0;border-radius:var(--radius);padding:0 12px;min-height:40px;font-size:var(--size-14);font-weight:700;white-space:nowrap;cursor:pointer;margin-left:7px}</style><style>:root{--pt-head-h:68px}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.72}
 html{scroll-padding-top:78px;scroll-padding-bottom:82px}
 body>header{background:var(--deep);padding:10px 14px;box-shadow:var(--shadow);border:none;position:sticky;top:0}
@@ -204,7 +204,7 @@ html{scroll-padding-top:130px}
 }
 @media(max-width:849px){header .top h1{display:none}body>header{padding:10px 12px}body>header .top .qwrap{min-width:0;flex:1}}
 @media(max-width:359px){.uxBar strong{font-size:var(--size-20)}.uxBar button{padding:4px 6px}.uxBar{gap:4px}.uxEls button:before{margin-right:3px}}
-body{background-color:var(--bg);;background-blend-mode:multiply}
+body{background-color:var(--bg)}
 body>header{border-bottom:2px solid var(--border)}
 header #farmQuick{background:var(--surface);color:var(--text)}
 #m #l details.c{border-radius:var(--radius);border-color:var(--border);box-shadow:var(--shadow)}
@@ -273,8 +273,6 @@ body.slim #m #l details.c>summary.uxCard>.ic{--s:60px}
 .uxBar #density{min-width:42px;padding:4px 8px}
 @media(max-width:380px){.uxBar strong{font-size:var(--size-16)}.uxBar button{font-size:var(--size-13);padding:4px 6px}.uxBar{gap:4px}}
 #homePane{max-width:940px;margin:auto}
-.homeTitle{background:var(--deep);color:var(--text);padding:19px;border-radius:var(--radius);font-size:var(--size-14);box-shadow:var(--shadow)}
-.homeTitle small{color:var(--text);letter-spacing:.12em;font-size:var(--size-13)}
 #homePane h2{font:900 var(--size-24)/1.6 var(--font);color:var(--text);padding:0;margin:3px 0 6px;background:none;border:none}
 #homePane h2:before{display:none}
 #homePane h3{font-size:var(--size-16);margin:17px 0 8px}
@@ -311,25 +309,9 @@ body.night #m #farm button[aria-pressed=true]{color:var(--ink)}
 #homePane h3:after{content:'';height:1px;flex:1;background:var(--line)}
 .book #homePane h3{font-family:var(--font);font-weight:900}
 .book #homePane h3:before{content:'';width:11px;height:19px;background:var(--surface);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
-.book #homePane .homeTitle{position:relative;background:var(--surface)}
-.book .homeTitle:after{content:'';font-size:var(--size-24);line-height:62px;text-align:center;width:60px;height:60px;position:absolute;right:22px;top:19px;color:var(--text);border:1px solid var(--border);outline:1px dashed var(--border);outline-offset:4px;border-radius:var(--radius)}
-.book #homePane .uxGrid button{border-radius:var(--radius);box-shadow:var(--shadow)}
-.clean .homeTitle{box-shadow:var(--shadow);background:none;color:var(--ink);padding:0 0 6px}
-.clean #homePane .homeTitle h2{color:var(--ink);font-family:var(--font);font-weight:750}
-.clean #homePane .homeTitle small{display:none}
-.clean #homePane .uxGrid{gap:1px;background:var(--line);overflow:hidden;border-radius:var(--radius)}
-.clean #homePane .uxGrid button{border:0;border-radius:0;padding:16px 13px}
 .clean #homePane h3:after{display:none}
 .clean #homePane h3{font-size:var(--size-16)}
-.rpg #homePane .uxGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.rpg #homePane .uxGrid button{flex-direction:column;justify-content:center;gap:5px;padding:10px 0 9px;box-shadow:var(--shadow);border:1px solid var(--border);border-radius:var(--radius);font-size:var(--size-14)}
-.rpg #homePane .uxGrid svg{width:38px;height:38px;padding:7px;color:var(--text);background:var(--surface);border-radius:var(--radius);border:2px solid var(--border)}
-.rpg #homePane .uxGrid button:nth-child(3n+2) svg{background:var(--surface)}
-.rpg #homePane .uxGrid button:nth-child(3n+3) svg{background:var(--surface)}
 .rpg #homePane h3:before{content:'';color:var(--jade);font-size:var(--size-13)}
-.rpg #homePane .homeTitle{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
-.rpg #homePane .homeTitle h2{font-family:var(--font)}
-.rpg .homeTitle small{color:var(--text)}
 @media(max-width:360px){.book .homeTitle:after{display:none}.uxName{flex-wrap:wrap}}
 @media(max-width:560px){.uxBar{gap:5px}.uxBar strong{font-size:var(--size-20)}.uxBar button,.uxBar #density{font-size:var(--size-13);padding:4px 7px}.uxBar small{font-size:var(--size-13)}.uxBar span:empty{display:none}.uxBar small{margin-right:auto}}
 @media(max-width:367px){.uxBar strong{font-size:var(--size-16)}.uxBar small{font-size:var(--size-12)}.uxBar button,.uxBar #density{padding:4px 5px}.uxBar{gap:3px}}
@@ -366,7 +348,6 @@ body.night #m .uxBar button[aria-expanded=true],body.night #uxMenu .fb-btn{color
 body.night #m .uxEls [aria-pressed=true]{outline:2px solid var(--ink);color:var(--text)}
 body.night #m .uxEls [aria-pressed=true]:before{background:var(--surface)}
 body.night #uxMenu .fb-btn{background:var(--jade)}
-body.night .homeTitle{--ink:var(--surface)}
 body.night #m #farm button[aria-pressed=true]{background:var(--surface);color:var(--text)}
 body.night #m .uxBook button.owb{color:var(--ink)}
 body.night #uxMenu #uxOps button{background:var(--soft);color:var(--ink)}
@@ -415,7 +396,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 .healthRow small{color:var(--mut)}
 @media(max-width:480px){.healthRow{grid-template-columns:1fr 1fr}.healthRow small{grid-column:1/-1}}
 </style><link rel="stylesheet" href="/assets/dark-wiki.css"></head><body class="rpg">
-<header><div class="top"><h1>エレスト 評級與配裝</h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
+<header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
@@ -636,7 +617,7 @@ const guideShelf=(()=>{
  function home(){
    const favs=read('favs'),seen=read('seen');
    const focus=DB.CH.filter(c=>c.o&&lvOf(c.b)<120&&c.f.some(f=>String(f[0])===String(c.o)&&f[2]>=95&&f[4])).sort((a,b)=>(DB.TI[b.o]?.[0]||0)-(DB.TI[a.o]?.[0]||0)).slice(0,4);
-   return '<section id="personal"><div class="journal" id="myGoal">'+goal()+'</div><div class="row"><h3>我的收藏</h3><button class="ch" data-open-compare>比較清單（'+read('compare').length+'）</button></div>'+(favs.length?roster(favs):'<p class="sub">在角色詳情點「收藏」，常用角色就會出現在這裡。</p>')+(seen.length?'<h3>最近查看的角色</h3>'+roster(seen):'')+(focus.length?'<details class="journal"><summary>值得檢查的養成進度</summary><p class="sub">持有型態評分至少 95 分，尚未記錄為 Lv120。未填等級也會列入。</p>'+roster(focus.map(c=>c.b))+'</details>':'')+'<p class="sub">收藏、最近查看與比較清單儲存在這台裝置。</p></section>'
+   return '<section id="personal"><div class="row"><h3>我的收藏</h3><button class="ch" data-open-compare>比較清單（'+read('compare').length+'）</button></div>'+(favs.length?roster(favs):'<p class="sub">在角色詳情點「收藏」，常用角色就會出現在這裡。</p>')+(seen.length?'<h3>最近查看的角色</h3>'+roster(seen):'')+(focus.length?'<details class="journal"><summary>值得檢查的養成進度</summary><p class="sub">持有型態評分至少 95 分，尚未記錄為 Lv120。未填等級也會列入。</p>'+roster(focus.map(c=>c.b))+'</details>':'')+'<p class="sub">收藏、最近查看與比較清單儲存在這台裝置。</p><div class="journal" id="myGoal">'+goal()+'</div></section>'
  }
  function stages(c){
    const stages=DB.SG.filter(x=>x.u?.some(([id])=>CM[id]===c)).slice(0,6);
@@ -672,6 +653,26 @@ const guideShelf=(()=>{
  return {home,actions,remember,stages}
 })();
 let sourceCache;
+// Home preview of the same cached snapshot used by the source status table.
+function wikiStories(news){
+ const stories=document.getElementById('wikiStories')
+ if(!stories)return
+ const sourceRows=[
+   ['officialNews','官方公告','official-news'],['officialX','官方 X','official-x'],
+   ['altema','Altema'],['noteElestAltema','攻略 note']
+ ]
+ const rows=sourceRows.flatMap(([key,label,kind])=>{
+   const src=news?.sources?.[key], own=src?.items
+   const items=Array.isArray(own)&&own.length?own:(kind&&Array.isArray(news?.items)?news.items.filter(x=>x.source===kind):[])
+   return items.filter(x=>x.title&&/^https:\/\//i.test(x.url)).slice(0,2)
+    .map(x=>({x,label:label+(src?.preserved?'（快取）':''),when:Date.parse(x.date)||0}))
+ }).sort((a,b)=>b.when-a.when)
+ const date=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit'})
+ stories.innerHTML=rows.map(({x,label,when})=>{
+   const title=String(x.title).replace(/^／\s*|[＼／]|[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim()||label
+   return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><time title="'+esc(x.date||'')+'">'+(when?date.format(when):'未標示')+'</time><span>'+esc(label)+'</span><strong title="'+esc(title)+'">'+esc(title)+'</strong></a>'
+ }).join('')||'<p class="sub">'+(news?'目前沒有更新。':'暫時讀不到更新，請稍後再試。')+'</p>'
+}
 async function guideHealth(){
  const panel=document.getElementById('guideHealth');if(!panel)return;
  if(!sourceCache||Date.now()-sourceCache.time>300000){
@@ -681,6 +682,7 @@ async function guideHealth(){
  }
  const [h,news,tiers]=await sourceCache.p;
  if(!panel.isConnected)return;
+ wikiStories(news);
  const stamp=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'尚無紀錄';
  const status=(n,ok,when,old,label)=>'<div class="healthRow"><strong>'+esc(n)+'</strong><span>'+(label|| (ok?(Date.now()-Date.parse(when)>36*3600000?'超過 36 小時':'讀取成功'):old?'沿用前次資料':'未取得'))+'</span><small>'+stamp(when)+'</small></div>';
  const names={officialNews:'官方公告',officialX:'官方 X',altema:'Altema',noteElestAltema:'攻略筆記'};
@@ -913,8 +915,19 @@ function uxRecent(){
  try{return JSON.parse(localStorage.getItem('elestRecent')||'[]').filter(i=>[8,9,11,12,14,7].includes(i))}catch{return []}
 }
 function uxHome(){queueMicrotask(guideHealth);
- const recent=uxRecent(), symbols={[TIER_TAB]:'M4 20v-7h5v7H4Z M9 20V4h6v16H9Z M15 20V9h5v11Z',9:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M19 2v5 M16.5 4.5h5',0:'M12 3a4 4 0 1 0 .01 0 M4 21a8 7 0 0 1 16 0Z',6:'M8 4a3 3 0 1 0 .01 0 M2 20a6 6 0 0 1 12 0Z M15 4a3 3 0 0 1 0 6 M17 14q5 0 5 6h-5',14:'M4 11a8 8 0 0 1 14-4l2 2 M20 4v5h-5 M20 13a8 8 0 0 1-14 4l-2-2 M4 20v-5h5',8:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',3:'M5 3l4 1 10 11-4 4L4 8Z M12 21l9-9 M17 17l5 5',4:'M4 5h16v16H4Z M9 5V2h6v3 M8 13l3 3 5-6',1:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',2:'M3 21l5-5 M4 12l8 8 M7 14L17 4l5-2-2 6-10 9',5:'M12 2l10 6-10 14L2 8Z M2 8h20 M12 2L8 8l4 14 4-14Z',10:'M5 2h14v20H5Z M12 7l4 5-4 5-4-5Z'},link=(i,label)=>'<button data-route="'+i+'">'+(label&&i!==TIER_TAB?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>')+(label||TABS[i].n)+'</button>'
- return '<section id="homePane"><div class="homeTitle"><small>エレスト　／　攻略手冊</small><h2>我的攻略首頁</h2><div>已持有　'+inventory.filter(c=>c.o).length+' 角色　·　'+DB.MYS.length+' 輔助　·　'+DB.WE.filter(w=>w.o).length+' 武器</div></div><div class="uxScan"><button data-open-scanner="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>截圖辨識／批量標記</button><button data-open-custom="new">＋ 自訂新卡</button></div><button type="button" data-coach>我現在該做什麼？　›</button>'+assistTraining('compact')+'<h3>常用功能</h3><div class="uxGrid">'+[0,6,14,8,3,4].map(i=>link(i)).join('')+'</div><button id="uxSources" data-route="13" type="button"><span>官方 Wiki 與攻略情報</span><small>資料庫・自動更新 ›</small></button>'+guideShelf.home()+'<details class="journal" id="guideHealth"><summary>資料來源與更新紀錄</summary></details><h3>最近看過的攻略</h3><div class="uxRecents">'+(recent.map(i=>link(i,TABS[i].n+'　›')).join('')||'<p>讀過的攻略會留在這裡，方便下次接著看。</p>')+'</div><h3>圖鑑與養成</h3><div class="uxGrid">'+[1,2,5,10,TIER_TAB,9].map(i=>link(i)).join('')+'</div></section>'
+ const recent=uxRecent(), symbols={[TIER_TAB]:'M4 20v-7h5v7H4Z M9 20V4h6v16H9Z M15 20V9h5v11Z',9:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M19 2v5 M16.5 4.5h5',0:'M12 3a4 4 0 1 0 .01 0 M4 21a8 7 0 0 1 16 0Z',6:'M8 4a3 3 0 1 0 .01 0 M2 20a6 6 0 0 1 12 0Z M15 4a3 3 0 0 1 0 6 M17 14q5 0 5 6h-5',14:'M4 11a8 8 0 0 1 14-4l2 2 M20 4v5h-5 M20 13a8 8 0 0 1-14 4l-2-2 M4 20v-5h5',8:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',3:'M5 3l4 1 10 11-4 4L4 8Z M12 21l9-9 M17 17l5 5',4:'M4 5h16v16H4Z M9 5V2h6v3 M8 13l3 3 5-6',1:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',2:'M3 21l5-5 M4 12l8 8 M7 14L17 4l5-2-2 6-10 9',5:'M12 2l10 6-10 14L2 8Z M2 8h20 M12 2L8 8l4 14 4-14Z',10:'M5 2h14v20H5Z M12 7l4 5-4 5-4-5Z'},link=(i,label)=>'<button data-route="'+i+'">'+(label&&i!==TIER_TAB?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>')+(label||!compact[i]?label||TABS[i].n:'<span>'+TABS[i].n+'</span><span class="abbr">'+compact[i]+'</span>')+'</button>'
+ const compact={0:'角色',6:'配隊',14:'周回',8:'關卡',3:'配裝',4:'持有'}
+ return '<section id="homePane">'+
+  '<div class="wiki-links" aria-label="常用功能">'+[0,6,14,8,3,4].map(i=>link(i)).join('')+'</div>'+
+  '<div class="wiki-counts"><strong>已持有</strong><span>角色 <b>'+inventory.filter(c=>c.o).length+'</b></span><span>輔助 <b>'+DB.MYS.length+'</b></span><span>武器 <b>'+DB.WE.filter(w=>w.o).length+'</b></span></div>'+
+  '<section id="wikiNews"><div class="wiki-heading"><h2>遊戲更新</h2><button id="uxSources" data-route="13" type="button">完整情報與官方 Wiki</button></div>'+
+  '<div id="wikiStories" aria-live="polite">讀取更新紀錄中…</div>'+
+  '<div class="wiki-repo"><strong>GitHub</strong><a href="https://github.com/Weio20050214/elest-guide/commits/main/" target="_blank" rel="noopener noreferrer">版本紀錄</a><a href="https://github.com/Weio20050214/elest-guide/actions/workflows/x-hourly.yml" target="_blank" rel="noopener noreferrer">X 同步</a><a href="https://github.com/Weio20050214/elest-guide/actions/workflows/update-wiki-and-deploy.yml" target="_blank" rel="noopener noreferrer">攻略同步</a></div>'+
+  '<details class="journal" id="guideHealth"><summary>資料來源與更新紀錄</summary></details></section>'+
+  guideShelf.home()+
+  '<h3>圖鑑與養成</h3><div class="wiki-links more">'+[1,2,5,10,TIER_TAB,9].map(i=>link(i)).join('')+'</div>'+
+  '<div class="wiki-tools"><button data-open-scanner="scan">截圖辨識／批量標記</button><button data-open-custom="new">自訂新卡</button><button data-coach>我現在該做什麼？</button></div>'+
+  assistTraining('compact')+'<h3>最近看過的攻略</h3><div class="uxRecents">'+(recent.map(i=>link(i,TABS[i].n)).join('')||'<p>讀過的攻略會留在這裡，方便下次接著看。</p>')+'</div></section>'
 }
 function uxDetail(){
  const c=CB[window.uxId]
@@ -4058,7 +4071,7 @@ window.__elestScannerBridge={
  const paths=['M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2Z','M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M2 20v-2a6 5 0 0 1 12 0v2H2 M15 4a3 3 0 0 1 0 6 M17 13q5 1 5 7h-5','M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16','M4 5h16v16H4Z M8 5V2h8v3 M8 13l3 3 5-6','M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z']
  dock.id='uxDock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label','常用功能')
  dock.innerHTML=labels.map((n,i)=>'<button data-route="'+pages[i]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'+n+'</button>').join('')
- by('header').after(dock)
+ by('header .top').append(dock)
  menu.id='uxMenu';menu.setAttribute('aria-label','全部功能')
  menu.innerHTML='<div class="uxTools"><strong>全部功能</strong><button data-route="home">首頁</button><button id="uxClose">關閉</button></div>'+[['圖鑑與評價',0,1,2,5,10,TIER_TAB],['配裝與養成',3,4,6,7],['攻略與資料',8,14,9,11,12,13]].map(([n,...ids])=>'<h3>'+n+'</h3><div class="uxGrid">'+ids.map(i=>'<button data-route="'+i+'">'+(i===14?'周回推薦':TABS[i].n)+'</button>').join('')+'</div>').join('')+'<h3>我的工具</h3><div class="uxGrid" id="uxOps"></div>'
  document.body.append(menu)

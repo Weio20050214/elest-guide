@@ -73,7 +73,7 @@
       P + " .nf-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 0}" +
       "@media (min-width:900px){" + P + " .nf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}" +
       P + " .nf-card{display:flex;align-items:stretch;gap:12px;position:relative;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:var(--motion);min-width:0}" +
-      P + " a.nf-card:hover{box-shadow:var(--shadow);border-color:var(--border);transform:translateY(-1px);text-decoration:none}" +
+      P + " a.nf-card:hover{box-shadow:var(--shadow);border-color:var(--border);text-decoration:none}" +
       P + " a.nf-card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}" +
       P + " .nf-thumb{position:relative;flex:0 0 128px;width:128px;height:72px;border-radius:var(--radius);overflow:hidden;background:var(--surface);align-self:flex-start}" +
       P + " .nf-thumb img{position:absolute;inset:0;width:128px;height:72px;object-fit:cover;display:block;border:0}" +
