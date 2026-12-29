@@ -424,6 +424,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <script src="/assets/roster.v1.js"></script>
 <script src="/assets/assist-unlock.v1.js?v=pumpkin2"></script>
 <script src="/assets/skill-audit.v1.js?v=1230"></script>
+<script src="/assets/skill-effects.v1.js"></script>
 <script src="/assets/combat-rules.v3.js"></script>
 <script src="/assets/hd-icons.v1.js?v=stableboard"></script>
 <script src="/assets/tier-list.v1.js?v=stableboard"></script>
@@ -718,17 +719,39 @@ async function guideHealth(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-health-refresh]')){sourceCache=null;guideHealth()}});
 
-function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf.stages(c)+assistTraining('detail',c)+'<div class="uxJump">'+['強點','怎麼拿',c.iw?'理想武器與輔助':'',c.tm?'實戰配隊':'',c.sk?'技能':''].filter(Boolean).map(v=>'<button data-jump="'+v+'">'+v+'</button>').join('')+'</div>';const big=c.sk;if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
+// Join by form and official slot at render time only. Search, combat and
+// ownership keep their original inputs, even for shared skill names.
+function characterSkills(c){
+ const cards=c.sk||[],parts=[];
+ for(const id of c.i.map(String)){
+  const [,local=[],abilities=[]]=cards.find(row=>String(row[0])===id)||[];
+  const ids=audit.f[id]?.[0]||[];
+  const slots=ids.some(Boolean)?ids:local.map(()=>null);
+  const rows=slots.map((sid,k)=>{
+   if(ids.length&&!sid)return '';
+   const [label,zh,ja]=local[k]||[];
+   const effect=zh||ja||globalThis.EL_SKILL_TEXT?.[sid];
+   const name=label||audit.s[sid]?.[0]||'技能';
+   const source=sid?'<a class="skill-source" href="https://elementalstory.com/actionskill_'+sid+'/" target="_blank" rel="noopener" aria-label="官方技能 '+esc(name)+'">官方</a>':'';
+   const original=zh&&ja&&zh!==ja?'<details><summary>日文原文</summary><p lang="ja">'+esc(ja)+'</p></details>':'';
+   return '<section class="skill-entry"><div class="skill-line"><span>技 '+(k+1)+'</span><b lang="ja">'+esc(name)+'</b>'+source+'</div><p'+(zh?'':' lang="ja"')+'>'+esc(effect||'目前無法讀取技能敘述。')+'</p>'+original+'</section>';
+  }).join('');
+  if(rows)parts.push('<section class="skill-set"><h3>技能 · '+esc(N(id))+'</h3>'+rows+'</section>');
+  if(abilities.length)parts.push('<h3>能力 · '+esc(N(id))+'</h3>'+abilities.map(([n,z,j])=>'<div class="sk"><b>'+esc(n)+'</b><p>'+esc(z||j)+'</p>'+(j&&j!==z?'<details><summary>日文原文</summary><p lang="ja">'+esc(j)+'</p></details>':'')+'</div>').join(''));
+ }
+ return parts.join('');
+}
+function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf.stages(c)+assistTraining('detail',c)+'<div class="uxJump">'+['強點','怎麼拿',c.iw?'理想武器與輔助':'',c.tm?'實戰配隊':'',c.sk||c.i.some(id=>audit.f[id])?'技能':''].filter(Boolean).map(v=>'<button data-jump="'+v+'">'+v+'</button>').join('')+'</div>';if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
  h+='<details class="uxGrades"><summary>各型態分數與站內評級</summary>'+c.f.map(([i,n,v,t,k])=>esc(n)+'　'+(!v&&!k?'未評分':uxGrade(v)+' · '+v+' 分'+(k?'':'（推估）'))).join('<br>')+'</details>';h+='<h3>日文榜單與論壇評價</h3>'+(c.xr?`<ul>${xs(c).map(x=>`<li>${esc(x[1])}：<b>${esc(x[2])}</b>${c.f.length>1?`（${esc(x[0])}）`:''}${x[3]?` <span class="sub">${esc(x[3])}</span>`:''} ${x[4]?src([x[4]]):''}</li>`).join('')}</ul>`:'<p class="sub">沒有找到外部評分，上面的分數是我依能力推估的。</p>');
  h+=`<h3>強點</h3><ul>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>沒有突出的功能</li>'}</ul>`;
  h+=`<h3>怎麼拿</h3><p>${aq(c.q)}</p>`;
+ h+=characterSkills(c);
  if(c.aw)h+=`<h3>オート</h3><p>${['不太適合','普通','適合'][c.au]}${c.aw.length?'：'+esc(c.aw.join('、')):''}（依能力文字推估）</p>`;
  if(c.ev?.length)h+=c.ev.map(([i,e])=>`<h3>${e.k}：${esc(N(i))}</h3><ul>${mats(e)}</ul>`).join('');
  if(c.iw||c.mw){h+='<div class="two">';if(c.iw)h+=`<div><h3>理想武器與輔助</h3>${c.iw.map(([w,n,f])=>`<div class="it">${wi(w)}<div>${wl(w)}<div class="sub">${n?`${n} 隊實際這樣裝`:'依效果推估'}${f?'':'；形狀不同，裝得上但通常放不出武器技能'}</div></div></div>`).join('')}${(c.ia||[]).map(([j,n])=>`<div class="it">${mi(j)}<div>${DB.SUP.some(s=>s.i==j)?go(1,'#'+j)+esc(N(j))+'</button>':cl(j)}<div class="sub">輔助，${n?`${n} 隊實際使用`:'依效果推估'}</div></div></div>`).join('')}</div>`;
  h+=`<div><h3>用我現有的</h3>${(c.mw||[]).map(([w,s,f])=>`<div class="it">${wi(w)}<div>${wl(w)}<div class="sub">你的階段 ${RK[s-1]}，以這階段能力計算${f?'':'；形狀不同，裝得上但通常放不出武器技能'}</div>${lay(w,s)}</div></div>`).join('')||'<p class="sub">沒有同屬性的合適武器</p>'}${(c.ma||[]).map(j=>`<div class="it">${mi(j)}<div>${esc(N(j))}<div class="sub">輔助</div></div></div>`).join('')}</div></div><p class="sub">${c.sf?'這隻可無視裝備條件或能裝兩把。':'同屬性的武器就能裝；標「＋」的武器還要形狀一樣。依 X 過關隊的實際裝備整理，官方 Wiki 沒寫。'}</p>`}
  if(c.tm)h+=`<h3>實戰配隊（採用 ${c.tm.n} 隊、${c.tm.u} 位玩家，傷害中位數 ${c.tm.med}）</h3>${c.tm.pp.length?`<p>常見隊友：${c.tm.pp.map(([m,n])=>`${cl(m)} ${n} 次`).join('、')}</p>`:''}${c.tm.b.map(team).join('')}`;
  else if(c.inf)h+=`<h3>推論配隊（沒有合格的實戰隊伍，無傷害數據）</h3><div class="grid">${c.inf.map(m=>`<div class="it">${mi(m)}${cl(m)}</div>`).join('')}</div>`;
- if(big)h+=c.sk.map(([i,s,a])=>`<h3>技能：${esc(N(i))}</h3>${[...s,...a].map(([n,z,j])=>`<div class="sk"><b>${esc(n)}</b><br>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></div>`).join('')}`).join('');
  for(const i of c.i){
   h+=auditDetails(i);
   const unit=DB.AU[i],checked=unit?.checkedSkills;if(!checked?.names)continue;

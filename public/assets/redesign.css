@@ -303,3 +303,23 @@ body #m #tl-root details.tl-note[open] summary:before{content:"−"}
   body #m #tl-root .tl-rank small{font-size:11px}
   body #m #tl-root .tl-rank{padding-inline:2px}
 }
+
+/* Skill numbers stay distinct from grades, damage and timing notes. */
+body :is(#m,#db) .skill-set{margin-block:16px;background:var(--card);border:var(--edge);border-radius:var(--panel)}
+body :is(#m,#db) .skill-set h3{padding:12px;margin:0;font-size:calc(var(--copy) + 1px);background:var(--soft);color:var(--ink);border-radius:11px 11px 0 0}
+.skill-entry{border-top:var(--edge);padding:8px 12px 12px;color:var(--ink);overflow-wrap:anywhere}
+.skill-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;line-height:1.4}
+.skill-line span{color:var(--acc);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-weight:700;font-size:var(--caption)}
+body :is(#m,#db) .skill-entry p{margin:4px 0 0;max-width:48em;line-height:1.65;color:var(--ink);font-size:var(--copy)}
+.skill-entry summary{color:var(--acc);font-size:var(--caption);cursor:pointer}
+body :is(#m,#db) .skill-line .skill-source{display:flex;justify-content:center;align-items:center;min-width:40px;min-height:40px;font-size:var(--caption);color:var(--acc)}
+body :is(#m,#db) .skill-set h3{scroll-margin-top:88px}
+
+/* Dock the existing jump button outside the text column. */
+body .pt-top{background:var(--deep);border-radius:var(--radius);box-shadow:none}
+body .pt-top:not(.pt-show){visibility:hidden}
+body .pt-top:hover{background:#623e25}
+@media(max-width:1250px){
+  body:has(>.pt-top.pt-show)>header{padding-right:64px}
+  body .pt-top{bottom:auto;top:11px;right:12px;width:44px;height:44px;background:#624633;z-index:13}
+}
