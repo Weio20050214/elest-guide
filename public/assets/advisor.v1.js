@@ -244,7 +244,7 @@ function configFor(x){
  const boss=score?2:x.i<2?5:x.i===2?2:0
  const a=score?3:x.i<2?4:+(v.sg||0)
  const split=t=>(t||'').split(',').filter(Boolean)
- return {mp:0,mpStage:score||x.i<2?1:Battle.infer(x.full,x.s?.g),a,boss,lv:+v.sl||lvS(x.full)||0,bsp:0,rc:new Set(),rx:new Set(split(v.sx).map(Number)),bc:new Set(split(v.sb)),ck:split(v.sk).map(Number),mix:score||x.i<2?1:+(v.sp||0),m:0,all:0,ownedMax:0,pure:0,pin:split(v.si).filter(i=>String(CM[i]?.o)===i),out:[],msg:'',res:null,rt:0}
+ return {mp:0,mpStage:score||x.i<2?1:Battle.infer(x.full,x.s?.g),a,boss,lv:+v.sl||lvS(x.full)||0,bsp:0,rc:new Set(),rx:new Set(split(v.sx).map(Number)),bc:new Set(split(v.sb)),ck:split(v.sk).map(Number),mix:score||x.i<2?1:+(v.sp||0),m:0,aid:null,all:0,ownedMax:0,pure:0,pin:split(v.si).filter(i=>String(CM[i]?.o)===i),out:[],msg:'',res:null,rt:0}
 }
 function stageControls(x){
  const o=configFor(x)
