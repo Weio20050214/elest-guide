@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 287,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 26,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-29T12:22:53+08:00",
+      "checkedAt": "2026-12-29T21:29:50+08:00",
       "lastSweepAt": "2026-12-29T12:22:53+08:00",
-      "newestAt": "2026-12-29T01:14:00+08:00",
+      "newestAt": "2026-12-29T17:05:00+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 288,
+      "count": 286,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 26,
-          "scanned": 289,
-          "unique": 289,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 2,
             "404": 1
           },
-          "items": 0
+          "items": 2
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-29T12:22:53+08:00"
+      "lastSuccessAt": "2026-12-29T21:29:50+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -299,6 +299,20 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137837277661327840",
+      "title": "／ まもなく終了 「前夜祭記念！超大感謝祭特別召喚」 #エレスト ＼ 新登場した「★6 コリンナ」がピックアップされている召喚だよー‼️ この機",
+      "date": "2026-12-29T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2137836017600417855",
+      "title": "／ 🔔「年越しミッション」開催🔔 ＼ 2026年もあとわずか！ 達成条件や報酬の数が除夜の鐘の\"108\"にちなんだミッションをすべて綺麗にクリア",
+      "date": "2026-12-29T17:00:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2137597950713028728",
@@ -2405,34 +2419,6 @@
       "url": "https://x.com/elementalstory/status/2127054983321317578",
       "title": "／ ログインするだけで 新★6「聖奏のブレーメン」が手に入る‼️ ＼ 「聖夜を告げる童話協奏曲」開催記念ログインボーナスがスタート🎄 クリスタル",
       "date": "2026-11-29T23:00:01+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126978451471216977",
-      "title": "/／ 11月29日(日) 全国大会 開始は19:00から！ \\＼ 🏆栄光の座を勝ち取るのは 果たして誰か――！？🔥#エレスト",
-      "date": "2026-11-29T17:55:54+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126971934315520199",
-      "title": "／ ページをめくれば、そこは鈴の音が響く雪の世界…！🎄 ＼#エレスト 新イベント 「聖夜を告げる童話協奏曲」 いよいよ明日11/30(月)18:",
-      "date": "2026-11-29T17:30:01+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126965640288522618",
-      "title": "／ 「ブラックフライデー特別召喚」まもなく終了！ ⚡★6出現率3倍！ ⚡10連召喚1回目と6回目は150クリスタル！ ⚡10連召喚5回目で★6確",
-      "date": "2026-11-29T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2126965136774889585",
-      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ」 開催予告！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【💧水属性のマナ",
-      "date": "2026-11-29T17:03:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
