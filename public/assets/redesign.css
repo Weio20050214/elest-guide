@@ -190,3 +190,71 @@ body #m .a9{background:#67594d}
   body #m .uxBar button{padding-inline:8px}
   body #m .uxEls{gap:4px}
 }
+
+/* Materials share #l with equipment. Cards, inventory and loadouts. */
+body #m :is(.cds,.og,.mem,.two,.lay,.grid,.shelfGrid){gap:var(--s2);min-width:0}
+body #m .cds>div{min-width:0;max-width:100%;padding:4px 8px;background:var(--soft);border-radius:var(--radius)}
+body #m .cds>div span{min-width:0;line-height:1.45}
+body #m .og{grid-template-columns:repeat(auto-fill,minmax(min(252px,100%),1fr))}
+body #m .ow{padding:8px;border-radius:var(--radius);line-height:1.4}
+body #m .ow.on{border-color:var(--ok);box-shadow:inset 3px 0 var(--ok)}
+body #m .ow button{overflow-wrap:anywhere;flex-shrink:1}
+body #m .ow select{flex:none;width:auto;max-width:38%}
+body #m #oq{position:sticky;top:var(--sticky);z-index:4;min-height:44px;border-color:var(--mut);box-shadow:var(--shadow)}
+body #m .otool{gap:8px;flex-wrap:wrap}
+body #m :is(.tm,.mem>div,.cdb,.draftBody,.sf-dmg,.sf-dh){min-width:0;overflow-wrap:anywhere}
+body #m .mem{grid-template-columns:repeat(4,minmax(0,1fr));margin-block:8px}
+body #m .mem>div{background:var(--card);border:var(--edge);border-radius:var(--radius);padding:8px;line-height:1.45;font-size:var(--caption)}
+body #m .mem .sm{gap:4px}
+body #m .mem .lk{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:start}
+body #m .tm{padding:12px}
+body #m :is(.sf-dh,.dh){font-weight:700;color:var(--ink)}
+body #m :is(#guideChooser,#teamCoverage,.journal,#guideHealth){border-radius:var(--panel);border:var(--edge);background:var(--card);padding:8px 12px}
+body #m :is(#teamSearch,#guidePick){width:100%;min-width:0;padding:8px}
+body #m :is(.flt,.otool) :is(input,select,button){line-height:1.35}
+body #m .flt>div{gap:4px 8px;align-items:center}
+body #m .flt>div>span{font-weight:650;color:var(--mut)}
+body #m :is(.g,.tg){white-space:normal;max-width:100%;overflow-wrap:anywhere}
+body #m :is(.cdb,.tm) :is(.sub,small){line-height:1.45}
+/* Stages, farming and pulls. */
+body #m :is(.bos,.ln,.pl,.us,.pl>div){min-width:0;overflow-wrap:anywhere}
+body #m .bos{align-items:start;gap:8px}
+body #m .pl{border-radius:var(--panel);background:var(--card);padding:12px;border:var(--edge)}
+body #m .pl img{object-fit:contain;max-width:100%;height:auto}
+body #m #farm .fhero{border-radius:var(--panel);padding:12px 16px;color:#fff4df;background:var(--deep)}
+body #m #farm .fhero strong{font-size:var(--title)}
+body #m #farm .fbar{gap:8px;flex-wrap:wrap}
+body #m #farm .fbar button{border-radius:var(--radius);line-height:1.4}
+body #m #farm article{border:var(--edge);background:var(--card);border-radius:var(--panel);padding:12px 16px;box-shadow:var(--shadow)}
+body #m #farm :is(dd,dt){line-height:1.55}
+body #m #farm :is(.fnote,.fstop){border-radius:var(--radius);padding:8px 12px;background:var(--soft);color:var(--ink)}
+/* Reference, tutorials, home and database */
+body #m :is(.tw,table,.healthRow,.homeTitle,.uxGrid){min-width:0;max-width:100%}
+body #m table{font-size:var(--caption);line-height:1.45;background:var(--card)}
+body #m :is(td,th){padding:8px;border-color:var(--line)}
+body #m th{background:var(--soft);color:var(--ink)}
+body #m tr:nth-child(even),body #m tr.db-ver{background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+body #m #homePane .homeTitle{background:var(--deep);box-shadow:none;border-radius:var(--panel);color:#fff5e2;padding:16px}
+body #m #homePane .homeTitle h2{color:inherit;font-size:var(--title)}
+body #m #homePane :is(.uxGrid,.uxScan){gap:8px}
+body #m #homePane .uxGrid button{background:var(--card);color:var(--ink);border:var(--edge);border-radius:var(--panel);box-shadow:var(--shadow)}
+body #m #homePane .uxGrid button svg{background:var(--soft);color:var(--acc);box-shadow:none}
+@media(max-width:849px){
+  body #m :is(.mem,.two,.lay){grid-template-columns:repeat(2,minmax(0,1fr))}
+  body #m :is(.flt,.row,.mem,.og,.cds,.tl-stat,.tl-note,.box,.bd,.pi,li) a:not(.tl-open){display:inline-flex;align-items:center;min-height:40px;min-width:40px;max-width:100%;vertical-align:middle}
+  body #m label:has(input:is([type=checkbox],[type=radio])){display:inline-flex;align-items:center;min-height:40px;gap:4px}
+  body #m .db-t :is(td,th){white-space:normal;overflow-wrap:anywhere;padding:6px 4px}
+}
+@media(max-width:660px){
+  body #m :is(.two,.lay){grid-template-columns:minmax(0,1fr)}
+  body #m .db-t :is(tbody,thead){display:block}
+  body #m .db-t tr{display:grid;grid-template-columns:40px 52px minmax(0,1fr) 50px}
+  body #m .db-t tr>*:nth-child(n+5){grid-column:1/-1}
+  body #m .db-t th:nth-child(n+5){display:none}
+  body #m .db-t td:nth-child(5):before{content:"技能　";font-weight:700}
+  body #m .db-t td:nth-child(6):before{content:"速刷　";font-weight:700}
+  body #m .db-t td:nth-child(7):before{content:"來源　";font-weight:700}
+  body #m .db-t tr+tr{border-top:2px solid var(--mut)}
+  body #m :is(.tw td,.tw th){padding:6px 4px;white-space:normal!important;overflow-wrap:anywhere}
+  body #m .tw .ic{--s:36px}
+}
