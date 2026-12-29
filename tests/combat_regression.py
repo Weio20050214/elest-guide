@@ -487,7 +487,7 @@ print(t.evaluate("""async()=>{
   const opts={...basic,mp};
   const solo=(c,k)=>tev([c],c.h[k],opts);
   ok(solo(masamune,1).tot===86*200&&solo(masamune,2).tot===86*300,'fixed damage uses actual combo');
-  ok(solo(justice,2).tot===5000,'only official fixed component is used');
+  ok(justice.t[2][0]===6&&solo(justice,2).tot===5000+solo({...justice,skillPower:[{},{},{}]},2).tot,'Justice sourced attack plus fixed component');
   ok(solo(sedna,2).hitCount===2&&sedna.t[2][0]===5,'Sedna exact base and hit count');
   const withOne=tev([estela,sedna],sedna.h[2],opts).dm[1];
   const second={...terra,h:['','','']};

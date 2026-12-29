@@ -2370,6 +2370,11 @@ for(const [id,u] of Object.entries(DB.AU)){
  u.k=u.k.map((ops,k)=>filter(ops,k+1));
  if(u.l)u.l=u.l.map((ops,k)=>filter(ops,k+4));
 }
+if(DB.AU[3328]?.t[2]?.[0]===6){
+ const source=DB.AU[3328].checkedSkills;
+ source.note='技 1、2 提供全屬性防禦 30%／50%。技 3 以 Altema 基礎 6 倍加上官方列出的 5,000 固定傷害。';
+ source.sources.push('https://altema.jp/elesto/chara/2823');
+}
 const auditLabels='MP 連擊 操作開始 操作結束 開場或敵出現 回合結束 競技場 貫通 上限 連擊攻擊 追加發動 強化 受傷量 會心 回復 氣絕 天候 消珠 固定傷害 再連擊 機率 下回合 EX追擊 HP條件'.split(' ');
 const auditTags=bits=>auditLabels.filter((s,k)=>bits&(1<<k)).join('、');
 function auditDetails(id){
@@ -2799,7 +2804,7 @@ function* farmSteps(extraUnit){
   const aoe=mains.filter(c=>SF[c.id]?.tgt==='all'||CombatRules.m[c.id]?.aoe?.some(k=>autoTap(c).includes(k)));
   if(aoe.length&&!O.pin.length)mains=aoe;
  }else{
-  const reviewed=L.filter(c=>elemOk(c)&&(c.checkedSkills||c._cc)&&c.t.some(Boolean));
+  const reviewed=L.filter(c=>elemOk(c)&&(c.checkedSkills||c._cc||c.t.some(t=>t&&t[0]>0))&&c.t.some(Boolean));
   mains=L.filter(c=>elemOk(c)&&(sfHas(c.id,'tap')||sfHas(c.id,'atk')||sfHas(c.id,'penSkill')||c.sc>=90||c._cc&&c.t.some(Boolean)));
   const canPen=c=>O.sfPen!==1||has4870||sfHas(c.id,'penOpen')||sfHas(c.id,'penSkill')||canPenW(c);
   mains=mains.filter(canPen);
@@ -2944,6 +2949,43 @@ function* farmSteps(extraUnit){
   results[i]=sfJointRefine(r);results[i].rd=sfRankDmg(results[i]);yield results.length;
  }
  sfRankTeams(results,true);
+ // After equipment changes the leading team, recheck the lowest direct contributor.
+ // A different member may supply the finishing attack with the same legal pattern.
+ if(O.sfMode===1&&results.length&&O.pin.length<4){
+  const lead=results[0],d=sfDmg(lead),P=d.P;
+  const cells=d.cells.filter(c=>!O.boss||c.boss===O.boss);
+  const weak=lead.T.map((c,i)=>({i,c,v:cells.reduce((sum,x)=>sum+(x.direct?.[i]||0),0)}))
+    .filter(x=>!O.pin.includes(x.c.id)).sort((a,b)=>a.v-b.v||b.i-a.i);
+  const indices=new Set([weak[0]?.i,weak.find(x=>x.c===lead.M)?.i]);
+  const start=results.length;
+  if(P)for(const i of indices){
+   if(i==null)continue;
+   const picks=[];
+   for(const c of L){
+    if(O.a&&c.a!==O.a||lead.T.some(t=>t.row===c.row))continue;
+    const group=lead.T.slice();group[i]=c;
+    for(const M of group.filter(t=>mains.includes(t))){
+     const T=sfOrder(group.filter(t=>t!==M),M);
+     const rd=sfRankDmg({T,M,O,ws:T.map(()=>[]),as:T.map(()=>null),reuseP:P});
+     picks.push({T,M,rd,utility:rankSupport(c,M),slots:c.w});
+    }
+    yield results.length;
+   }
+   const byDamage=picks.sort((a,b)=>b.rd-a.rd||b.slots-a.slots||b.utility-a.utility).slice(0,12);
+   const bySupport=picks.sort((a,b)=>b.utility-a.utility||b.rd-a.rd).slice(0,10);
+   for(const {T,M} of new Set([...byDamage,...bySupport])){
+    consider(T,M,T.every(t=>t.a===M.a),P);
+    yield results.length;
+   }
+  }
+  for(const r of results.slice(start)){r.rd=sfRankDmg(r);yield results.length}
+  const more=sfRankTeams(results.slice(start),true).slice(0,3);
+  for(const r of more){
+   const i=results.indexOf(r);
+   results[i]=sfJointRefine(r);results[i].rd=sfRankDmg(results[i]);yield results.length;
+  }
+  sfRankTeams(results,true);
+ }
  const out=[],perM={},shown=new Set();
  for(const r of results){
   const key=r.T.map(c=>c.id).join(',');
