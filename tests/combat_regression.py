@@ -508,7 +508,7 @@ print(t.evaluate("""async()=>{
  return {newlyOwned:form.b,coverage:byId.size};
 }"""))
 new_id=t.evaluate("() => inventory.find(c=>c.inventoryOnly&&c.o&&c.b in OD.c&&c.a===2).b")
-t.locator('#teamCoverage > summary').click()
+if not t.locator('#teamSearch').is_visible():t.locator('#teamCoverage > summary').click()
 t.locator('#teamSearch').fill('#1515')
 assert t.locator('[data-team-pin="1515"]').is_disabled()
 t.locator('#teamSearch').fill('#'+new_id)
