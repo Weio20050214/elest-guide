@@ -38,7 +38,7 @@ print(t.evaluate("""()=>{
   const y=tev(T,'',{...O,mp,bsp:6});
   ok(y.tapDamage===18603408512&&y.hitCount===18,'calibrated opener');
   const mixed=team(['5987','5988','5522','5832']);
-  ok(tev(mixed,'',{...O,mp}).tapDamage>0&&tev(mixed,'',{...O,mp,strict:true}).tapDamage===0,'generic opener');
+  ok(tev(mixed,'',{...O,mp}).tapDamage===0&&tev(mixed,'',{...O,mp,strict:true}).tapDamage===0,'generic opener');
   const m=pt545=>weaponEffect('545',1,D[3],true,0,true,{...O,mp,pt545}).m;
   ok(m(0)===1&&m(1)===(mp===2?1.5:1),'PT gate')
  }
@@ -487,7 +487,7 @@ print(t.evaluate("""async()=>{
   const opts={...basic,mp};
   const solo=(c,k)=>tev([c],c.h[k],opts);
   ok(solo(masamune,1).tot===86*200&&solo(masamune,2).tot===86*300,'fixed damage uses actual combo');
-  ok(solo(justice,2).tot===5000,'only official fixed component is used');
+  ok(justice.t[2][0]===6&&solo(justice,2).tot===5000+solo({...justice,skillPower:[{},{},{}]},2).tot,'Justice sourced attack plus fixed component');
   ok(solo(sedna,2).hitCount===2&&sedna.t[2][0]===5,'Sedna exact base and hit count');
   const withOne=tev([estela,sedna],sedna.h[2],opts).dm[1];
   const second={...terra,h:['','','']};
