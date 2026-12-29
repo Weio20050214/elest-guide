@@ -51,3 +51,17 @@ vm.runInContext(`(()=>{
  for(let i=0;i<7;i++){AQ.extraPieces=i;rememberSearch(searchKey(),[i])}
  ok(searchMemo.size===4,'cache bounded');
 })()`,ctx);
+vm.runInContext(`(()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
+ const c=pool(true).find(c=>c.id==='5672');
+ for(const [mp,multiPieces,expected] of [[1,30,75],[1,29,50],[2,40,50]]){
+  const ops=castEffects(c,2,{mp,multiPieces});
+  ok(ops.length===3&&ops.every(op=>op[2]===expected),'dark MP threshold');
+ }
+ ok(knownStageBoss('プロキオンの試練レベルオーダー113Very Hard')===2&&!knownStageBoss('プロキオンの試練レベルオーダー110'),'boss check');
+ ok(!freshBattle().multiPieces&&freshBattle().mpRound===1&&!freshBattle().sfHP,'stage reset');
+ ok(DB.MYT.every(t=>savedTeamCheck(t).includes('data-sg')),'rerun saved example');
+ const r={T:pool().filter(c=>c.a===3&&!c.v&&c.id!=='5832').slice(0,4),e:{dom:3},O:[],miss:[]};
+ const before=r.T.map(c=>c.q),cards=projectedCards(r);
+ ok(cards&&cards.T.some((c,i)=>c.q>before[i])&&r.T.every((c,i)=>c.q===before[i]),'ability card preview leaves original intact');
+})()`,ctx);
