@@ -1149,7 +1149,7 @@ function choose(T,O,at,d,locked,measure,by={}){
   const as=arr.map((x,i)=>x?.j||locked[i]),so=arr.map(x=>x?.ops||null);
   let bits=0,u=0;const weather=new Set(),board=new Set();
   arr.forEach(x=>{if(!x)return;bits|=x.bits;u+=x.u;if(x.w)weather.add(x.w);if(['5837','5984'].includes(x.j))board.add(x.j)});
-  if(weather.size>1||board.size>1)return -Infinity;
+  if( weather.size>1||board.size>1)return -Infinity;
   const shared=[],local=arr.map(x=>{
    if(!x||!x.ops.length&&!x.w)return '';
    if(['4910','5626','5782','5761','5385','5987','5919','5593','5972'].includes(x.j)){
@@ -1572,7 +1572,7 @@ function tops(T,O){
 function* gen(a,L,O){const g=L.filter(c=>c.a==a&&!wash(c,a)),ps=new Set(O.pin),pin=L.filter(c=>ps.has(c.id));
  if(ps.size===4){if(pin.length===4&&pin.some(c=>c.a===a)&&(O.mix!==1||pin.every(c=>c.a===a))&&pin.every(c=>!wash(c,a)))yield pin;return}
  const solo=c=>{let m=0;for(const h of c.h){if(!h)continue;const e=tev([c],h,O);m=Math.max(m,e.tot>0?Math.log10(e.tot):0,Math.log10(e.amp*10)*2)}const boost=nextBoostPower(c,t=>t!==0&&(typeof t!=='string'||t[0]!=='a'||Number(t.slice(1))===a));return c.sc/8+m*.5+Math.log2(1+boost)+lg(DB.UP.u[c.id])*.6+(O.bc.some(k=>has(c.c.reduce((x,y)=>x|y),k[2]))?1.5:0)+(ps.has(c.id)?99:0)};
- g.forEach(c=>c._=solo(c));g.sort((x,y)=>y._-x._);const m=g.slice(0,20);
+ g.forEach(c=>c._=solo(c));g.sort((x,y)=>y._-x._);const m=[...new Set([...g.filter(c=>ps.has(c.id)),...g.slice(0,20)])];
  for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)for(let k=j+1;k<m.length;k++)for(let l=k+1;l<m.length;l++)yield[m[i],m[j],m[k],m[l]];
  if(O.mix==1)return;
  const W=L.filter(c=>c.v&&!wash(c,a)),H=L.filter(c=>c.a!=a&&!c.v&&!wash(c,a)&&(ps.has(c.id)||c.a==9||c.k.some(o=>o.some(z=>z[0]=='m'&&!z[3])))).sort((x,y)=>(ps.has(y.id)-ps.has(x.id))||y.sc-x.sc).slice(0,30);
@@ -1596,16 +1596,159 @@ function expv(T){let s=0;for(let i=0;i<T.length;i++){s+=.05*T[i].sc+.2*lg(DB.UP.
 // 屬性組成：1 兆以上過關隊 98% 同屬性、1% 只加無屬性、1% 混屬性
 const mixN=T=>T.some(c=>c.a!=9&&T.some(d=>d.a!=9&&d.a!=c.a))?2:T.some(c=>c.a==9)&&T.some(c=>c.a!=9)?1:0;
 const mixP=(T,O)=>O.mix==2?0:[0,2,3][mixN(T)];
-function rate(e,bits,O,T){return Battle.bonus(T,e,O)-mixP(T,O)+(e.tot>0?Math.log10(e.tot):0)*(O.rc&&O.rc.length?2:1)+expv(T)*(O.pure?.04:objective(O)==="高難度"?.45:.24)+O.bc.reduce((s,c)=>s+(cov(e,bits,c)?.9:0),0)+surv(bits,O)}
+function rate(e,bits,O,T){if(O.pure)return Math.log10(1+Math.max(0,e.tot));return Battle.bonus(T,e,O)-mixP(T,O)+(e.tot>0?Math.log10(e.tot):0)*(O.rc&&O.rc.length?2:1)+expv(T)*(O.pure?.04:objective(O)==="高難度"?.45:.24)+O.bc.reduce((s,c)=>s+(cov(e,bits,c)?.9:0),0)+surv(bits,O)}
 function equip(T,P,O){O={...O,V:AVO};T=seat(T,P,O).map(i=>T[i]);let e=tev(T,P,O),bits=e.bits;const n=T.length,ord=[...T.keys()].sort((x,y)=>e.dm[y]-e.dm[x]),used=new Set(),ws=T.map(()=>[]),as=T.map(()=>null),so=T.map(()=>null),by={};
  O.bc.forEach(c=>{const k=T.findIndex((t,i)=>has(memberBits(t,e.fd[i],O),c[2]));if(k>=0)by[c[0]]=N(T[k].id);else if(!CRN[c[0]]&&cov(e,bits,c))by[c[0]]='多段攻擊'});
- const ers=new Set(),D=e.dom>5?0:e.dom-1,WL=DB.WE.filter(w=>w.o&&DB.AW[w.i]&&!(O.xw&&O.xw.has(w.i)));
- for(let r=0;r<2;r++)for(const i of ord){const c=T[i];if(r>=c.w)continue;let B=null;for(const w of WL){if(used.has(w.i))continue;const u=DB.AW[w.i];if(!canW(c,u))continue;const s=w.o-1,rule=CombatRules.w[w.i]?.[s]||[...u.c[s],0],on=!(rule[2]&1)&&((r===0&&c.id==="5988"&&e.fd[i].includes(0))||inn(u.h,P)||(c.y==2&&e.fd[i].length>0)||(c.y==1&&e.fd[i].includes(2)));let v=(on?u.s[s][D]:0)+(rule[2]&2?0:u.b[s][D])+Battle.weapon(w,s,c,on,O,e,i);const fx=weaponEffect(w.i,s+1,T[ord[0]],i===ord[0],e.fd[ord[0]].includes(0)?0:-1,i===ord[0]&&ord[0]===0,O);v+=30*(fx.m-1+fx.flat/Math.max(1,T[ord[0]].q));const wb=(on?rule[0]:0)|rule[1],fix=O.bc.filter(x=>!by[x[0]]&&has(wb,x[2]));v+=fix.length*12;const ek=on&&u.k?u.k[s]:[];if(ek.length&&ek.every(x=>ers.has(x)))v-=4.5;if(!fix.length&&on&&(u.c[s][0]&1)&&i!=ord[0])v-=3.5;if(O.na&&on&&w.sk.some(x=>/受到的傷害[變增]/.test(x[0])))v-=3.5;if(!B||v>B.v)B={v,w,wb,fix,on,ek}}
-  if(B&&B.v>=0){used.add(B.w.i);B.ek.forEach(x=>ers.add(x));ws[i].push([B.w.i,B.w.o,B.on?1:0]);bits|=B.wb;B.fix.forEach(x=>by[x[0]]=B.w.n)}}
+ const ers=new Set(),D=e.dom>5?0:e.dom-1,WL=DB.WE.filter(w=>(O.all||w.o)&&DB.AW[w.i]&&!(O.xw&&O.xw.has(w.i)));
+ for(let r=0;r<2;r++)for(const i of ord){const c=T[i];if(r>=c.w)continue;let B=null;for(const w of WL){if(used.has(w.i))continue;const u=DB.AW[w.i];if(!canW(c,u))continue;const s=(O.all?5:w.o)-1,rule=CombatRules.w[w.i]?.[s]||[...u.c[s],0],on=!(rule[2]&1)&&((r===0&&c.id==="5988"&&e.fd[i].includes(0))||inn(u.h,P)||(c.y==2&&e.fd[i].length>0)||(c.y==1&&e.fd[i].includes(2)));let v=(on?u.s[s][D]:0)+(rule[2]&2?0:u.b[s][D])+Battle.weapon(w,s,c,on,O,e,i);const fx=weaponEffect(w.i,s+1,T[ord[0]],i===ord[0],e.fd[ord[0]].includes(0)?0:-1,i===ord[0]&&ord[0]===0,O);v+=30*(fx.m-1+fx.flat/Math.max(1,T[ord[0]].q));const wb=(on?rule[0]:0)|rule[1],fix=O.bc.filter(x=>!by[x[0]]&&has(wb,x[2]));v+=fix.length*12;const ek=on&&u.k?u.k[s]:[];if(ek.length&&ek.every(x=>ers.has(x)))v-=4.5;if(!fix.length&&on&&(u.c[s][0]&1)&&i!=ord[0])v-=3.5;if(O.na&&on&&w.sk.some(x=>/受到的傷害[變增]/.test(x[0])))v-=3.5;if(!B||v>B.v)B={v,w,wb,fix,on,ek}}
+  if(B&&B.v>=0){used.add(B.w.i);B.ek.forEach(x=>ers.add(x));ws[i].push([B.w.i,O.all?5:B.w.o,B.on?1:0]);bits|=B.wb;B.fix.forEach(x=>by[x[0]]=B.w.n)}}
  O.ws=ws;const picks=Aid46.choose(T,{...O,scaleMP:O.mp===1&&O.mpReady&&Battle.profile(T,e,O.boss||ABT[e.dom]).scale>0},e.at,e.dom,as,(_,ops)=>tev(T,P,O,ops).tot,by);
  picks.forEach((x,i)=>{if(!x)return;as[i]=x.j;so[i]=x.ops;bits|=x.bits;for(const q of O.bc)if(!by[q[0]]&&has(x.bits,q[2]))by[q[0]]='輔助 '+N(x.j)});
  const o=seat(T,P,O,so);e=tev(o.map(i=>T[i]),P,{...O,ws:o.map(i=>ws[i])},o.map(i=>so[i]));
  return{T:o.map(i=>T[i]),ws:o.map(i=>ws[i]),as:o.map(i=>as[i]),e,P,by,bits,miss:O.bc.filter(c=>c[0]=='cp'?e.mh<10:CRN[c[0]]?e.cr+5<CRN[c[0]]:!by[c[0]]),s:rate(e,bits,O,o.map(i=>T[i]))+(O.pure?0:picks.reduce((v,x)=>v+(x?.u||0),0)*(O.mp===1?.001:.0002))}}
+// Joint refinement: every eligible weapon/assist and roster row is considered for
+// local substitutions on finalists; bounded search, never a proof of a global optimum.
+function jointEval(T,P,O,ws,as){
+ const opt={...O,ws,V:AVO},pre=tev(T,P,opt);
+ const picks=as.map((j,i)=>j&&Aid46.get(j,{...T[i],a:pre.at[i]},pre.dom,opt));
+ const weather=new Set(picks.filter(x=>x?.w).map(x=>x.w));
+ if(as.some((id,i)=>id&&!picks[i])||weather.size>1||picks.filter(x=>['5837','5984'].includes(x?.j)).length>1)return null;
+ const so=picks.map(x=>x?.ops||null),e=tev(T,P,opt,so);
+ let bits=e.bits,utility=0;const by={};
+ for(const c of O.bc){const i=T.findIndex((t,i)=>has(memberBits(t,e.fd[i],O),c[2]));if(i>=0)by[c[0]]=N(T[i].id)}
+ ws.forEach((arr,i)=>arr.forEach(([j,st,on])=>{
+  const rule=CombatRules.w[j]?.[st-1]||[...DB.AW[j].c[st-1],0],wb=(on?rule[0]:0)|rule[1];
+  bits|=wb;utility+=Battle.weapon(W[j],st-1,T[i],on,O,e,i);
+  for(const c of O.bc)if(!by[c[0]]&&has(wb,c[2]))by[c[0]]=W[j]?.n||j;
+ }));
+ picks.forEach((x,i)=>{if(!x)return;bits|=x.bits;utility+=x.u*.1;for(const c of O.bc)if(!by[c[0]]&&has(x.bits,c[2]))by[c[0]]='輔助 '+N(x.j)});
+ for(const c of O.bc)if(!by[c[0]]&&cov(e,bits,c))by[c[0]]='隊伍能力';
+ const miss=O.bc.filter(c=>!cov(e,bits,c));
+ const s=rate(e,bits,O,T)+(O.pure?0:utility*.001);
+ const z=s+Battle.grade({T,P,ws,as,e,bits,miss,by,s},O)-miss.reduce((v,c)=>v+(MW_[c[0]]||.8),0);
+ return {T,P,ws,as,e,bits,miss,by,s,z};
+}
+function jointWeapon(T,P,O,e,i,j,r){
+ const c=T[i],u=DB.AW[j],w=W[j],st=O.all?5:w?.o;
+ if(!st||!u||!c.w||r>=c.w||!canW(c,u)||O.xw?.has(j))return null;
+ const rule=CombatRules.w[j]?.[st-1]||[...u.c[st-1],0];
+ const on=!(rule[2]&1)&&((r===0&&c.id==='5988'&&e.fd[i].includes(0))||inn(u.h,P)||(c.y===2&&e.fd[i].length>0)||(c.y===1&&e.fd[i].includes(2)));
+ return [j,st,+on];
+}
+function jointClean(T,P,O,ws,as){
+ const e=tev(T,P,{...O,V:AVO}),used=new Set(),mem=new Set(T.flatMap(c=>[c.id,...(CM[c.id]?.i||[]).map(String)])),aid=new Set();
+ ws=T.map((c,i)=>{const arr=[];for(const [j] of ws[i]||[]){if(used.has(j))continue;const x=jointWeapon(T,P,O,e,i,j,arr.length);if(x){arr.push(x);used.add(j)}}return arr});
+ as=T.map((c,i)=>{const j=as[i];if(!j||aid.has(j)||mem.has(j)||O.xa?.has(j)||(!O.all&&!asl().includes(j))||!Aid46.get(j,{...c,a:e.at[i]},e.dom,O))return null;aid.add(j);return j});
+ return jointEval(T,P,O,ws,as);
+}
+const jointAidIds=O=>O.all?[...new Set([...Object.keys(DB.AS),...Object.keys(Aid46.rules)])]:asl();
+async function jointRefine(seed,L,O,pulse){
+ let best=jointClean(seed.T,seed.P,O,seed.ws,seed.as);
+ if(!best)return seed;
+ const weapons=DB.WE.filter(w=>(O.all||w.o)&&DB.AW[w.i]).map(w=>w.i),aids=jointAidIds(O);
+ const timer=()=>performance.now();let last=timer(),checked=0;
+ const yieldIf=async()=>{if(++checked%64===0&&timer()-last>40){pulse?.(checked);await new Promise(r=>setTimeout(r,0));last=timer()}return O.stop};
+ const improve=x=>{if(x&&x.z>best.z+1e-8){best=x;return true}return false};
+ // Score swaps using the same damage and BOSS rules; rescore each finalist
+ // with actual host eligibility instead of assigning gear after ranking.
+ for(let round=0;round<2;round++){
+  for(let i=0;i<4;i++){
+   if(O.stop)return seed;
+   for(let slot=0;slot<Math.min(2,best.T[i].w||0);slot++){
+    const base=best;let win=base;
+    for(const j of [null,...weapons]){
+     const ws=base.ws.map(a=>a.map(x=>x.slice()));
+     if(j&&ws.some((a,k)=>a.some((x,l)=>x[0]===j&&(k!==i||l!==slot))))continue;
+     const item=j&&jointWeapon(base.T,base.P,O,base.e,i,j,slot);
+     if(j&&!item)continue;
+     if(slot>ws[i].length)continue;
+     ws[i].splice(slot,slot<ws[i].length?1:0,...(item?[item]:[]));
+     const x=jointEval(base.T,base.P,O,ws,base.as);
+     if(x&&x.z>win.z+1e-8)win=x;
+     if(await yieldIf())return seed;
+    }improve(win);
+   }
+   const base=best;let win=base;
+   const mem=new Set(base.T.flatMap(c=>[c.id,...(CM[c.id]?.i||[]).map(String)]));
+   for(const j of [null,...aids]){
+    if(j&&(mem.has(j)||O.xa?.has(j)||!Aid46.get(j,{...base.T[i],a:base.e.at[i]},base.e.dom,O)))continue;
+    const as=base.as.slice(),other=j?as.indexOf(j):-1;
+    if(other===i)continue;
+    if(other>=0)as[other]=as[i];
+    as[i]=j;
+    const x=jointClean(base.T,base.P,O,base.ws,as);
+    if(x&&x.z>win.z+1e-8)win=x;
+    if(await yieldIf())return seed;
+   }improve(win);
+  }
+  // A weapon can be more valuable on a different carrier: swap across seats.
+  const base=best;
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)for(let k=0;k<base.ws[i].length;k++)for(let l=0;l<base.ws[j].length;l++){
+   const ws=base.ws.map(a=>a.map(x=>x.slice()));[ws[i][k],ws[j][l]]=[ws[j][l],ws[i][k]];
+   if(!canW(base.T[i],DB.AW[ws[i][k][0]])||!canW(base.T[j],DB.AW[ws[j][l][0]]))continue;
+   improve(jointClean(base.T,base.P,O,ws,base.as));if(await yieldIf())return seed;
+  }
+  if(round===0&&O.pin.length<4){
+   const base=best,candidates=[];
+   for(let i=0;i<4;i++){
+    if(O.pin.includes(base.T[i].id))continue;
+    for(const c of L){
+     if(base.T.some(x=>x.row===c.row)||wash(c,base.e.dom)||O.mix===1&&c.a!==base.e.dom)continue;
+     const T=base.T.map((x,k)=>k===i?c:x);
+     if(O.a&&!T.some(x=>x.a===O.a))continue;
+     // Existing compatible loadout retained. Scan every eligible row;
+     // test both incumbent and the replacement's skill shapes.
+     let win=null;
+     for(const P of new Set([base.P,...c.h.filter(Boolean)])){
+      const x=jointClean(T,P,O,base.ws,base.as);
+      if(x&&(!O.a||x.e.dom===O.a)&&(!win||x.z>win.z))win=x;
+     }
+     if(win)candidates.push(win);
+     if(await yieldIf())return seed;
+    }
+   }
+   candidates.sort((a,b)=>b.z-a.z);
+   for(const c of candidates.slice(0,6)){
+    const x=equip(c.T,c.P,O);x.z=x.s-x.miss.reduce((v,q)=>v+(MW_[q[0]]||.8),0);
+    improve(jointClean(x.T,x.P,O,x.ws,x.as));improve(c);
+   }
+  }
+ }
+ // Retain the original if the existing ranking (including empirical bonuses) wins.
+ best.z=best.s+Battle.grade(best,O)-best.miss.reduce((v,c)=>v+(MW_[c[0]]||.8),0);
+ if(best.z+1e-8<seed.z)return seed;
+ best.joint={checked,roster:L.length,weapons:weapons.length,aids:aids.length};
+ return best;
+}
+function teamEvidence(r){
+ const rows=r.T.map(c=>{
+  const data=c.checkedSkills||DB.AU[c.id]?.checkedSkills;
+  const links=(data?.sources||[]).filter(url=>/^https:\/\//.test(url)).map((url,k)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">來源 '+(k+1)+'</a>');
+  const level=LVD[c.row]||roster.levels[c.row];
+  return '<p><b>'+esc(N(c.id))+'</b> · '+(AQ.all?'理想條件':level?'紀錄 Lv'+level:'等級未記錄，暫按 Lv99')+'<br>'+(links.join(' · ')||'技能來源欄待補')+(data?.note?'<br>'+esc(data.note):'')+'</p>'
+ });
+ return '<details class="box"><summary>養成與技能資料來源</summary>'+rows.join('')+'<p class="sub">技能來源依型態列出。等級用於關卡門檻，攻擊採資料庫數值，尚未還原每位角色的魂、覺醒、Grade 和究極珠加成。數字為模型估算。</p></details>'
+}
+function stageGoal(a){
+ const label=a.stageLabel||'';
+ if(a.scoreTrial||/アタックグランプリ|傷害賽/.test(label))return '最高傷害';
+ if(a.bc?.size||a.lv||/災厄|次元|蜃気楼|高難度|高難易度|チャレンジ|HELL|HARD|EXTRA|コンテ不可/i.test(label))return '穩定過關';
+ return /周回|速刷|素材集め|素材收集/.test(label)?'速刷':'穩定過關';
+}
+function applyStageGoal(a){
+ const g=stageGoal(a);
+ a.m=g==='速刷'?2:0;a.pure=+(g==='最高傷害');
+ if(a.m===2){a.sfStage=a.mpStage===1?1:/天上界/.test(a.stageLabel)?2:0;a.sfMode=0;a.sfWave=+/天上界|多波/.test(a.stageLabel);a.sfPen=0;a.sfPref=0}
+}
+function jointScenarios(r){
+ if(!r.joint)return '';
+ const O={...Battle.config(),boss:AQ.boss,bsp:AQ.bsp,lv:AQ.lv,cn:crn(AQ.bc),na:AQ.bc.has('na')?1:0,combo:85,ws:r.ws,V:AVO};
+ const estimate=(turn,mp)=>{const opt={...O,turn,opened:turn>1,firstRound:turn===1,multiPieces:mp};
+  const as=r.as.map((j,i)=>j&&Aid46.get(j,{...r.T[i],a:r.e.at[i]},r.e.dom,opt)?.ops);
+  return tev(r.T,r.P,opt,as).tot};
+ const scenarios=O.mp===1?[0,Math.max(0,O.multiPieces||0)].filter((x,i,a)=>a.indexOf(x)===i):[0];
+ return '<details class="c"><summary>不同回合／MP 條件比較</summary><p class="sub">固定技能形狀與已選裝備，只重算已知倍率、首次攻擊及有明確期限的效果。不假設 MP 自動累積、敵方行動、掉珠或全技能冷卻，不是完整戰鬥模擬。</p>'+scenarios.map(mp=>'<p>'+(O.mp===1?'MP '+mp+' · ':O.mp===2?'無 MP · ':'MP 待確認 · ')+'首輪 '+sfFmt(estimate(1,mp))+' ／ 第2輪 '+sfFmt(estimate(2,mp))+' ／ 第11輪 '+sfFmt(estimate(11,mp))+'</p>').join('')+'</details>';
+}
 let SUU_=null;const SUU=j=>{if(!SUU_){SUU_={};DB.SUP.forEach(x=>SUU_[x.i]=x.u||0)}return SUU_[j]||0};
 function asl(){return DB.MYS.map(x=>String(x.i)).filter(i=>DB.AS[i]&&(!CM[i]||CM[i].o===i))}
 // 種族限制：rc 只能用、rx 不能用
@@ -1618,6 +1761,16 @@ async function solve(O,tick){const L=(O.pool||pool(O.all,O.pin)).filter(c=>!O.ou
  // 擋不住 BOSS 效果要重扣：鎖鏈會鎖住全隊技能，連擊／次數護盾會讓傷害無效
  for(const r of R)r.z=r.s+Battle.grade(r,O)-r.miss.reduce((q,c)=>q+(MW_[c[0]]||.8),0);
  R.sort((x,y)=>y.z-x.z);
+ if(O.joint&&!O.re&&R.length){
+  const seeds=[...new Map(R.map(r=>[r.e.dom,r]).reverse()).values()].sort((a,b)=>b.z-a.z).slice(0,O.a?1:5);
+  for(const seed of seeds){
+   const refined=await jointRefine(seed,L,O,c=>tick&&tick(A.length-1,A.length,n+c));
+   if(O.stop)return[];
+   n+=refined.joint?.checked||0;
+   if(refined!==seed)R.push(refined);
+  }
+  R.sort((x,y)=>y.z-x.z);
+ }
  // 最好的隊還是有擋不住的：把能用輔助擋的角色留給輔助欄，再配一次
  if(!O.re&&R.length&&R[0].miss.length){const al=asl(),nx=new Set();for(const c of R[0].miss)if(c[2].length)for(const j of al)if(!O.pin.includes(j)&&CM[j]&&DB.AS[j].some(q=>has(q[2],c[2]))&&R.slice(0,5).some(r=>r.T.some(t=>t.id==j)))nx.add(j);
   if(nx.size){const O2={...O,re:1,out:[...O.out,...nx]};const R2=await solve(O2,tick);if(O.stop||O2.stop)return[];n+=R2.n||0;R.push(...R2);R.sort((x,y)=>y.z-x.z)}}
@@ -1722,7 +1875,7 @@ function infer(s='',group=''){
 const mode=()=>AQ.mp||AQ.mpStage||0
 function config(){
  const mp=mode(),score=mp===1&&AQ.scoreTrial&&AQ.a===3&&AQ.boss===2&&!AQ.all&&!AQ.bsp&&!AQ.lv&&!AQ.bc.size&&!AQ.rc.size&&!AQ.rx.size
- return {mp,pieces:AQ.pieces,...damageContext(),pt545:AQ.pt545,score,mpReady:ready,race:mp===1&&!!AQ.scoreTrial,hard:/災厄|次元|蜃気楼|高難度|高難易度|HELL|EXTRA HARD/.test(AQ.stageLabel||'')}
+ return {mp,pieces:AQ.pieces,...damageContext(),pt545:AQ.pt545,score,mpReady:ready,race:mp===1&&!!AQ.scoreTrial,hard:!!AQ.stageLabel&&stageGoal(AQ)==='穩定過關'||/災厄|次元|蜃気楼|高難度|高難易度|HELL|EXTRA HARD/.test(AQ.stageLabel||'')}
 }
 const label=m=>['待確認（暫不加分）','有 MP','無 MP'][m]
 function controls(g){
@@ -1737,7 +1890,7 @@ function coverage(){
  if(!AQ.res||AQ.m)return ''
  const {forms,missing}=teamCoverage(AQ.all)
  const we=DB.WE.filter(w=>w.o&&DB.AW[w.i])
- return comparison()+'<details class="box"><summary>技能核對 · 可試算 '+(forms.length-missing.length)+'／'+forms.length+' 隻 · 持有武器 '+we.length+' 件</summary><p>官方技能索引'+(ready?'涵蓋目前範圍 '+forms.filter(i=>data['m'+i]?.[0].length>0).length+' 隻有技能紀錄、'+we.filter(w=>data['w'+w.i]?.[0]?.length>=w.o).length+' 件當前階段武器。':'未載入，僅用站內資料，已停用 MP 加分。')+' 兩技轉珠角只核對形狀。排序另看技能形狀、可裝條件和關卡需求。未模擬逐回合掉珠、所有被動與武器充能。</p>'+(missing.length?'<p>缺本型態計算資料，略過 '+missing.slice(0,12).map(i=>esc(N(i))).join('、')+(missing.length>12?' 等':'')+'。</p>':'')+'</details>'
+ return comparison()+'<details class="box"><summary>技能核對 · 可試算 '+(forms.length-missing.length)+'／'+forms.length+' 隻 · 持有武器 '+we.length+' 件</summary><p>官方技能索引'+(ready?'涵蓋目前範圍 '+forms.filter(i=>data['m'+i]?.[0].length>0).length+' 隻有技能紀錄、'+we.filter(w=>data['w'+w.i]?.[0]?.length>=w.o).length+' 件當前階段武器。':'未載入，僅用站內資料，已停用 MP 加分。')+' 兩技轉珠角只核對形狀。排序另看技能形狀、可裝條件和關卡需求。未模擬逐回合掉珠、所有被動與武器充能。</p>'+(missing.length?'<p>缺本型態計算資料，略過 '+missing.map(i=>esc(N(i))).join('、')+'。</p>':'')+'</details>'
 }
 function profile(T,e,boss){
  let scale=0,supply=0,start=0,limit=0,growth=0
@@ -1794,7 +1947,7 @@ function grade(r,O){
  if(!O.score||r.miss.length||!r.e.tot)return 0
  const rows=samples.get(key(r.T.map(c=>c.id)))
  if(!rows)return 0
- r.observed=rows
+ r.observed=rows;if(O.pure)return 0
  if(rows.length===5){
   const j=r.T.findIndex(c=>c.id==='5988')
   if(r.e.fd[j].includes(0)&&r.ws[j].some(([w,s,on])=>w==='857'&&s===5&&on))return beltDelta
@@ -1865,7 +2018,7 @@ function report(r){
 return {infer,config,mode,label,controls,coverage,load,grade,bonus,weapon,report,profile}
 })()
 
-const AQ={pieces:5,fullHP:0,extraPieces:0,multiPieces:0,firePieces:0,burnOrBind:0,bindCleared:0,enemySex:0,openDoor:0,fireBoard:0,lightBoard:0,woodBoard:0,waterBoard:0,pt545:0,mp:0,mpStage:0,a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),rt:0,bc:new Set(),pin:[],out:[],res:null,run:0,msg:'',m:0,all:0,pure:0,lv:0,mix:0,sfMode:0,sfWave:0,sfPen:0,sfPref:0,sfStage:0};
+const AQ={joint:1,pieces:5,fullHP:0,extraPieces:0,multiPieces:0,firePieces:0,burnOrBind:0,bindCleared:0,enemySex:0,openDoor:0,fireBoard:0,lightBoard:0,woodBoard:0,waterBoard:0,pt545:0,mp:0,mpStage:0,a:0,boss:0,bsp:0,rc:new Set(),rx:new Set(),rt:0,bc:new Set(),pin:[],out:[],res:null,run:0,msg:'',m:0,all:0,pure:0,lv:0,mix:0,sfMode:0,sfWave:0,sfPen:0,sfPref:0,sfStage:0};
 // ---- 速刷／先制周回（人工核對標籤表，依 speedfarm_spec.md）
 const SF={
  '3380':{role:['chip'],desc:'敵人出現時削減 10% HP，對光屬敵人為 20%（比例傷害另計）。'},
@@ -1966,7 +2119,7 @@ function sfEquip(T,M,O){
  const n=T.length,ws=T.map(()=>[]),as=T.map(()=>null),notes=[];
  const usedW=new Set(),mem=new Set(T.flatMap(c=>[c.id,...(CM[c.id]?.i||[]).map(String)]));
  const WL=DB.WE.filter(w=>(O.all||w.o)&&DB.AW[w.i]);
- const addW=(slot,wid,note)=>{const w=W[wid];if(!w||T[slot].draft||O.xw?.has(wid)||!sfOwnWp(wid,O.all)||!DB.AW[wid]||!canW(T[slot],DB.AW[wid])||usedW.has(wid)||ws[slot].length>=Math.max(1,T[slot].w||1))return false;usedW.add(wid);ws[slot].push([wid,O.all?5:(w.o||1),note||'']);return true};
+ const addW=(slot,wid,note)=>{const w=W[wid];if(!w||T[slot].draft||O.xw?.has(wid)||!sfOwnWp(wid,O.all)||!DB.AW[wid]||!canW(T[slot],DB.AW[wid])||usedW.has(wid)||ws[slot].length>=Math.max(0,T[slot].w||0))return false;usedW.add(wid);ws[slot].push([wid,O.all?5:(w.o||1),note||'']);return true};
  const D=(M.a>=1&&M.a<=5)?M.a-1:0;
  let penSrc='';
  if(sfHas(M.id,'penOpen'))penSrc='開場技能貫通（'+N(M.id)+' 技1）';
@@ -2011,7 +2164,7 @@ function sfEquip(T,M,O){
   // 0 回合：只裝在 0 回合真的有效果的武器（技能1威力、第一擊、屬性味方傷害被動）；轉珠變珠／マルチ珠武器不算
   while(ws[n-1].length<Math.max(1,M.w||1)){
    let best=null;
-   for(const wid of ['472','627','480','375','377','555','373']){
+   for(const wid of new Set(['472','627','480','375','377','555','373',...WL.map(w=>w.i)])){
     if(O.xw?.has(wid)||!sfOwnWp(wid,O.all)||usedW.has(wid))continue;
     const u=DB.AW[wid];if(!u||!canW(M,u))continue;
     let val=0,lab='';
@@ -2021,6 +2174,7 @@ function sfEquip(T,M,O){
     }else if(wid==='472'){const m=sfS1Mul(wid,O);if(mainS1&&m>1){val=m;lab='自身技能1威力 '+sfX(m)+' 倍（持有 '+RK[sfWStage(wid,O)-1]+'，被動）'}}
     else if(wid==='627'){const m=sfFirstMul(wid,O);if((SF_OPEN[M.id]||(!O.strict&&tapAttack(M)))&&m>1){val=m;lab='第一擊攻擊 '+sfX(m)+' 倍（持有 '+RK[sfWStage(wid,O)-1]+'，被動）'}}
     else if(wid==='480'){const p=sfElemDmg(wid,O);if(p>0&&T.some(c=>c.a===3&&(SF_OPEN[c.id]||(!O.strict&&tapAttack(c))))){val=1+p/100;lab='木屬性味方傷害 +'+p+'%（持有 '+RK[sfWStage(wid,O)-1]+'，被動）'}}
+    else {const f=weaponEffect(wid,sfWStage(wid,O),M,true,mainS1?0:-1,false,O);val=f.m*(1+f.flat/Math.max(1,M.q));if(val>1)lab='已核對的主攻被動 ×'+sfX(val);}
     if(val>1&&(!best||val>best.val))best={wid,val,lab};
    }
    if(!best||!addW(n-1,best.wid,best.lab))break;
@@ -2132,6 +2286,50 @@ function sfScore(T,eq,O){
 // 傷害基準：有指定敵人屬性時用對該屬性的預估傷害；沒指定時用對火／水／木／光／闇五屬性預估傷害的平均
 // 「高傷害」門檻：候選中有貫通隊時，取貫通隊傷害的中位數；沒有貫通隊時取全部候選的中位數
 function sfRankDmg(r){try{const D=sfDmg(r),b=r.O&&r.O.boss;if(b>=1&&b<=5)return D.cells[b-1].total;return D.cells.reduce((q,c)=>q+c.total,0)/D.cells.length}catch(e){return 0}}
+// Revisit every modeled, compatible weapon and assist on the top speed
+// candidates. Never sacrifice a requested penetration / speed / drop utility.
+function sfJointRefine(seed){
+ const O=seed.O,T=seed.T,dom=seed.M.a;
+ const mem=new Set(T.flatMap(c=>[c.id,...(CM[c.id]?.i||[]).map(String)]));
+ const weapons=DB.WE.filter(w=>(O.all||w.o)&&DB.AW[w.i]&&!O.xw?.has(w.i));
+ const aids=jointAidIds(O).filter(j=>!mem.has(j)&&!O.xa?.has(j)&&j!=='4870');
+ const protectedW=new Set(['545',...(O.sfPen===1?['811','154']:[]),...(O.sfPref===2?['1007','599','568','129','299','656']:[])]);
+ const rank=r=>sfRankDmg(r);
+ let best={...seed},v=rank(seed),checked=0;
+ const test=(ws,as)=>{
+  const weather=new Set([...ws.flat().map(([j,st])=>weatherAt(j,st)),...as.map((j,i)=>j&&Aid46.get(j,T[i],dom,O)?.w)].filter(Boolean));
+  if(weather.size>1)return;
+  const r={...best,ws,as};const d=rank(r);checked++;
+  if(d>v+Math.max(1e-6,v*1e-10)){best=r;v=d}
+ };
+ for(let i=0;i<T.length;i++){
+  for(let k=0;k<Math.min(2,T[i].w||0);k++){
+   const base=best.ws.map(a=>a.map(x=>x.slice())),old=base[i][k];
+   if(old&&(protectedW.has(old[0])||weatherAt(old[0],old[1])))continue;
+   if(k>base[i].length)continue;
+   for(const w of weapons){
+    const j=w.i,st=O.all?5:w.o;
+    if(protectedW.has(j)||!canW(T[i],DB.AW[j])||base.flat().some(x=>x[0]===j))continue;
+    const z=weaponEffect(j,st,seed.M,i===T.length-1,sfMainS1(seed.M)?0:-1,true,O);
+    // Exclude effects that only start after the opening; compare modeled
+    // passives even if they were not manually listed as farm weapons.
+    if(z.m===1&&!z.flat&&!weatherAt(j,st))continue;
+    const ws=base.map(a=>a.map(x=>x.slice()));
+    ws[i].splice(k,old?1:0,[j,st,'聯合試算（已建模效果）']);
+    test(ws,best.as);
+   }
+  }
+  const base=best.as.slice();if(base[i]==='4870')continue;
+  for(const j of aids){
+   if(!Aid46.get(j,T[i],dom,O))continue;
+   const as=base.slice(),other=as.indexOf(j);if(other===i||other>=0&&!Aid46.get(as[i],T[other],dom,O)&&as[i])continue;
+   if(other>=0)as[other]=as[i];as[i]=j;
+   test(best.ws,as);
+  }
+ }
+ // Every retained weapon remains legal and every protected effect is preserved.
+ return {...best,joint:{checked,weapons:weapons.length,aids:aids.length}};
+}
 function sfRankTeams(results){
  if(!results||!results.length)return results;
  results.forEach(r=>{r.rd=sfRankDmg(r);r.pen=!!r.penSrc});
@@ -2173,7 +2371,7 @@ function sfBuild(){
   mains=[...new Set([...mains.slice(0,12),...reviewed.filter(canPen)])];
  }
  const banners=[];
- if(O.sfWave===1)banners.push({t:'i',h:'南瓜的 10 回合從戰鬥開始計算，換波不重置。以下估算為首波。'});
+ if(O.sfWave===1)banners.push({t:'i',h:'南瓜的 10 回合從戰鬥開始計算，換波不重置。以下估算為首波；後續波次的武器與一次性效果不保證重置。'});
  if(!O.sfMode)banners.push({t:'i',h:O.before?'依玩家實測，ゼウス・アビス在敵方開場效果前發動技能 1。只計敵出現階段，不保證所有關卡同順序。':O.strict?'只計戰鬥開始與敵出現時的攻擊。其他角色與敵方技能的先後順序仍待實測。':'不轉珠包含操作開始自動技，可能需觸碰盤面。未計轉珠、操作結束武器與盤面連擊。只想完全不碰盤面請選「純先制」。'})
  if(O.sfStage===1){
   banners.push({t:'w',h:'<b>グランバトル規則提醒：</b>割合削血（如 復讐のクリームヒルト、炎樹のイリス EX）與掉落加成（角色、武器、能力卡）在グランバトル皆無效，已自動排除計分。'});
@@ -2233,7 +2431,7 @@ function sfBuild(){
    for(const c of choices){if(pick.length>=3)break;if(!pick.some(x=>x.row===c.row))pick.push(c)}
    if(pick.length<3){
     const extra=L.filter(c=>c.row!==M.row&&!pick.some(x=>x.row===c.row)&&(!O.a||c.a===O.a||c.a===9)).sort((a,b)=>supRank(b,M)-supRank(a,M));
-    for(const c of extra){if(pick.length>=3)break;pick.push(c)}
+    for(const c of extra){if(pick.length>=3)break;if(!pick.some(x=>x.row===c.row))pick.push(c)}
    }
    if(pick.length<3)continue;
    const T=sfOrder(pick.slice(0,3),M);
@@ -2259,6 +2457,8 @@ function sfBuild(){
   }
  }
  results.sort((a,b)=>b.sc-a.sc);
+ sfRankTeams(results);
+ for(let i=0;i<Math.min(3,results.length);i++)results[i]=sfJointRefine(results[i]);
  sfRankTeams(results);
  const out=[],perM={};
  for(const r of results){
@@ -2514,7 +2714,7 @@ function sfCard(r,k){
  const lvW=AQ.lv?(()=>{const L=r.T.filter(c=>c.lv<AQ.lv);return L.length?'<p><span class="g w">等級不夠 Lv'+AQ.lv+'</span> '+L.map(c=>esc(N(c.id))+'（Lv'+c.lv+(c.lv==99?' 以下':'')+'）').join('、')+'</p>':'<p><span class="g o">四隻都達到 Lv'+AQ.lv+'</span></p>'})():'';
  const memHtml=r.T.map((c,i)=>'<div><span class="sf-pos'+(i===3?' main':'')+'">'+slotLbl[i]+'</span><br>'+mi(c.id)+'<br>'+cl(c.id)+fmHtml(c)+'<div class="sf-role">'+esc(cDesc(c))+'</div><div class="sub">'+(r.ws[i].map(([w,s,nt])=>esc(W[w].n)+' '+RK[s-1]+(nt?'（'+esc(nt)+'）':'')).join('＋')||'自由武器格（此時點未選到可用加成）')+(r.as[i]?'<br><b>輔助</b> '+esc(N(r.as[i]))+(SFA[r.as[i]]?'（'+esc(SFA[r.as[i]].desc)+'）':''):'')+'</div><div class="sm">'+r.ws[i].map(x=>wi(x[0])).join('')+(r.as[i]?mi(r.as[i]):'')+'</div><div class="sm"><button class="ch" data-ap="'+c.id+'">固定</button><button class="ch" data-ax="'+c.id+'">不要</button></div></div>').join('');
  const warnHtml=r.warns.length?'<div class="sf-warn"><b>這隊要注意：</b><ul class="sf-ul">'+r.warns.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>':'';
- return '<div class="box"><div class="row"><b>速刷第 '+(k+1)+' 隊　'+at(M.a)+'</b><span class="g o">'+sfLabel(r)+'</span>'+(r.penSrc?'<span class="g o">貫通：'+esc(r.penSrc)+'</span>':'')+(r.tierLbl?'<span class="g sf-tier" data-tier="'+r.tier+'" title="'+esc(sfRankWhy(r))+'">'+esc(r.tierLbl)+'</span>':'')+(r.mono?'<span class="g">同屬性</span>':'<span class="g">混屬速刷</span>')+'</div><div class="mem">'+memHtml+'</div>'+timingHtml(r)+sfDmgHtml(r)+Aid46.info(r.as)+lvW+warnHtml+cdHtml(r.T.map(c=>c.id),{a:dom,main:3,np:O.sfMode===0?1:0,drop:(O.sfPref===2&&O.sfStage!==1)?1:0})+'</div>';
+ return '<div class="box"><div class="row"><b>速刷第 '+(k+1)+' 隊　'+at(M.a)+'</b><span class="g o">'+sfLabel(r)+'</span>'+(r.penSrc?'<span class="g o">貫通：'+esc(r.penSrc)+'</span>':'')+(r.tierLbl?'<span class="g sf-tier" data-tier="'+r.tier+'" title="'+esc(sfRankWhy(r))+'">'+esc(r.tierLbl)+'</span>':'')+(r.mono?'<span class="g">同屬性</span>':'<span class="g">混屬速刷</span>')+'</div><div class="mem">'+memHtml+'</div>'+timingHtml(r)+sfDmgHtml(r)+teamEvidence(r)+Aid46.info(r.as)+lvW+warnHtml+cdHtml(r.T.map(c=>c.id),{a:dom,main:3,np:O.sfMode===0?1:0,drop:(O.sfPref===2&&O.sfStage!==1)?1:0})+'</div>';
 }
 
 function sfResultHtml(res){
@@ -2542,7 +2742,7 @@ function missHtml(r){if(!r.miss.length)return'';const T=new Set(r.T.map(c=>CM[c.
 function aCard(r,k){const e=r.e,b=e.best;
 return `<div class="box"><div class="row"><b>${r.rk?SP[r.rk]+'隊':'第 '+(k+1)+' 隊'}　${at(e.dom)}</b>${r.real?`<span class="g o">你在${r.real.b?'「'+esc(r.real.b)+'」':'別的關卡'}打過 ${yi(r.real.d)}</span>`:r.calc?'<span class="g o">照這關條件重排</span>':''}${AQ.res.length>1?`<span class="g">估算火力：這幾隊中第 ${1+AQ.res.filter(q=>q.e.tot>e.tot).length}</span>`:''}${r.miss.length?`<span class="g w">擋不住：${r.miss.map(c=>c[1]).join('、')}</span>`:r.O.length&&!bcx(AQ.bc).length?'<span class="g o">BOSS 效果都有對策</span>':''}${bcx(AQ.bc).map(c=>`<span class="g w">解不掉：${c[1]}</span>`).join('')}</div>
 <div class="mem">${r.T.map((c,i)=>`<div>${mi(c.id)}<br>${cl(c.id)}${fmHtml(c)}<div class="sub">${r.ws[i].map(([w,s,f])=>esc(W[w].n)+' '+RK[s-1]+(f?'':'（技能排不出來）')).join('＋')||'沒有合適的武器'}${r.as[i]?`<br>輔助 ${esc(N(r.as[i]))}`:''}</div><div class="sm">${r.ws[i].map(x=>wi(x[0])).join('')}${r.as[i]?mi(r.as[i]):''}</div><div class="sm"><button class="ch" data-ap="${c.id}">固定</button><button class="ch" data-ax="${c.id}">不要</button></div></div>`).join('')}</div>
-${Battle.report(r)}${aDmgBar(r)}${Aid46.info(r.as)}
+${Battle.report(r)}${aDmgBar(r)}${r.joint?'<p class="sub">聯合最佳化 · 角色候選 ' +r.joint.roster+' ／ 武器 ' +r.joint.weapons+' ／ 輔助 ' +r.joint.aids+'（有界搜尋）</p>':''}${teamEvidence(r)}${jointScenarios(r)}${Aid46.info(r.as)}
 <p class="sub">${['同屬性隊，過關隊最常見的配法。','同屬性加無屬性角色。過關隊裡少見。','<b>混屬性隊</b>：1 兆以上的過關隊只有約 1% 這樣配。'+(r.T.some(c=>c.v)?'靠變屬性的角色把全隊變成同一屬性，少了他就不成立。':'')][mixN(r.T)]}</p>${lvHtml(r)}${missHtml(r)}${lackHtml(r.T.map(c=>c.id))}${cdHtml(r.T.map(c=>c.id),{a:e.dom,main:b?b.i:3,need:AQ.ck||[],cov:new Set(r.O.map(c=>c[0]).filter(c=>!r.miss.some(q=>q[0]==c)))})}<details class="c"><summary style="display:block"><b>為什麼這樣配、怎麼排</b></summary><div class="bd">${ptS(r)}<h3>排這個形狀</h3>${shp(r.P,e.dom)}<p>用${AT[e.dom]}珠排出來，會一起放：</p><ul>${r.T.map((c,i)=>`<li>${esc(N(c.id))}：${c.draft?'技能與能力待查':e.fd[i].length?'技能 '+e.fd[i].map(f=>f+1).join('、'):'這個形狀放不出技能，只提供能力'}${e.at[0]!==undefined&&c.a!=e.dom&&T_conv(r)?'（變成'+AT[e.dom]+'屬性）':''}</li>`).join('')}</ul>
 <h3>火力從哪來</h3><ul>${b?`<li>主攻 ${esc(N(r.T[b.i].id))} 的技能 ${b.k+1}，約打 ${b.h} 下${b.capped?'，此輪估算已觸頂，優先看上限與追擊':'，還沒到傷害上限'}</li>`:'<li>沒有主攻</li>'}<li>讓敵人受傷增加：約 ${e.amp.toFixed(1)} 倍</li><li>攻擊強化：約 ${e.b.toFixed(0)} 倍</li><li>會心率 +${e.cr}%，傷害上限 +${e.cap}%</li>${e.lk.length?`<li>連結：${e.lk.map(([i,v])=>esc(N(r.T[i].id))+' '+v+' 段').join('、')}</li>`:''}</ul>
 ${AQ.bc.size?`<h3>BOSS 效果的對策</h3><ul>${r.O.map(c=>`<li>${c[1]}：${r.by[c[0]]?esc(r.by[c[0]]):c[0]=='cp'&&e.mh>=10?'主攻打 '+e.mh+' 下':CRN[c[0]]?(e.cr+5>=CRN[c[0]]?'':'<b>不夠。</b>')+'主攻的會心率約 '+(e.cr+5)+'%':'<b>沒有對策</b>'}</li>`).join('')}${bcx(AQ.bc).map(c=>`<li>${c[1]}：貫通和解除補助都無效，<b>解不掉</b>，只能靠火力硬打</li>`).join('')}${AQ.bc.has('np')?'<li>貫通無效：貫通武器和技能在這關沒用</li>':''}${AQ.bc.has('nd')?'<li>解除補助無效：消除敵方強化的技能在這關沒用</li>':''}${AQ.bc.has('dc')?'<li>ドゥームコア：會破壞盤面或核心的角色、武器、輔助都沒排進來。「消去珠子」類的技能會不會打到它，沒查到，先小心。<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1247037163540058112" target="_blank" rel="noopener">Discord 玩家</a>也說 オモイカネ 開了 EX 就不能帶進這種關。不過闇 6 層ジェダル可以用オモイカネ 打破マーリン的死神コア，只是開了 EX 的オモイカネ 不能進ドゥームコア 關</li>':''}</ul>`:''}
@@ -2613,8 +2813,8 @@ function auto(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${AQ[k]==v?'on'
 const boardFields=[['fireBoard','火'],['waterBoard','水'],['woodBoard','木'],['lightBoard','光']];
 const remainingBoard=boardFields.map(([key,label])=>[key,'消珠後剩餘'+label+'珠',30-boardFields.reduce((sum,[field])=>sum+(field===key?0:AQ[field]),0)]);
 const sfFlt=`<div><span>打法</span>${g('sfMode',[[0,'不轉珠（含操作開始）'],[3,'搶在敵方效果前（アビス）'],[2,'純先制（不碰盤面）'],[1,'1 回合快攻（轉珠）']])}</div><div><span>波數</span>${g('sfWave',[[0,'單波'],[1,'多波']])}</div><div><span>貫通</span>${g('sfPen',[[0,'不需要'],[1,'必帶貫通']])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全屬性混搭']].concat(at5))}</div><div><span>敵人屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>敵人種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([id,name])=>[+id,name])])}</div><div><span>刷法偏好</span>${g('sfPref',[[0,'火力優先'],[1,'加速'],[2,'掉落率優先']])}</div><div><span>關卡類型</span>${g('sfStage',[[0,'一般／試練'],[1,'グランバトル'],[2,'天上界']])}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`;
-return `<h2>自動配隊</h2>${AQ.stageLabel&&AQ.m===0?`<div class="box"><b>${esc(AQ.stageLabel)}</b><p>依帶入條件試算，請核對關卡限制與角色等級。</p><button class="ch" data-return-stage>返回關卡攻略</button> <button class="ch" data-clear-stage>清除關卡條件</button></div>`:''}<button type="button" data-coach>✧　我現在該做什麼？　›</button>${guideChoice()}<p>預設使用持有清單，變更後請重新配隊。</p>${teamCoverageHtml()}
-<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>出手時 HP</span>${g('fullHP',[[0,'一般'],[1,'滿血'],[2,'20% 以下']])}</div><div><span>敵人已有火傷或束縛</span>${g('burnOrBind',[[0,'否'],[1,'是']])}</div><div><span>我方開局束縛</span>${g('bindCleared',[[0,'按角色能力'],[1,'已解除']])}</div><div><span>敵人性別</span>${g('enemySex',[[0,'不指定'],[1,'男性'],[2,'女性']])}</div><div><span>扉開放狀態</span>${g('openDoor',[[0,'未開啟'],[1,'已開啟']])}</div>${[['extraPieces','額外消除的同屬性珠',99],['multiPieces','技能出手時的同屬性 MP',99],['firePieces','技能鏈｜消除的火珠',99],...remainingBoard].map(([key,label,max])=>`<div><label for="${key}">${label}</label><input type="number" id="${key}" min="0" max="${max}" value="${AQ[key]}" ${AQ.run?'disabled':''} onchange="damageCount('${key}',${max},this)"></div>`).join('')}</details>`}<div><span>角色範圍</span>${g('all',[[0,'只用我有的'],[1,'假設全部都有']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
+return `<h2>自動配隊</h2>${AQ.stageLabel&&AQ.m!==1?`<div class="box"><b>${esc(AQ.stageLabel)}</b><p>關卡建議 · ${stageGoal(AQ)}，可在下方調整用途與取捨。</p><button class="ch" data-return-stage>返回關卡攻略</button> <button class="ch" data-clear-stage>清除關卡條件</button></div>`:''}<button type="button" data-coach>✧　我現在該做什麼？　›</button>${guideChoice()}<p>${AQ.all?'全圖鑑只包含可試算型態，武器採 V 階，等級門檻暫按 Lv120。尚未涵蓋全部滿養成效果。':'使用持有清單與武器現有階段，缺少等級紀錄時暫按 Lv99。'}</p>${AQ.m===0?`<div class="box"><b>角色 × 武器 × 輔助</b><div>${g('joint',[[1,'聯合深度配隊'],[0,'快速配隊']])}</div><p class="sub">深度模式會重試入圍隊伍的角色、武器與輔助組合，耗時較長；為有界最佳化，非窮舉全組合。</p></div>`:''}${teamCoverageHtml()}
+<div class="flt"><div><span>用途</span>${g('m',[[0,'關卡'],[1,'競技場'],[2,'速刷／先制周回']])}</div>${AQ.m===1?'':`<details><summary>盤面與武器條件</summary><div><span>二百人将アザゼル｜隊首屬性盤面珠數</span><select id="azPieces" ${AQ.run?"disabled":""} onchange="AQ.msg='';AQ.pieces=+this.value;AQ.res=null;aRe()">${Array.from({length:31},(_,i)=>'<option value="'+i+'" '+(AQ.pieces===i?'selected':'')+'>'+i+' 顆（+'+i*25+'%）</option>').join('')}</select></div><div><span>バイソクン｜技能 1 自訂 10pt（無 MP 關卡）</span>${g('pt545',[[0,'未配置'],[1,'已配置 ×1.5']])}</div><div><span>出手時 HP</span>${g('fullHP',[[0,'一般'],[1,'滿血'],[2,'20% 以下']])}</div><div><span>敵人已有火傷或束縛</span>${g('burnOrBind',[[0,'否'],[1,'是']])}</div><div><span>我方開局束縛</span>${g('bindCleared',[[0,'按角色能力'],[1,'已解除']])}</div><div><span>敵人性別</span>${g('enemySex',[[0,'不指定'],[1,'男性'],[2,'女性']])}</div><div><span>扉開放狀態</span>${g('openDoor',[[0,'未開啟'],[1,'已開啟']])}</div>${[['extraPieces','額外消除的同屬性珠',99],['multiPieces','技能出手時的同屬性 MP',99],['firePieces','技能鏈｜消除的火珠',99],...remainingBoard].map(([key,label,max])=>`<div><label for="${key}">${label}</label><input type="number" id="${key}" min="0" max="${max}" value="${AQ[key]}" ${AQ.run?'disabled':''} onchange="damageCount('${key}',${max},this)"></div>`).join('')}</details>`}<div><span>角色範圍</span>${g('all',[[0,'持有與已記錄養成'],[1,'全圖鑑理想試算']])}</div>${AQ.m===2?sfFlt:AQ.m===1?'':`${Battle.controls(g)}<div><span>取捨</span>${g('pure',[[0,'實戰綜合推薦'],[1,'純火力']])}</div><div><span>屬性組成</span>${g('mix',[[0,'同屬性優先'],[1,'只要同屬性'],[2,'可以混']])}</div><div><span>BOSS 屬性</span>${g('boss',[[0,'不指定']].concat(at5))}</div><div><span>BOSS 種族</span>${g('bsp',[[0,'不指定'],...Object.entries(SP).map(([k,v])=>[+k,v])])}</div><div><span>隊伍屬性</span>${g('a',[[0,'全部']].concat(at5))}</div><div><span>只能用的種族</span>${rcB('rc')}</div><div><span>不能用的種族</span>${rcB('rx')}</div><div><span>BOSS 效果</span>${BC.map(c=>`<button class="ch ${AQ.bc.has(c[0])?'on':''}" data-ab="${c[0]}" aria-pressed="${AQ.bc.has(c[0])}">${c[1]}</button>`).join('')}</div><div><span>等級限制</span>${g('lv',[[0,'沒有'],[110,'Lv110'],[111,'Lv111'],[113,'Lv113'],[115,'Lv115'],[120,'Lv120']])}</div>`}</div>
 ${AQ.pin.length?`<p>一定要放：${AQ.pin.map(i=>`<button class="ch on" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}${AQ.out.length?`<p>不要放：${AQ.out.map(i=>`<button class="ch" data-ar="${i}">${esc(N(i))} ✕</button>`).join(' ')}</p>`:''}
 <p><button class="go" data-as>${AQ.run?'停止':'開始配隊'}</button>${AQ.run||AQ.m?'':' <button class="ch" data-rt>8 種族各配一隊</button>'} <span id="am" class="sub" role="status">${esc(AQ.msg)}</span></p>
 ${Battle.coverage()}<div id="ar">${(AQ.rc.size||AQ.rx.size||AQ.rt)&&!AQ.m?'<p class="sub">種族限制只套用在四隻隊員。輔助怪獸算不算在內沒查到，進場前看關卡說明。各區規則看「關卡攻略」的天上界。限定種族時人選少，會放寬到同種族的其他屬性，傷害的比重也調高一倍。</p>'+rcX():''}${AQ.res?(AQ.m===2?sfResultHtml(AQ.res):(AQ.res.map(AQ.m===1?rCard:aCard).join('')||'<p>這些條件配不出隊伍。少固定一隻，或把隊伍屬性改成全部。</p>')):''}</div>${AQ.res&&!AQ.m&&AQ.res.length&&!AQ.all&&!AQ.rt?gHtml():''}
@@ -2720,9 +2920,9 @@ const yi=d=>d>=1e4?(d/1e4).toFixed(d>=1e6?0:2)+' 兆':d+' 億';
 async function raceRun(){if(AQ.run)return;GN=null;AQ.run=1;AQ.rt=1;AQ.res=null;AQ.O={};await Battle.load();if(AQ.O.stop){AQ.run=0;aRe();return}const R=[],no=[];
  for(const k of Object.keys(SP).map(Number)){if(AQ.rx.has(k))continue;AQ.msg=`正在配 ${SP[k]}`;const O=AQ.O={...Battle.config(),a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,rc:[k],rx:[],bc:bcs(AQ.bc),cp:AQ.bc.has('cp'),cn:crn(AQ.bc),pin:AQ.pin.filter(i=>+DB.AU[i]?.p==k),out:[...AQ.out],combo:85,all:AQ.all,pure:AQ.pure,lv:AQ.lv,mix:AQ.mix};O.score=false;dcx(O,AQ.bc);aRe();await new Promise(r=>setTimeout(r));const S=await solve(O);if(O.stop){AQ.run=0;AQ.msg='已停止';AQ.res=R;aRe();return}if(S.length){S[0].rk=k;S[0].O=S[0].O||O.bc;R.push(S[0])}else no.push(SP[k])}
  AQ.run=0;AQ.res=R;AQ.msg=no.length?`配不出來：${no.join('、')}（四隻不夠或排不出形狀）`:'8 個種族都配好了';aRe()}
-async function aRun(){if(AQ.run){AQ.O.stop=1;return}GN=null;AQ.rt=0;if(AQ.m===1){const R=arena(AQ.all,AQ.pin,AQ.out);AQ.res=R;AQ.msg=`你有 ${R.n} 隻上榜角色`;if(AQ.all)AQ.msg=`榜上 ${R.n} 隻`;aRe();return}if(AQ.m===2){const R=sfBuild();AQ.res=R;AQ.msg=R.teams.length?`排出 ${R.teams.length} 支速刷隊（增益放左 → 主攻放最右）`:'目前條件配不出速刷隊';aRe();return}AQ.run=1;AQ.res=null;AQ.msg='計算中';const O=AQ.O={...Battle.config(),a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,rc:[...AQ.rc],rx:[...AQ.rx],bc:bcs(AQ.bc),cp:AQ.bc.has('cp'),cn:crn(AQ.bc),pin:[...AQ.pin],out:[...AQ.out],combo:85,all:AQ.all,pure:AQ.pure,lv:AQ.lv,mix:AQ.mix};dcx(O,AQ.bc);aRe();
- try{await Battle.load();Object.assign(O,Battle.config());if(O.stop){AQ.run=0;AQ.msg='已停止';aRe();return}const t=performance.now(),R=await solve(O,(q,n,c)=>{const m=$('#am');AQ.msg=`計算中 ${q+1}／${n}，已比較 ${c.toLocaleString()} 隊`;if(m)m.textContent=AQ.msg});
- R.forEach(r=>r.O=O.bc);AQ.res=O.stop?null:R;AQ.msg=O.stop?'已停止':`比較了 ${R.n.toLocaleString()} 隊，${((performance.now()-t)/1000).toFixed(1)} 秒`}catch(e){AQ.msg='計算出錯：'+e.message}
+async function aRun(){if(AQ.run){AQ.O.stop=1;return}GN=null;AQ.rt=0;if(AQ.m===1){const R=arena(AQ.all,AQ.pin,AQ.out);AQ.res=R;AQ.msg=`你有 ${R.n} 隻上榜角色`;if(AQ.all)AQ.msg=`榜上 ${R.n} 隻`;aRe();return}if(AQ.m===2){const R=sfBuild();AQ.res=R;AQ.msg=R.teams.length?`排出 ${R.teams.length} 支速刷隊（增益放左 → 主攻放最右）`:'目前條件配不出速刷隊';aRe();return}AQ.run=1;AQ.res=null;AQ.msg='計算中';const O=AQ.O={...Battle.config(),a:AQ.a,boss:AQ.boss,bsp:AQ.bsp,rc:[...AQ.rc],rx:[...AQ.rx],bc:bcs(AQ.bc),cp:AQ.bc.has('cp'),cn:crn(AQ.bc),pin:[...AQ.pin],out:[...AQ.out],combo:85,all:AQ.all,pure:AQ.pure,lv:AQ.lv,mix:AQ.mix,joint:AQ.joint};dcx(O,AQ.bc);aRe();
+ try{await Battle.load();Object.assign(O,Battle.config());if(O.stop){AQ.run=0;AQ.msg='已停止';aRe();return}const t=performance.now(),R=await solve(O,(q,n,c)=>{const m=$('#am');AQ.msg=`計算中 ${q+1}／${n}，已比較 ${c.toLocaleString()} 組候選`;if(m)m.textContent=AQ.msg});
+ R.forEach(r=>r.O=O.bc);AQ.res=O.stop?null:R;AQ.msg=O.stop?'已停止':`比較了 ${R.n.toLocaleString()} 組候選，${((performance.now()-t)/1000).toFixed(1)} 秒`}catch(e){AQ.msg='計算出錯：'+e.message}
  AQ.run=0;aRe()}
 let PRX=null,PMAP={};
 function pics(root){if(!root)return;if(!PRX){const L=[],CT={},_=DB.CH.forEach(c=>new Set(c.i.map(i=>N(i))).forEach(n=>CT[n]=(CT[n]||0)+1)),add=(n,h,o)=>{if(!o&&CT[n]>1)return;if(n&&n.length>=4&&/[\u30a0-\u30ff\u4e00-\u9fff]/.test(n)&&!(n in PMAP)){PMAP[n]=h;L.push(n)}};
@@ -2731,7 +2931,7 @@ function pics(root){if(!root)return;if(!PRX){const L=[],CT={},_=DB.CH.forEach(c=
  root.querySelectorAll('p,li,td').forEach(b=>{if(b.dataset.pi||b.querySelector('.ic,p,li')||b.closest('.cds,.ow,.zb,.sk,.no-pi,summary')||b.parentElement.closest('.mem'))return;b.dataset.pi=1;const seen={},w=document.createTreeWalker(b,4,{acceptNode:t=>t.parentElement.closest('a,.go,.ic,select')?2:1}),T=[];while(w.nextNode())T.push(w.currentNode);
   T.forEach(t=>{PRX.lastIndex=0;if(!PRX.test(t.data))return;const h=esc(t.data).replace(PRX,n=>seen[n]||!PMAP[n]?n:(seen[n]=1,`<span class="pi">${PMAP[n]()}</span>${n}`)),s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})})}
 function aRe(){if(TABS[cur].page==auto&&!stk.length){const y=scrollY;$('#m').innerHTML=auto();scrollTo(0,y)}else if(TABS[cur].page==auto)$('#m').innerHTML=auto();pics($('#m'))}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.fm){const[b,fid]=s.fm.split(',');switchFormLive(b,fid);return}if('dbcp' in s){const txt=JSON.stringify(dbSnapshot(),null,2);const msg=$('#dbmsg');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{if(msg)msg.textContent='已複製資料庫 JSON（'+txt.length+' 字元）。'}).catch(()=>{if(msg)msg.textContent='複製失敗，請改用下載按鈕。'})}else{if(msg)msg.textContent='瀏覽器不支援剪貼簿 API，請改用下載按鈕。'};return}if('dbdl' in s){const txt=JSON.stringify(dbSnapshot(),null,2);const msg=$('#dbmsg');try{const blob=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='elest_database_2026-12-26.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);if(msg)msg.textContent='已下載 elest_database_2026-12-26.json。'}catch(err){if(msg)msg.textContent='下載失敗：'+err.message};return}if(s.sf1){if(AQ.run)return;AQ.m=2;AQ.sfMode=1;AQ.a=+s.sf1;aRun();return}if(s.aq){if(AQ.run)return;const[k,v]=s.aq.split(',');AQ[k]=+v;AQ.res=null;AQ.msg='';if(AQ.m===2&&k==='m'){aRun();return}aRe()}else if('ag' in s){(async()=>{b.disabled=true;GN=await gain(AQ.O,(n,t)=>{const m=$('#gm');if(m)m.textContent=`已試 ${n}／${t} 隻`});aRe()})()}else if(s.la){const t=lTeams()[+$('#lt').value],n=$('#lb').value.trim(),d=parseFloat($('#ld').value.replace(/,/g,''))||0;if(!n||!t){$('#lm').textContent=n?'還沒有隊伍可以選，先按開始配隊。':'先填關卡名稱。';return}LG.unshift({b:n,d,k:+s.la,t:t.m});LG=LG.slice(0,100);lSave();aRe()}else if(s.lx){LG.splice(+s.lx,1);lSave();aRe()}else if(s.ab){AQ.ck=[];AQ.bc.has(s.ab)?AQ.bc.delete(s.ab):AQ.bc.add(s.ab);aRe()}else if('rt' in s)raceRun();else if(s.rc||s.rx){if(AQ.run)return;const k=s.rc?'rc':'rx',o=s.rc?'rx':'rc',v=+(s.rc||s.rx);AQ[k].has(v)?AQ[k].delete(v):(AQ[k].add(v),AQ[o].delete(v));AQ.res=null;AQ.msg='';aRe()}else if('as' in s)aRun();else if(s.sg){if(AQ.run)return;AQ.stageLabel="";AQ.scoreTrial=false;AQ.mp=0;AQ.mpStage=+s.mpstage||0;AQ.pure=0;AQ.mix=+(s.sp||0);AQ.ck=(s.sk||'').split(',').filter(Boolean).map(Number);AQ.m=0;AQ.all=0;AQ.a=+s.sg;AQ.lv=+(s.sl||0);AQ.boss=0;AQ.bsp=0;AQ.rc=new Set(s.sr?[+s.sr]:[]);AQ.rx=new Set((s.sx||'').split(',').filter(Boolean).map(Number));AQ.bc=new Set((s.sb||'').split(',').filter(Boolean));AQ.pin=(s.si||'').split(',').filter(Boolean);AQ.out=[];AQ.res=null;const i=TABS.findIndex(t=>t.page==auto);setTab(i);aRun()}else if(s.ap){if(!AQ.pin.includes(s.ap)&&AQ.pin.length<4)AQ.pin.push(s.ap);aRun()}else if(s.ax){AQ.pin=AQ.pin.filter(x=>x!=s.ax);if(!AQ.out.includes(s.ax))AQ.out.push(s.ax);aRun()}else if(s.ar){AQ.pin=AQ.pin.filter(x=>x!=s.ar);AQ.out=AQ.out.filter(x=>x!=s.ar);if(AQ.m===2&&AQ.res){aRun();return}aRe()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.fm){const[b,fid]=s.fm.split(',');switchFormLive(b,fid);return}if('dbcp' in s){const txt=JSON.stringify(dbSnapshot(),null,2);const msg=$('#dbmsg');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{if(msg)msg.textContent='已複製資料庫 JSON（'+txt.length+' 字元）。'}).catch(()=>{if(msg)msg.textContent='複製失敗，請改用下載按鈕。'})}else{if(msg)msg.textContent='瀏覽器不支援剪貼簿 API，請改用下載按鈕。'};return}if('dbdl' in s){const txt=JSON.stringify(dbSnapshot(),null,2);const msg=$('#dbmsg');try{const blob=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='elest_database_2026-12-26.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);if(msg)msg.textContent='已下載 elest_database_2026-12-26.json。'}catch(err){if(msg)msg.textContent='下載失敗：'+err.message};return}if(s.sf1){if(AQ.run)return;AQ.m=2;AQ.sfMode=1;AQ.a=+s.sf1;aRun();return}if(s.aq){if(AQ.run)return;const[k,v]=s.aq.split(',');AQ[k]=+v;AQ.res=null;AQ.msg='';if(AQ.m===2&&k==='m'){aRun();return}aRe()}else if('ag' in s){(async()=>{b.disabled=true;GN=await gain(AQ.O,(n,t)=>{const m=$('#gm');if(m)m.textContent=`已試 ${n}／${t} 隻`});aRe()})()}else if(s.la){const t=lTeams()[+$('#lt').value],n=$('#lb').value.trim(),d=parseFloat($('#ld').value.replace(/,/g,''))||0;if(!n||!t){$('#lm').textContent=n?'還沒有隊伍可以選，先按開始配隊。':'先填關卡名稱。';return}LG.unshift({b:n,d,k:+s.la,t:t.m});LG=LG.slice(0,100);lSave();aRe()}else if(s.lx){LG.splice(+s.lx,1);lSave();aRe()}else if(s.ab){AQ.ck=[];AQ.bc.has(s.ab)?AQ.bc.delete(s.ab):AQ.bc.add(s.ab);aRe()}else if('rt' in s)raceRun();else if(s.rc||s.rx){if(AQ.run)return;const k=s.rc?'rc':'rx',o=s.rc?'rx':'rc',v=+(s.rc||s.rx);AQ[k].has(v)?AQ[k].delete(v):(AQ[k].add(v),AQ[o].delete(v));AQ.res=null;AQ.msg='';aRe()}else if('as' in s)aRun();else if(s.sg){if(AQ.run)return;AQ.stageLabel=s.stageName||"";AQ.scoreTrial=false;AQ.mp=0;AQ.mpStage=+s.mpstage||0;AQ.pure=0;AQ.mix=+(s.sp||0);AQ.ck=(s.sk||'').split(',').filter(Boolean).map(Number);AQ.m=0;AQ.all=0;AQ.a=+s.sg;AQ.lv=+(s.sl||0);AQ.boss=0;AQ.bsp=0;AQ.rc=new Set(s.sr?[+s.sr]:[]);AQ.rx=new Set((s.sx||'').split(',').filter(Boolean).map(Number));AQ.bc=new Set((s.sb||'').split(',').filter(Boolean));AQ.pin=(s.si||'').split(',').filter(Boolean);AQ.out=[];AQ.res=null;applyStageGoal(AQ);const i=TABS.findIndex(t=>t.page==auto);setTab(i);aRun()}else if(s.ap){if(!AQ.pin.includes(s.ap)&&AQ.pin.length<4)AQ.pin.push(s.ap);aRun()}else if(s.ax){AQ.pin=AQ.pin.filter(x=>x!=s.ax);if(!AQ.out.includes(s.ax))AQ.out.push(s.ax);aRun()}else if(s.ar){AQ.pin=AQ.pin.filter(x=>x!=s.ar);AQ.out=AQ.out.filter(x=>x!=s.ar);if(AQ.m===2&&AQ.res){aRun();return}aRe()}});
 const GIM=[
 ['テオティワカン','累計連擊屏障 100、連擊屏障 20、束縛。要堆連擊，並帶防束縛。另一篇較舊的攻略多寫了 6 個攻擊核心（耐久 10）和咒天候，所以破核心也先帶著；主攻點名 カレイド・アリス，你有 究極カレイド・アリス（<a href="https://altema.jp/elesto/teothiwakanguranbatoru" target="_blank" rel="noopener">アルテマ 單獨頁，搜尋摘要</a>）。','cb,bd,co','guranbatoru'],
 ['デモンズゲート','<b>建議火隊</b>：X 上過關的 2 隊都是火隊（<a href="https://x.com/i/status/2135724938120290547" target="_blank" rel="noopener">52 兆</a>、<a href="https://x.com/i/status/2129534623516664052" target="_blank" rel="noopener">46 兆</a>）。有塔和反轉毒（中了之後補血技能不會發動）。打破塔之後，全員技能 3 一次爆發。有玩家說沒有 <b>ハロウィンサクラ</b>（你有）會很難打，「呪縛」最好練到滿級。<a href="https://discord.com/channels/1135516105234993152/1224682109113733180/1445006054047088741" target="_blank" rel="noopener">Discord 玩家</a>，2025/12。另外（アルテマ 搜尋摘要）塔是風塔，另外有樹縛珠和蓄積毒。','ab,sl','worldstage_9167',null,1,'',1,['5593']],
@@ -2881,7 +3081,7 @@ const samA=x=>/蜃気楼の塔 第[4-7]層/.test(x.s)?1:gim(x.s)?.[7]??(!gim(x.s
 function sCard(x){const a=x.at[0]?x.at[0][0]:0;return `<details class="c" data-stage="${DB.SG.indexOf(x)}"><summary style="display:block"><div class="${x.b?'ln':''}">${x.b?`<span class="bos">${mi(x.b)}</span>`:''}<div><b>${esc(x.s)}</b><div class="sub">${x.n} 隊過關，${x.z&&x.z==x.n?'全部是先制秒殺（一顆珠子都沒轉），多數用'+(AT[a]||'?')+'隊':x.z?'其中 '+x.z+' 隊是先制秒殺；正常打的多數用'+(AT[a]||'?')+'隊':'多數用'+(AT[a]||'?')+'隊'}${x.d?`，最高 ${x.d>=1e12?(x.d/1e12).toFixed(1)+' 兆':x.d>=1e8?(x.d/1e8).toFixed(0)+' 億':(x.d/1e4).toFixed(0)+' 萬'}`:''}</div><div class="us" title="過關隊最常帶的角色">${x.u.slice(0,5).map(([i])=>mi(i)).join('')}</div></div></div></summary></details>`}
 function uxStageBody(x){const T=DB.T.map((t,k)=>[t,k]).filter(([t])=>t.s==x.s).slice(0,3),a=x.at[0]?x.at[0][0]:0,ct=x.c&&x.n<5&&!gim(x.s)?.[5]?x.c:0,ba=gim(x.s)?.[5]||(ct?ct[1]:a);return `<div class="bd">${lvS(x.s)?`<p><span class="g w">等級限制 Lv${lvS(x.s)}</span> 角色低於這個等級，傷害幾乎全部不見。</p>`:''}${(g=>g?`<h3>BOSS 會做什麼</h3>${sent(g[1])}<p class="sub">來源：${!g[3]?'你傳過的遊戲截圖':g[3].startsWith('http')?`<a href="${g[3]}" target="_blank" rel="noopener">${g[3].includes('ameblo')?'玩家部落格':g[3].includes('x.com')?'X 過關投稿':'官方 Discord 玩家回答'}</a>`:`<a href="https://altema.jp/elesto/${g[3]}" target="_blank" rel="noopener">アルテマ</a><span class="sub">（搜尋摘要，沒逐頁核對）</span>`}</p>`:`<p class="sub">BOSS 的招式還沒查到，先看過關隊怎麼配。傳 BOSS 能力的截圖給我，就能補上對策。</p>`)(gim(x.s))}${ct?`<p>BOSS 本人是${AT[ct[0]]}屬性，過關隊又太少（${x.n} 隊），所以下面的按鈕照剋制關係用<b>${AT[ct[1]]}隊</b>。5 隊以上的關卡拿來對過，這個規則都符合。</p>`:''}${x.e[1]>=5?`<p>過關隊統計：四隻都認得出來的 ${x.e[1]} 隊裡，${x.e[0]} 隊是四隻同屬性。最大傷害中間值 ${yi(Math.round(x.e[3]/1e8))}，最低的一隊 ${yi(Math.round(x.e[2]/1e8))}。</p>`:''}${stC(x.s,gim(x.s)?.[1])}${dtS(x.s)}<h3>大家最常帶誰</h3><div class="mem" style="flex-wrap:wrap">${x.u.map(([i,c])=>`<div>${mi(i)}<br>${cl(i)}<div class="sub">${c} 隊${CM[i]&&CM[i].o?'，你有':''}</div></div>`).join('')}</div>
 ${x.n>=4?`<p>保命配置：有補血 ${x.v[0]} 隊、有減傷 ${x.v[1]} 隊、有撐住 ${x.v[2]} 隊（共 ${x.n} 隊）。</p>`:'<p class="sub">只有少數隊伍投稿，當作例子參考。</p>'}
-<p><button class="go" data-mpstage="${Battle.infer(x.s,x.g)}" data-sg="${ba>5&&!(gim(x.s)?.[7])?0:ba}" data-sb="${gim(x.s)?.[2]||''}" data-sl="${lvS(x.s)}" data-sx="${gim(x.s)?.[6]||''}" data-sp="${samA(x)}" data-si="${(gim(x.s)?.[8]||[]).filter(i=>hv(i)==2)}" data-sk="${ndC(gim(x.s)?.[1])}">用我的角色配${AT[ba]&&(ba<6||gim(x.s)?.[7])?AT[ba]+'屬性隊':'隊'}</button>${gim(x.s)?.[2]?'':'<br><span class="sub">這關沒有可套用的 BOSS 條件，配隊只看屬性、火力和保命。</span>'}</p>${T.length?'<h3>過關隊</h3>'+T.map(([t,k])=>team(k)).join(''):''}</div>`}
+<p><button class="go" data-stage-name="${esc(x.s)}" data-mpstage="${Battle.infer(x.s,x.g)}" data-sg="${ba>5&&!(gim(x.s)?.[7])?0:ba}" data-sb="${gim(x.s)?.[2]||''}" data-sl="${lvS(x.s)}" data-sx="${gim(x.s)?.[6]||''}" data-sp="${samA(x)}" data-si="${(gim(x.s)?.[8]||[]).filter(i=>hv(i)==2)}" data-sk="${ndC(gim(x.s)?.[1])}">用我的角色配${AT[ba]&&(ba<6||gim(x.s)?.[7])?AT[ba]+'屬性隊':'隊'}</button>${gim(x.s)?.[2]?'':'<br><span class="sub">這關沒有可套用的 BOSS 條件，配隊只看屬性、火力和保命。</span>'}</p>${T.length?'<h3>過關隊</h3>'+T.map(([t,k])=>team(k)).join(''):''}</div>`}
 const NEED=[['強化','強化攻擊',100],['生珠','補珠',100],['上限','提高傷害上限',98],['增幅','讓敵人受傷增加',97],['回血','回血',89],['解異常','解除異常',72]];
 function lackHtml(m){const h=new Set(m.flatMap(i=>CM[i]?CM[i].tg:[])),L=NEED.filter(x=>!h.has(x[0]));return `<p class="sub">和 10 兆以上的強隊比：${L.length?'四隻角色都沒有「'+L.map(x=>`${x[1]}（強隊 ${x[2]}% 有）`).join('」「')+'」，可以靠輔助或武器補。':'該有的六種能力都有。'}</p>`}
 // 目標隊伍：真實過關隊裡，離持有清單最近的
@@ -3145,7 +3345,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=stableboard"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=goals1229"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=stableboard"></script><script src="/assets/custom-cards.v1.js?v=20261226g"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script>
 <script src="/assets/grade-guide.v1.js"></script>
 <script src="/assets/pro-theme.v1.js"></script>
