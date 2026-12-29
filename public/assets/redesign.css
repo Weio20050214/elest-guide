@@ -4,7 +4,7 @@
   --caption:calc(var(--fs,16px) - 3px);--copy:var(--fs,16px);--title:calc(var(--copy) + 4px);
   --radius:8px;--panel:12px;--edge:1px solid var(--line);
   --shadow:0 1px 2px #44200a14,0 3px 8px #44200a08;
-  --bar:64px;--sticky:var(--bar);
+  --bar:66px;--sticky:var(--bar);
 }
 body.rpg,body.book,body:not(.night){
   --bg:#ebd8b5;--card:#fffaf0;--soft:#f6e8cd;--line:#cfb78f;
@@ -64,7 +64,7 @@ body #m :is(.ic,.hd-icon){aspect-ratio:1;flex-shrink:0}
 body #m img{max-width:100%}
 body #m :is(.row,.mem,.flt,.box,.tm,.c)>*{min-width:0}
 @media(min-width:850px){
-  body{--sticky:120px}
+  body{--sticky:122px}
   body #uxDock{top:var(--bar);padding:6px 0}
   body main#m{padding:var(--s5) var(--s4) var(--s6)}
 }
@@ -139,4 +139,54 @@ body #tl-root .tl-note[role=status]{background:var(--card);color:var(--bad);bord
 @media(max-height:560px),(max-width:365px){
   body #tl-root .tl-filters{position:static}
   body #tl-root .tl-fgroup:first-child{display:flex}
+}
+
+/* Catalogues and long-form text. Some CJK font fallbacks report a zero ch. */
+body :is(p,li){max-width:min(100%,44em)}
+body #m #l>p:only-child{padding:16px;background:var(--card);border:var(--edge);border-radius:var(--panel)}
+body #m .uxBar,body #m>.fd:not(.uxFold){
+  position:sticky;top:var(--sticky);z-index:5;background:var(--bg);
+  padding-block:8px;margin:0;gap:8px
+}
+body #m>.fd:not(.uxFold)[open]{max-height:50dvh;overflow:auto;overscroll-behavior:contain}
+body #m .uxBar strong{font-size:var(--title);line-height:1.35}
+body #m .uxBar small{color:var(--mut);font-variant-numeric:tabular-nums}
+body #m .uxEls{margin-bottom:12px;gap:8px}
+body #m .uxEls [aria-pressed=true]{background:var(--el);color:white;box-shadow:inset 0 -3px #fff7}
+body #m #l{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
+body #m #l>details.c{margin:0;min-width:0;scroll-margin-top:100px}
+body #m #l>details.c>summary{padding:12px;gap:8px 12px;min-height:100%;align-content:start}
+body #m #l>details.c[open]{grid-column:1/-1;border-color:var(--acc)}
+body #m #l>details.c[open]>summary{background:var(--soft);min-height:0}
+body #m #l>details.c>summary>div{min-width:0}
+body #m #l .nm,body #m .uxBook .nm{overflow-wrap:anywhere;word-break:normal;line-height:1.4}
+body #m #l .uxScore{font-size:var(--title);letter-spacing:-.02em}
+body #m #l .uxScore small{font-size:var(--caption)}
+body #m #l .uxDesc{margin:0;line-height:1.5;font-size:calc(var(--copy) - 1px)}
+body #m #l .uxFoot{border-top:var(--edge);padding-top:8px;gap:8px;flex-wrap:wrap}
+body #m #l .uxFoot button.owb{padding:4px 12px}
+body #m #l .uxOpen{line-height:1.5}
+body #m #l .uxCard>.ic{border-radius:var(--radius)}
+body #m #l .uxCard{grid-template-rows:auto 1fr auto}
+body.slim #m #l details.c>summary.uxCard{padding:8px 12px;gap:4px 12px;grid-template-rows:auto}
+body #m #l :is(.row,.uxRow){gap:4px 8px}
+body #m #more{min-height:44px;border-radius:var(--radius);margin-top:12px}
+body #m .uxBook,body #m .uxBook .two>*{min-width:0}
+body #m .uxBook .uxCard{padding:12px;border-radius:var(--panel);background:var(--card)}
+body #m :is(.a1,.a2,.a3,.a4,.a5,.a9){color:white;font-weight:700}
+body #m .a1{background:#a53828}
+body #m .a2{background:#205e99}
+body #m .a3{background:#246342}
+body #m .a4{background:#f4cf70;color:#392909}
+body #m .a5{background:#664187}
+body #m .a9{background:#67594d}
+@media(min-width:740px){
+  body #m #l{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body #m #l>p:only-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  body #m .uxBar{gap:4px}
+  body #m .uxBar strong{font-size:18px}
+  body #m .uxBar button{padding-inline:8px}
+  body #m .uxEls{gap:4px}
 }
