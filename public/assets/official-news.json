@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 285,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 26,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-30T10:57:10+08:00",
+      "checkedAt": "2026-12-30T17:17:37+08:00",
       "lastSweepAt": "2026-12-30T10:57:10+08:00",
-      "newestAt": "2026-12-29T17:05:00+08:00",
+      "newestAt": "2026-12-30T17:04:22+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 285,
+      "count": 272,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 26,
-          "scanned": 289,
-          "unique": 289,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 4,
             "404": 1
           },
-          "items": 0
+          "items": 4
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-30T10:57:10+08:00"
+      "lastSuccessAt": "2026-12-30T17:17:37+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -299,6 +299,34 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138199503618572331",
+      "title": "／ 雲の上には 年の初めにだけ現れる都がある ＼ 新イベント「天を占う運命の女神」 明日12/31(木)18:00開幕‼️ 御殿の門をくぐれるの",
+      "date": "2026-12-30T17:04:22+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138130458319667505",
+      "title": "あと2回寝たらお正月🎍 ということで2種類の交換券を2枚ずつプレゼントするよ🎁 💬チャットスタンプ交換券 ×2枚 🏅称号交換券 ×2枚 ⏰受取期",
+      "date": "2026-12-30T12:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138122918617862655",
+      "title": "／ 【10連3、6回目は★6確定】 「年末カウントダウン召喚」 まもなく終了！ #エレスト ＼ 10連5回目にGETできる交換券で 新モンスター",
+      "date": "2026-12-30T12:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138079302499639313",
+      "title": "／ 12/28の🎥生放送で発表の 「LINEあいことば」と「WEBキャンペーンコード」 みんな、もう入力はしたかな？ ＼ 💬LINEあいことば ",
+      "date": "2026-12-30T09:06:43+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2137837277661327840",
@@ -2278,125 +2306,6 @@
       "url": "https://x.com/elementalstory/status/2127336033603977614",
       "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 聖夜の仲間たち・S・ドロシー」を使ってみたよ！",
       "date": "2026-11-30T17:36:49+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127331068231709028",
-      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 聖菓のヘンゼル＆グレーテル」を使ってみたよ！",
-      "date": "2026-11-30T17:17:05+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127330716489039976",
-      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 星降る童話のグリム」と 「★6 トナカイメイジー」",
-      "date": "2026-11-30T17:15:41+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127330292687946207",
-      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 聖菓のヘンゼル＆グレーテル」を紹介するよ！ スキルで",
-      "date": "2026-11-30T17:14:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127330040790548936",
-      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 聖夜の仲間たち・S・ドロシー」を紹介するよ！ 水属性",
-      "date": "2026-11-30T17:13:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127329789057089700",
-      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 トナカイメイジー」を紹介するよ！ 味方全員で追撃する",
-      "date": "2026-11-30T17:12:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127329537478324572",
-      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 星飾りのラプンツェル」を紹介するよ！ 重複ありの増幅",
-      "date": "2026-11-30T17:11:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127329286415896837",
-      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・クリスマス編2026」に登場した、 「★6 星降る童話のグリム」を紹介するよ！ ブーストと通常攻",
-      "date": "2026-11-30T17:10:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127329034258518333",
-      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026Ⅱ」 』 「★6 聖菓のヘンゼル＆グレーテル」 「★6 聖夜の仲間たち・S・ドロシー」 ",
-      "date": "2026-11-30T17:09:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127328782440869971",
-      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026Ⅰ」 』 「★6 トナカイメイジー」 「★6 星飾りのラプンツェル」 「★5 幻奏のパイ",
-      "date": "2026-11-30T17:08:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127328530837258610",
-      "title": "🎄🎄Xmasキャンペーン2026 開催🎄🎄 本日11/30(月)より「Xmasキャンペーン2026」が始まったよ🎉 💎12/9(水)からは毎日1",
-      "date": "2026-11-30T17:07:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127328279191269669",
-      "title": "／ 「★6 究極聖夜のエルルーンのレベルオーダーの試練」開催中！#エレスト ＼ 攻撃するモンスターのLv.によって、 最終ダメージが変化する特殊",
-      "date": "2026-11-30T17:06:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127328195750101411",
-      "title": "『 🏆デイリーランキング🏆 ⚔️前半の対象モンスターはこちら⚔️』 ★6 トナカイメイジー ★6 星飾りのラプンツェル ★6 星降る童話のグリム",
-      "date": "2026-11-30T17:05:40+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127327776629723527",
-      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ【第33回】」 開催中！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【💧水",
-      "date": "2026-11-30T17:04:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127327524816670815",
-      "title": "／ ✨️「聖夜を告げる童話協奏曲」 攻略編成投稿キャンペーン開催‼️ ＼ イベントグランバトルの 【サイレントナイト・メルセゲル】 【聖歌隊長ナ",
-      "date": "2026-11-30T17:03:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127327273191608529",
-      "title": "🎄イベント「聖夜を告げる童話協奏曲」開催記念 チャレンジミッション！ ミッションクリアで「★6 聖奏のブレーメン」や「★5武器」、「マスターベリ",
-      "date": "2026-11-30T17:02:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127327021420397032",
-      "title": "『 #エレスト 開催中📣 「流星祭・クリスマス編2026」 』 「★6 星降る童話のグリム」 「★6 トナカイメイジー」 「★6 星飾りのラプン",
-      "date": "2026-11-30T17:01:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127326778863636596",
-      "title": "🎄聖夜の協奏曲、開幕🎄 「聖夜を告げる童話協奏曲」開幕！ ページをめくれば、そこは鈴の音が遠くに響くまっしろな雪の世界―― ひとりの少女が出会う",
-      "date": "2026-11-30T17:00:02+08:00",
       "verifiedBy": "x-oembed"
     },
     {
