@@ -768,7 +768,7 @@
       };
     }
 
-    
+
     // Auto-detect Party Edit (パーティ編成) screen: bright cream scroll at top + green confirm button at bottom-right.
     // Automatically exclude top party strip & bottom button rows so only the BOX grid is scanned.
     const isPortrait = aspect >= 1.35;
@@ -977,14 +977,15 @@
     const ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     ctx.lineWidth = 2;
-    ctx.font = "bold 12px sans-serif";
+    const palette = getComputedStyle(document.documentElement);
+    ctx.font = "bold " + palette.getPropertyValue("--size-12") + " " + palette.getPropertyValue("--font");
     boxes.forEach((b, idx) => {
       const x = b.x * scale, y = b.y * scale, w = b.w * scale, h = b.h * scale;
-      ctx.strokeStyle = b.isNew ? "#ffce48" : "#35d065";
+      ctx.strokeStyle = palette.getPropertyValue(b.isNew ? "--text" : "--text-muted");
       ctx.strokeRect(x, y, w, h);
-      ctx.fillStyle = "rgba(26,102,48,0.85)";
+      ctx.fillStyle = palette.getPropertyValue('--bg');
       ctx.fillRect(x, y, 20, 15);
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = palette.getPropertyValue('--text');
       ctx.fillText(String(idx + 1), x + 3, y + 12);
     });
   }
@@ -1201,10 +1202,10 @@
     ov.innerHTML = [
       '<div id="sc-md" role="dialog" aria-modal="true" aria-label="截圖辨識與批量標記">',
       '  <div class="sc-hd">',
-      '    <h2>📷 截圖辨識／批量標記</h2>',
+      '    <h2>截圖辨識／批量標記</h2>',
       '    <div class="sc-tabs">',
-      '      <button type="button" class="sc-tab on" data-sctab="scan">📷 截圖辨識（支援多張批次）</button>',
-      '      <button type="button" class="sc-tab" data-sctab="batch">👆 大頭像連點批量勾選</button>',
+      '      <button type="button" class="sc-tab on" data-sctab="scan">截圖辨識（支援多張批次）</button>',
+      '      <button type="button" class="sc-tab" data-sctab="batch">大頭像連點批量勾選</button>',
       '    </div>',
       '    <button type="button" class="sc-x" id="sc-close">關閉</button>',
       '  </div>',
@@ -1213,7 +1214,7 @@
       '      <div class="sc-drop" id="sc-drop">',
       '        <div class="sc-drop-t">拖放多張遊戲截圖到這裡、點擊選圖，或直接按 Ctrl+V 貼上截圖</div>',
       '        <div class="sc-drop-s">支援 iPhone / Android 怪物一覽（BOX）、圖鑑格線、十連抽結果、單隻角色／武器詳細頁（可一次多張批次處理）</div>',
-      '        <div class="sc-drop-btns"><button type="button" class="sc-btn pri" id="sc-pick-btn">📁 選擇截圖（可多選）</button></div>',
+      '        <div class="sc-drop-btns"><button type="button" class="sc-btn pri" id="sc-pick-btn">選擇截圖（可多選）</button></div>',
       '        <input id="sc-file" type="file" accept="image/*" multiple style="display:none">',
       '      </div>',
       '      <div class="sc-card">',
@@ -1235,20 +1236,20 @@
       '          </div>',
       '        </div>',
       '        <div class="sc-act-bar">',
-      '          <button type="button" class="sc-btn pri" id="sc-run-free" disabled>🔍 免費圖示比對（免 Key）</button>',
+      '          <button type="button" class="sc-btn pri" id="sc-run-free" disabled>免費圖示比對（免 Key）</button>',
       '          <button type="button" class="sc-btn pri" id="sc-run-new" disabled>只辨識 NEW（免 Key）</button>',
-      '          <button type="button" class="sc-btn ai" id="sc-run-ai" disabled>✨ Gemini AI 辨識（詳細頁／型態／突破）</button>',
+      '          <button type="button" class="sc-btn ai" id="sc-run-ai" disabled>Gemini AI 辨識（詳細頁／型態／突破）</button>',
       '          <button type="button" class="sc-btn" id="sc-clear-imgs" style="margin-left:auto" disabled>清除全部截圖</button>',
       '        </div>',
       '      </div>',
       '      <details class="sc-gem" id="sc-gem-box">',
-      '        <summary><span>✨ Gemini AI 詳細頁／進階辨識設定（選填・免費額度）</span><span id="sc-gem-badge" class="sc-badge have">未設定 Key</span></summary>',
+      '        <summary><span>Gemini AI 詳細頁／進階辨識設定（選填・免費額度）</span><span id="sc-gem-badge" class="sc-badge have">未設定 Key</span></summary>',
       '        <div class="sc-gem-bd">',
       '          <div class="sc-gem-in">',
       '            <input type="password" id="sc-gem-key" placeholder="貼上你的免費 Google AI Studio API Key（AIza...）" autocomplete="off">',
-      '            <button type="button" class="sc-btn" id="sc-gem-eye" title="顯示/隱藏">👁️</button>',
+      '            <button type="button" class="sc-btn" id="sc-gem-eye" title="顯示/隱藏">顯示/隱藏</button>',
       '            <button type="button" class="sc-btn pri" id="sc-gem-save">儲存 Key</button>',
-      '            <button type="button" class="sc-btn" id="sc-gem-test">🧪 測試連線</button>',
+      '            <button type="button" class="sc-btn" id="sc-gem-test">測試連線</button>',
       '            <button type="button" class="sc-btn" id="sc-gem-clear">清除 Key</button>',
       '          </div>',
       '          <div class="sc-gem-in">',
@@ -1259,7 +1260,7 @@
       '              <option value="gemini-flash-lite-latest">gemini-flash-lite-latest（備援 1）</option>',
       '              <option value="gemini-3.8-flash">gemini-3.8-flash（備援 2）</option>',
       '            </select>',
-      '            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:700;font-size:12.5px">前往 Google AI Studio 免費取得 Key ↗</a>',
+      '            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:700;font-size:var(--size-12)">前往 Google AI Studio 免費取得 Key ↗</a>',
       '          </div>',
       '          <div id="sc-gem-msg" class="sc-note"></div>',
       '          <div class="sc-note">隱私說明：API Key 僅儲存在你的瀏覽器本機 <code>localStorage</code>；若已登入 Google 帳號，會同步到你專屬私密的 Firestore 路徑 <code>/users/{uid}/private/config</code>（僅本人帳號可讀寫），手機與電腦只需貼一次。</div>',
@@ -1401,7 +1402,7 @@
         '<label>上緣偏移 %<input type="number" min="0" max="75" step="1" value="' + im.tune.topPct + '" data-tk="topPct" data-ti="' + im.id + '"></label>' +
         '<label>下緣偏移 %<input type="number" min="20" max="100" step="1" value="' + im.tune.botPct + '" data-tk="botPct" data-ti="' + im.id + '"></label>' +
         '<label>行距係數<input type="number" min="0.90" max="1.45" step="0.02" value="' + im.tune.rowPitch + '" data-tk="rowPitch" data-ti="' + im.id + '"></label>' +
-        '<button type="button" class="sc-btn" style="padding:4px 8px;font-size:11.5px;align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
+        '<button type="button" class="sc-btn" style="padding:0 8px;font-size:var(--size-12);align-self:end" data-retune="' + im.id + '">套用並重切</button>' +
         '</div></details></div>';
     }).join("");
     ST.images.forEach((im) => {
@@ -1548,7 +1549,7 @@
       const box = document.getElementById("sc-gem-box");
       if (box) box.open = true;
       const msg = document.getElementById("sc-gem-msg");
-      if (msg) msg.innerHTML = '<span style="color:#a12626;font-weight:700">請先在上方輸入並儲存你的免費 Google AI Studio API Key，再按「Gemini AI 辨識」。</span>';
+      if (msg) msg.innerHTML = '<span style="color:var(--text);font-weight:700">請先在上方輸入並儲存你的免費 Google AI Studio API Key，再按「Gemini AI 辨識」。</span>';
       return;
     }
     const selModel = document.getElementById("sc-gem-model")?.value || "auto";
@@ -1628,13 +1629,13 @@
     const unknown = ST.unmatched.length ? '<details class="sc-card" id="sc-unknown"><summary>查無可靠比對（' + ST.unmatched.length + ' 格）</summary><p class="sc-note">這些格子不會加入持有清單。可能是圖鑑未收錄、頭像被遮擋或型態不同。</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
       ST.unmatched.map(u=>'<div style="text-align:center"><img width="64" height="64" alt="未配對頭像" src="'+u.crop+'"><div class="sc-note">圖'+(ST.images.findIndex(im=>im.id===u.imgId)+1)+' · 格'+u.slot+'<br>'+rarityLabel(u.rarity)+'</div></div>').join("") + '</div></details>' : "";
     if (!ST.results.length) {
-      wrap.innerHTML = unknown || (ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「🔍 免費圖示比對」或「✨ Gemini AI 辨識」。</div>' : "");
+      wrap.innerHTML = unknown || (ST.images.length && document.getElementById("sc-status").hidden ? '<div class="sc-card" style="text-align:center;color:var(--mut)">尚未執行辨識，請點擊上方「免費圖示比對」或「Gemini AI 辨識」。</div>' : "");
       updateFooterApply();
       return;
     }
     const newCount = ST.results.filter((r) => !r.candidates[r.pickIdx].reference && !isItemCurrentlyOwned(r.candidates[r.pickIdx])).length;
     const parts = [
-      '<div class="sc-rev-hd"><div><b>辨識結果確認清單</b>（共 ' + ST.results.length + ' 項，其中 <b style="color:#1e6b34">' + newCount + '</b> 項尚未持有）</div><span class="sc-note">若有誤判可直接點下方前 3 名候選切換</span></div>',
+      '<div class="sc-rev-hd"><div><b>辨識結果確認清單</b>（共 ' + ST.results.length + ' 項，其中 <b style="color:var(--text)">' + newCount + '</b> 項尚未持有）</div><span class="sc-note">若有誤判可直接點下方前 3 名候選切換</span></div>',
       '<div class="sc-rev-list">',
     ];
     for (const r of ST.results) {
@@ -1714,7 +1715,7 @@
     const applied = B().batchApply(changes);
     renderReviewList();
     const stEl = document.getElementById("sc-ft-st");
-    if (stEl) stEl.innerHTML = '<b style="color:#1e6b34">✓ 已套用 ' + applied + ' 項變更並同步至本機／Google 雲端！</b>';
+    if (stEl) stEl.innerHTML = '<b style="color:var(--text)">✓ 已套用 ' + applied + ' 項變更並同步至本機／Google 雲端！</b>';
   }
 
   // ---------- Tab 2: Big-Icon Batch Tap Mode ----------
@@ -1860,7 +1861,7 @@
       const msg = document.getElementById("sc-gem-msg");
       if (window.__elestPrivateConfig) {
         const r = await window.__elestPrivateConfig.saveGeminiKey(val);
-        msg.innerHTML = val ? (r.cloud ? '<span style="color:#1e6b34;font-weight:700">✓ Key 已儲存並同步至你的私密 Google 雲端設定。</span>' : '<span style="color:#1e6b34;font-weight:700">✓ Key 已儲存於此瀏覽器本機（登入 Google 後可跨裝置同步）。</span>') : "已清除 Key。";
+        msg.innerHTML = val ? (r.cloud ? '<span style="color:var(--text);font-weight:700">✓ Key 已儲存並同步至你的私密 Google 雲端設定。</span>' : '<span style="color:var(--text);font-weight:700">✓ Key 已儲存於此瀏覽器本機（登入 Google 後可跨裝置同步）。</span>') : "已清除 Key。";
       } else {
         try { if (val) localStorage.setItem("elest_gemini_key", val); else localStorage.removeItem("elest_gemini_key"); } catch (e) {}
         msg.textContent = val ? "✓ Key 已儲存於瀏覽器本機。" : "已清除 Key。";
@@ -1877,16 +1878,16 @@
     document.getElementById("sc-gem-test").addEventListener("click", async () => {
       const val = (document.getElementById("sc-gem-key").value || "").trim();
       const msg = document.getElementById("sc-gem-msg");
-      if (!val) { msg.innerHTML = '<span style="color:#a12626;font-weight:700">請先貼上 API Key 再測試連線。</span>'; return; }
+      if (!val) { msg.innerHTML = '<span style="color:var(--text);font-weight:700">請先貼上 API Key 再測試連線。</span>'; return; }
       const btn = document.getElementById("sc-gem-test");
       btn.disabled = true;
       msg.textContent = "測試連線中（自動依序驗證可用模型）…";
       try {
         const sel = document.getElementById("sc-gem-model").value;
         const res = await testGeminiKey(val, sel);
-        msg.innerHTML = '<span style="color:#1e6b34;font-weight:700">✓ 連線成功！目前回應模型：<code>' + res.model + '</code></span>';
+        msg.innerHTML = '<span style="color:var(--text);font-weight:700">✓ 連線成功！目前回應模型：<code>' + res.model + '</code></span>';
       } catch (err) {
-        msg.innerHTML = '<span style="color:#a12626;font-weight:700">✕ 連線失敗：' + B().esc(err.message) + '</span>';
+        msg.innerHTML = '<span style="color:var(--text);font-weight:700">✕ 連線失敗：' + B().esc(err.message) + '</span>';
       } finally { btn.disabled = false; }
     });
 

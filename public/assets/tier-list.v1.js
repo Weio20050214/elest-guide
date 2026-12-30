@@ -1,4 +1,4 @@
-/* tier-list.v1.js — 「🏆 評價榜」分頁：クエスト最強榜＋競技場最強榜（每 12 小時自動同步）
+/* tier-list.v1.js — 「評價榜」分頁：クエスト最強榜＋競技場最強榜（每 12 小時自動同步）
  * 讀取 ./assets/tier-list.json（由 scripts/sync_tier_list.mjs 產生），只顯示檔案內實際存在的資料。
  * 由站內分頁和返回機制掛載，榜內篩選只更新結果區。 */
 (function () {
@@ -88,14 +88,17 @@
     var detailId = group && (group.i.map(String).includes(id) ? id : group.b);
     var baseId = group?.b || "";
     var elc = e.el ? " e" + Number(e.el) : "";
-    var meta = [];
-    if (e.el && EL[e.el]) meta.push(EL[e.el]);
-    if (e.rarity) meta.push("★" + e.rarity);
-    if (e.score !== null && e.score !== undefined && e.score !== "") meta.push(String(e.score));
+    // Match the ranked form only. A missing external score is not a zero.
+    var form = group?.f?.find(function (f) { return String(f[0]) === id; });
+    var external = e.score !== null && e.score !== undefined && e.score !== "";
+    var score = external ? "日 " + e.score : form && (form[2] || form[4]) ?
+      (form[4] ? "站 " : "估 ") + form[2] : "未評分";
+    var element = e.el && EL[e.el] ? '<b class="a' + Number(e.el) + '">' + esc(EL[e.el]) + '</b>' : "";
     var ext = safeUrl(e.altemaUrl) || safeUrl(e.sourceUrl);
     var extTitle = safeUrl(e.altemaUrl) ? "在 Altema 查看角色評價" : "查看榜單原文";
-    var info = iconHtml(e, id) + '<span class="tl-name">' + esc(e.name) + "</span>" +
-      (meta.length ? '<span class="tl-meta">' + esc(meta.join("・")) + "</span>" : "") +
+    var info = iconHtml(e, id) + '<span class="tl-name" title="' + esc(e.name) + '">' + esc(e.name) + "</span>" +
+      '<span class="tl-meta">' + element + '<span>' + esc(score) + '</span></span>' +
+      (e.rarity ? '<span class="tl-stars">' + esc(e.rarity) + '星</span>' : '') +
       (e.role ? '<span class="tl-role">' + esc(e.role) + "</span>" : "");
     var primary = detailId ? '<button type="button" class="tl-open" data-tl-open="' + esc(detailId) + '" aria-label="查看 ' + esc(e.name) + ' 的詳細資料">' + info + '</button>' :
       ext ? '<a class="tl-open" href="' + esc(ext) + '" target="_blank" rel="noopener">' + info + '</a>' :
@@ -104,10 +107,10 @@
       primary +
       '<div class="tl-actions">' +
       (group ? '<button type="button" class="tl-own' + (owned ? " on" : "") + '" data-tl-toggle="' + esc(baseId) + '" aria-pressed="' + owned + '" aria-label="' + esc(e.name) + ' 持有狀態">' + ownLabel(owned) + "</button>" : "") +
-      (ext ? '<a class="tl-ext" href="' + esc(ext) + '" target="_blank" rel="noopener" title="' + extTitle + '" aria-label="' + extTitle + '：' + esc(e.name) + '">↗</a>' : "") +
+      (ext ? '<a class="tl-ext" href="' + esc(ext) + '" target="_blank" rel="noopener" title="' + extTitle + '" aria-label="' + extTitle + '：' + esc(e.name) + '">來源</a>' : "") +
       "</div></div>";
   }
-  function ownLabel(owned) { return owned ? "✓ 已持有" : "未持有"; }
+  function ownLabel(owned) { return owned ? "已持有" : "未持有"; }
 
   function summaryHtml(bd) {
     var d = state.data;
@@ -123,14 +126,14 @@
     var srcLink = safeUrl(bd.sourceUrl) || (used && safeUrl(used.url)) || "";
     var srcName = d.preservedFromPrevious ? (d.activeSource==="altema"?"Altema 已保存榜單":"Altema 官方 note 已保存榜單") : used ? (used.key === "altema" ? "Altema 最強キャラランキング" : "Altema 官方 note：最強キャラランキング") : "—";
     var h = '<div class="tl-summary">';
-    h += '<div class="tl-stat"><span class="k">已持有頂級角色（' + esc(tops.map(function (t) { return t.rank; }).join("／")) + '）</span><span class="v">' + owned + " <small>/ " + total + "　" + esc(per.join("・")) + "</small></span></div>";
-    h += '<div class="tl-stat"><span class="k">榜單資料更新時間（台北時間）</span><span class="v" style="font-size:15px">' + esc(fmtTaipei(d.updatedAt)) + "</span></div>";
-    h += '<div class="tl-stat"><span class="k">原始來源最後更新（台北時間）</span><span class="v" style="font-size:15px">' + esc(used && used.lastUpdated ? fmtTaipei(used.lastUpdated) : "來源未標示") + "</span></div>";
-    h += '<div class="tl-stat"><span class="k">原始來源</span><span class="v" style="font-size:14px">' + (srcLink ? '<a href="' + esc(srcLink) + '" target="_blank" rel="noopener">' + esc(srcName) + " ↗</a>" : esc(srcName)) + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">持有（' + esc(tops.map(function (t) { return t.rank; }).join("／")) + '）</span><span class="v">' + owned + " <small>/ " + total + "　" + esc(per.join("・")) + "</small></span></div>";
+    h += '<div class="tl-stat"><span class="k">站內更新（台北）</span><span class="v" style="font-size:var(--size-14)">' + esc(fmtTaipei(d.updatedAt)) + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">原始更新（台北）</span><span class="v" style="font-size:var(--size-14)">' + esc(used && used.lastUpdated ? fmtTaipei(used.lastUpdated) : "來源未標示") + "</span></div>";
+    h += '<div class="tl-stat"><span class="k">原始來源</span><span class="v" style="font-size:var(--size-14)">' + (srcLink ? '<a href="' + esc(srcLink) + '" target="_blank" rel="noopener">' + esc(srcName) + " ↗</a>" : esc(srcName)) + "</span></div>";
     h += "</div>";
     if (altema && !altema.ok && used && used.key !== "altema") {
-      h += '<div class="tl-note">Altema 原站目前無法讀取' + (altema.note ? "（" + esc(altema.note) + "）" : "") + "，本榜改用 Altema 官方在 note.com 發布的同一份「最強キャラランキング」。Altema 恢復後，自動同步會改回直接讀取 Altema 榜單。" +
-        (altema.url ? ' <a href="' + esc(safeUrl(altema.url)) + '" target="_blank" rel="noopener">Altema 榜單頁 ↗</a>' : "") + "</div>";
+      h += '<details class="tl-note"><summary>Altema 主站未取得，採用官方 note 榜單</summary>Altema 原站目前無法讀取' + (altema.note ? "（" + esc(altema.note) + "）" : "") + "，本榜改用 Altema 官方在 note.com 發布的同一份「最強キャラランキング」。Altema 恢復後，自動同步會改回直接讀取 Altema 榜單。" +
+        (altema.url ? ' <a href="' + esc(safeUrl(altema.url)) + '" target="_blank" rel="noopener">Altema 榜單頁 ↗</a>' : "") + "</details>";
     }
     if(d.preservedFromPrevious&&!d.noteChanged)h+='<div class="tl-note">目前無法核對新榜單，保留上次成功讀取的名單。</div>';
     if (d.noteChanged) h += '<div class="tl-note">來源榜單圖片已更新，新內容尚待核對，目前顯示的是上一次核對完成的榜單。</div>';
@@ -139,7 +142,7 @@
 
   function filtersHtml(rows) {
     var h = '<div class="tl-filters">';
-    h += '<div class="tl-fgroup"><span>屬性篩選</span><button type="button" class="tl-chip" data-tl-el="0" aria-pressed="' + (state.el === 0) + '">全屬性</button>';
+    h += '<div class="tl-fgroup" role="group" aria-label="屬性篩選"><span>屬性篩選</span><button type="button" class="tl-chip" data-tl-el="0" aria-pressed="' + (state.el === 0) + '">全部</button>';
     EL_ORDER.forEach(function (a) { h += '<button type="button" class="tl-chip e' + a + '" data-tl-el="' + a + '" aria-pressed="' + (state.el === a) + '">' + EL[a] + "</button>"; });
     h += "</div>";
     h += '<div class="tl-fgroup"><span>持有篩選</span>' + [["all", "全部"], ["owned", "只看已持有"], ["unowned", "只看未持有"]].map(function (x) {
@@ -183,14 +186,14 @@
     var rows = rowsHtml(bd);
     return '<div data-tl-summary>' + summaryHtml(bd) + '</div>' + filtersHtml(rows) +
       '<div data-tl-results>' + rows.html + '</div>' +
-      '<p class="tl-foot">點頭像或角色名稱查看詳情。「已持有／未持有」會同步更新持有清單。↗ 開啟原始攻略。</p>';
+      '<p class="tl-foot">點頭像或角色名稱查看詳情。「已持有／未持有」會同步更新持有清單。「來源」開啟原始攻略。</p>';
   }
 
   function page() {
-    return '<section id="tl-root"><div class="tl-hero"><div><h2>🏆 評價榜</h2><p>クエスト（關卡／高難）與競技場（アリーナ）最強角色榜，隨自動同步更新。</p></div>' +
+    return '<section id="tl-root"><div class="tl-hero"><div><h2>評價榜</h2><p>日＝日榜分數　站＝站內評分　估＝站內推估</p></div>' +
       '<div class="tl-seg" role="group" aria-label="選擇榜單">' +
-      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">⚔️ クエスト最強榜（關卡／高難）</button>' +
-      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">🏟️ 競技場最強榜（アリーナ）</button>' +
+      '<button type="button" data-tl-board="quest" aria-pressed="' + (state.board === "quest") + '">關卡／高難</button>' +
+      '<button type="button" data-tl-board="arena" aria-pressed="' + (state.board === "arena") + '">競技場</button>' +
       '</div></div><div data-tl-content>' + contentHtml() + "</div></section>";
   }
 
