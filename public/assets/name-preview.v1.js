@@ -70,6 +70,32 @@ function art(o){
  }
  return type==='M'?mi(id,false):wi(id)
 }
+// Reuse indexed portraits only for an unambiguous name quoted with its rarity.
+customElements.define('elest-news-thumb',class extends HTMLElement {
+ connectedCallback(){
+  if(this.childElementCount)return
+  const image=this.getAttribute('cover')||''
+  const fallback=()=>{
+   const name=this.getAttribute('headline')?.match(/「★[0-9０-９]+\s*([^」]+)」/)?.[1]
+   if(!name)return
+   const key=fold(name)
+   const matches=index.get(key[0])?.get(key)?.filter(o=>o.type==='M')
+   if(matches?.length===1){
+    const portrait=art(matches[0])
+    if(!portrait.includes('ic no'))this.innerHTML=portrait
+   }
+  }
+  if(!/^https:\/\/[^\s"'<>]+$/i.test(image)){fallback();return}
+  const img=new Image(96,54)
+  img.alt=''
+  img.loading='lazy'
+  img.decoding='async'
+  img.referrerPolicy='no-referrer'
+  img.onerror=()=>{img.remove();fallback()}
+  img.src=image
+  this.append(img)
+ }
+})
 function matchAt(node,offset){
  const data=node.data,base=Math.max(0,offset-64),s=data.slice(base,offset+64)
  let flat='',map=[]

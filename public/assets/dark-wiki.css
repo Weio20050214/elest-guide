@@ -183,10 +183,18 @@ body #m #homePane {max-width:none}
 }
 #wikiStories {background:var(--surface);border-radius:var(--radius)}
 #wikiStories a {
-  display:grid;grid-template-columns:56px 104px minmax(0,1fr);
-  gap:8px;align-items:baseline;padding:8px 12px;
+  display:grid;grid-template-columns:96px 56px 104px minmax(0,1fr);
+  gap:8px;align-items:center;padding:8px 12px;
   color:var(--text-muted);font-size:var(--size-13);text-decoration:none;
 }
+#wikiStories elest-news-thumb {
+  display:grid;place-items:center;overflow:hidden;position:relative;
+  width:100%;aspect-ratio:16/9;background:var(--surface-2);
+  border-radius:var(--radius);font-size:var(--size-16);font-weight:700;
+}
+#wikiStories elest-news-thumb:empty::before {content:attr(source)}
+#wikiStories elest-news-thumb>img {position:absolute;width:100%;height:100%;object-fit:cover}
+#wikiStories elest-news-thumb .ic {--s:48px}
 #wikiStories a+a {border-top:var(--rule)}
 #wikiStories a:hover {background:var(--surface-2)}
 #wikiStories strong {
@@ -211,8 +219,10 @@ body #m #homePane {max-width:none}
   .wiki-links .abbr {display:block}
   #m #homePane .wiki-counts {margin:0 0 16px;gap:8px;justify-content:space-between;font-size:var(--size-13)}
   .wiki-counts b {margin-left:0;font-size:var(--size-14)}
-  #wikiStories a {grid-template-columns:40px 72px minmax(0,1fr);padding:8px;font-size:var(--size-12)}
-  #wikiStories strong {white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #wikiStories a {grid-template-columns:80px auto minmax(0,1fr);gap:0 8px;padding:8px;font-size:var(--size-12)}
+  #wikiStories elest-news-thumb {grid-row:1/3;align-self:center}
+  #wikiStories elest-news-thumb .ic {--s:40px}
+  #wikiStories strong {grid-column:2/-1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   #m #homePane :is(#uxSources,#personal>.row button) {min-height:40px}
   #m #homePane .wiki-repo {gap:16px;padding:0 8px}
   .wiki-repo a {display:flex;align-items:center;min-height:40px}
