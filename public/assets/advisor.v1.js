@@ -11,8 +11,9 @@ body [data-coach]{margin:8px 0 0;background:var(--surface)!important;color:var(-
 #mentor{position:fixed;inset:0;margin:auto;padding:0;width:min(510px,100%);max-width:100%;max-height:92dvh;border:var(--rule);border-radius:var(--radius);overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--surface);font-size:var(--size-16);line-height:1.55;text-align:left;box-shadow:var(--shadow)}
 @media(max-width:530px){#mentor{margin:auto auto 0;border-radius:var(--radius) var(--radius) 0 0}}
 #mentor *{box-sizing:border-box}
+#mentor :is(button,select,a):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 #mentor article{padding:0 16px calc(20px + env(safe-area-inset-bottom))}
-#mentor header{display:flex;align-items:center;justify-content:space-between;background:var(--surface);color:var(--text);position:sticky;top:0;z-index:3;border-bottom:3px double var(--border);padding:0 8px;font:700 var(--size-13) var(--font);letter-spacing:2px}
+#mentor header{display:flex;align-items:center;justify-content:space-between;background:var(--surface);color:var(--text);position:sticky;top:0;z-index:3;border-bottom:var(--rule);padding:0 8px;font:700 var(--size-13) var(--font);letter-spacing:2px}
 #mentor button,#mentor select,#mentor a{color:var(--text);font:inherit;letter-spacing:0;min-height:44px;padding:8px;border:var(--rule);border-radius:var(--radius);background:var(--surface);cursor:pointer;overflow-wrap:anywhere;box-shadow:var(--shadow)}
 #mentor header button{background:none;color:var(--text);border:0;font:var(--size-16) var(--font);min-width:46px}
 #mentor h2{font:bold var(--size-24)/1.4 var(--font);color:var(--text);margin:16px 0 8px;border:0;padding:0}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="/assets/wiki-tokens.css">
+<link rel="stylesheet" href="/assets/wiki-tokens.css?v=1daca402847b">
 <title>エレスト 評級與配裝（私人用）</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--size-16)/1.75 var(--font)}
@@ -125,9 +125,9 @@ footer.ft{max-width:1040px;margin:0 auto;padding:8px 16px 36px;font-size:var(--s
 .fb-btn.out{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .fb-btn.out:hover{background:var(--surface);filter:none}
 @media(max-width:640px){.fb-bar{width:100%;margin-left:0;margin-top:0;justify-content:space-between}.fb-user{max-width:140px}}
-</style><link rel="stylesheet" href="/assets/scanner.v1.css"><link rel="stylesheet" href="/assets/custom-cards.v1.css">
-<link rel="stylesheet" href="/assets/pro-theme.v1.css">
-<link rel="stylesheet" href="/assets/tier-list.v1.css?v=stableboard"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:var(--surface);color:var(--text);border:0;border-radius:var(--radius);padding:0 16px;min-height:40px;font-size:var(--size-14);font-weight:700;white-space:nowrap;cursor:pointer;margin-left:8px}</style><style>:root{--pt-head-h:68px}
+</style><link rel="stylesheet" href="/assets/scanner.v1.css?v=e0929f164a51"><link rel="stylesheet" href="/assets/custom-cards.v1.css?v=8ac864fba1f2">
+<link rel="stylesheet" href="/assets/pro-theme.v1.css?v=58f15a71c75b">
+<link rel="stylesheet" href="/assets/tier-list.v1.css?v=ef714e8eeffd"><style>header .qwrap #q{min-width:0;flex:1}#farmQuick{background:var(--surface);color:var(--text);border:0;border-radius:var(--radius);padding:0 16px;min-height:40px;font-size:var(--size-14);font-weight:700;white-space:nowrap;cursor:pointer;margin-left:8px}</style><style>:root{--pt-head-h:68px}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.72}
 html{scroll-padding-top:78px;scroll-padding-bottom:82px}
 body>header{background:var(--deep);padding:8px 16px;box-shadow:var(--shadow);border:none;position:sticky;top:0}
@@ -395,7 +395,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 .healthRow{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:var(--rule);font-size:var(--size-13)}
 .healthRow small{color:var(--mut)}
 @media(max-width:480px){.healthRow{grid-template-columns:1fr 1fr}.healthRow small{grid-column:1/-1}}
-</style><link rel="stylesheet" href="/assets/dark-wiki.css"></head><body class="rpg">
+</style><link rel="stylesheet" href="/assets/dark-wiki.css?v=c542c261bbb8"></head><body class="rpg">
 <header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
@@ -406,7 +406,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <script src="/assets/skill-audit.v1.js?v=1230"></script>
 <script src="/assets/combat-rules.v3.js"></script>
 <script src="/assets/hd-icons.v1.js?v=stableboard"></script>
-<script src="/assets/tier-list.v1.js?v=stableboard"></script>
+<script src="/assets/tier-list.v1.js?v=0042be44bdb7"></script>
 <script>
 const $=s=>document.querySelector(s),AT={1:'火',2:'水',3:'木',4:'光',5:'闇',9:'無'},SX={0:'無性別',1:'男性',2:'女性',3:'不明'},SP={1:'ビースト',2:'スピリット',3:'ドラゴン',4:'デビル',5:'ゴッド',6:'ヒューマン',7:'マシン',9:'巨人'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -4064,10 +4064,10 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=audit1230"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
-<script src="/assets/scanner.v1.js?v=stableboard"></script><script src="/assets/custom-cards.v1.js?v=roster1229"></script><script src="/assets/news-feed.v2.js?v=20261226hourly"></script>
-<script src="/assets/grade-guide.v1.js"></script>
-<script src="/assets/pro-theme.v1.js"></script>
+<script defer src="/assets/advisor.v1.js?v=c76e282759b9"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
+<script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
+<script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>
 <script>(()=>{
  const by=s=>document.querySelector(s), menu=document.createElement('dialog'), dock=document.createElement('div')
  const labels=['角色','配隊','關卡','持有','全部'], pages=[0,6,8,4,-1]
@@ -4159,4 +4159,4 @@ window.__elestScannerBridge={
  }
  schedule(warm)
 })()
-</script><script defer src="/assets/name-preview.v1.js?v=stableboard"></script></body></html>
+</script><script defer src="/assets/name-preview.v1.js?v=ed63583d7d29"></script></body></html>

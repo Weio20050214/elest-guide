@@ -1,5 +1,5 @@
 /* Interface palette. Game artwork and sprite coordinates are independent. */
-:root {
+html:root {
   --bg: #14161A;
   --surface: #1D2026;
   --surface-2: #23272F;
@@ -27,9 +27,9 @@
   --gutter: 24px;
   --wide: 1100px;
 }
-@media (max-width: 767px) { :root { --gutter: 16px } }
+@media (max-width: 767px) { html:root { --gutter: 16px } }
 
-:root {
+html:root {
   color-scheme: dark;
   --card: var(--surface);
   --line: var(--border);

@@ -326,3 +326,16 @@ body :is(.sc-btn.pri,.cc-btn.pri,.cc-tab.on,.sc-tab.on,.sc-pill.on) {background:
 body :is(.sc-btn,.cc-btn,.sc-tab,.cc-tab,.sc-pill):enabled:hover {background:var(--surface-2);color:var(--text)}
 body #m .ow.on i {visibility:visible;color:var(--bg);background:var(--text)}
 body #m .ow:not(.on) i {visibility:visible;color:transparent}
+
+/* Keep the page canvas and native form controls legible on iOS. */
+html:root {background-color:var(--bg);color:var(--text);color-scheme:dark}
+body #homePane .wiki-repo {background-color:var(--surface);border-top:var(--rule)}
+body #homePane .wiki-repo a {color:var(--text)}
+body #homePane :is(#personal button,#myGoal select) {
+  background-color:var(--surface-2);
+  color:var(--text);
+}
+body>header .top #q,body #homePane #myGoal select {
+  -webkit-text-fill-color:currentColor;
+}
+body>header .top #q::placeholder {color:var(--text-muted);opacity:1}
