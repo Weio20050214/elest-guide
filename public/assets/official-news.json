@@ -25,11 +25,11 @@
       ],
       "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-30T17:17:37+08:00",
+      "checkedAt": "2026-12-31T01:40:35+08:00",
       "lastSweepAt": "2026-12-30T10:57:10+08:00",
-      "newestAt": "2026-12-30T17:04:22+08:00",
+      "newestAt": "2026-12-30T23:00:06+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 272,
+      "count": 277,
       "preserved": false,
       "attempts": [
         {
@@ -45,14 +45,14 @@
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 4,
+            "200": 6,
             "404": 1
           },
-          "items": 4
+          "items": 6
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-30T17:17:37+08:00"
+      "lastSuccessAt": "2026-12-31T01:40:35+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -299,6 +299,48 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138289026801033237",
+      "title": "「天を占う運命の女神」 ＼ 開催記念ログインボーナス ／ 💎最大100個のクリスタルと、グレード素材や育成アイテムがもらえるログインボーナスが始",
+      "date": "2026-12-30T23:00:06+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138231217858437465",
+      "title": "⚔️💥——————————💥⚔️ 「アタックグランプリ」 開催予告！ #エレスト ⚔️💥——————————💥⚔️ 今回の報酬は【🔥火属性のマナ",
+      "date": "2026-12-30T19:10:23+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138213729263358410",
+      "title": "／ お待たせー！ 🔁次の対象はこのポスト！ 「天を占う運命の女神」の予告動画だよ🎬 👇ここからリポストしてみてね ※リンク先のポストをリポストし",
+      "date": "2026-12-30T18:00:53+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138213521922068534",
+      "title": "――晴れか、雨か、それとも嵐か 門の向こうで、異国の女神たちは どんな色の空を見せてくれるのだろうか 🎬「天を占う運命の女神」予告動画、解禁！ ",
+      "date": "2026-12-30T18:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138205957398176002",
+      "title": "／ みんなー！ 次のWEBキャンペーンコードを ひと足先にお知らせするよー！ ＼ ⏰入力できるのは、今夜12/31(木) 0:00から！ それま",
+      "date": "2026-12-30T17:30:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138203427155165370",
+      "title": "わわわ、早いねー！ リポストキャンペーン、 1つ目の対象ポストが、もう100リポスト達成だよー！ みんな、たくさんのリポストありがとう✨ 💎これ",
+      "date": "2026-12-30T17:19:57+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138199503618572331",
@@ -2299,13 +2341,6 @@
       "url": "https://x.com/elementalstory/status/2127643865561620634",
       "title": "／ 【予告】★7グランバトル「ボーナスモンスター効果追加」キャンペーン！ ＼ ★7グランバトル次元開扉の悪魔編の全ステージに、 期間限定でボーナ",
       "date": "2026-12-01T14:00:01+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127336033603977614",
-      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・クリスマス編2026」に登場中の「★6 聖夜の仲間たち・S・ドロシー」を使ってみたよ！",
-      "date": "2026-11-30T17:36:49+08:00",
       "verifiedBy": "x-oembed"
     },
     {
