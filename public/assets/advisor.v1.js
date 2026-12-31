@@ -314,7 +314,7 @@ function raid(){
 }
 function team(){
  const team=ids.slice();if(speed)team[2]=fast
- return '<small>持有水隊示範 · 依技能推估，未實測通關或計時</small>'+row('sp',labels,speed)+note(speed?'第 3 格改用技 2 貫通，須對上形狀，會失去復活。':'先留第 3 格復活解異常，讓第 2 格負責減傷。')+
+ return btn('myfarm','用我的角色配速刷隊')+'<small>持有水隊示範 · 依技能推估，未實測通關或計時</small>'+row('sp',labels,speed)+note(speed?'第 3 格改用技 2 貫通，須對上形狀，會失去復活。':'先留第 3 格復活解異常，讓第 2 格負責減傷。')+
  '<div class="party">'+team.map((x,i)=>btn('id'+x,mi(x)+(i+1)+' '+['強化','減傷',speed?'技 2 貫通':'復活','連鎖'][i])).join('')+'</div>'+
  more('看角色與換人代價',team.map((x,i)=>(i+1)+' · '+esc(N(x))+(CM[x]?.o?'':'（未持有）')).join('<br>')+'<p>復讐のクリームヒルト登場削血會影響非水隊友，關卡效果會降低，技 2 自動施放限競技場。</p>')+
  note('ゲフィオン技 3 在無 MP 關卡只施放 1 次，水 MP 每 1 點追加 1 次，最多追加 39 次。消除 30 顆水珠才有 6 倍威力。美東美織技 3 追加強化另需 20 水 MP。ゲフィオン技 3 的基礎倍率和美東美織技 3 的強化量仍待查，兩項都未計入估傷。')+'<b>你卡在哪一步？</b>'+row('why',fail,reason)+(reason<0?'':note([speed?'先把第 3 格換回ルリエール。若整隊被秒，復活也救不了，先查開場減傷。':'先查第 2 格能否在敵人出手前減傷。來不及就換成開場自動減傷角。',speed?'第 1 格先確認強化有發動。已達傷害上限再換提高上限的角色。':'遇到減傷或次數盾，先把第 3 格換成貫通角，再比較傷害。','先檢查第 4 格的技能形狀。水珠不夠就改放轉水角，若被封技則先解封。'][reason]))
@@ -341,6 +341,13 @@ d.onclick=e=>{
  const k=e.target.closest('button')?.dataset.m
  if(!k)return
  e.stopPropagation()
+ if(k==='myfarm'){
+  if(AQ.run){alert('上一隊仍在計算，請稍後再試。');return}
+  d.close()
+  Object.assign(AQ,{m:2,all:0,ownedMax:0,sfPref:3,res:null,msg:''})
+  setTab(6,'')
+  return aRun()
+ }
  if(k==='build')return buildForStage()
  if(k.startsWith('check')){const [id,j]=k.slice(5).split(':');slotKey=id;slotIndex=+j;origin=d.scrollTop;inspectSlot();return}
  if(k==='returnTeam')return returnTeam()

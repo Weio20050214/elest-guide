@@ -1,0 +1,39 @@
+import os;os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../public'))
+from playwright.sync_api import sync_playwright
+import json,threading,http.server
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+pw=sync_playwright().start()
+b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox'])
+t=b.new_page(viewport=dict(width=390,height=844))
+t.set_default_timeout(45000)
+t.on('pageerror',lambda e:print('ERROR',e))
+t.on('dialog',lambda d:(print(d.message),d.dismiss()))
+t.route('https://**',lambda r:r.abort())
+t.set_default_timeout(25000)
+t.set_default_timeout(60000)
+errs=[]
+t.on('pageerror',lambda e:errs.append(str(e)))
+t.goto('http://127.0.0.1:%s/'%srv.server_port)
+t.evaluate("Object.assign(AQ,{sfHP:1000000,boss:0,a:0})")
+t.locator('[data-coach]').first.click()
+t.locator('#mentor [data-m=team]').click()
+t.locator('#mentor [data-m=myfarm]').click()
+t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
+print(t.locator('#ar').inner_text()[:200])
+assert t.evaluate("""()=>{
+ const r=AQ.res.teams[0];
+ return AQ.sfPref===3&&r.hpMet&&r.timing.open>=AQ.sfHP&&r.rd===Math.min(...sfDmg(r).cells.map(x=>x.total))&&AQ.res.teams.every(x=>x.rd>0)
+}""")
+assert t.evaluate('document.documentElement.scrollWidth')<=390
+t.evaluate("Object.assign(AQ,{a:2,boss:1,sfMode:2,sfHP:0});aRun()")
+t.wait_for_function('!AQ.run')
+t.locator('[data-farm-retry]').click()
+t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
+assert t.evaluate("AQ.a===2&&AQ.boss===1&&AQ.sfMode===1&&AQ.res.teams.every(r=>r.rd>0&&r.M.a===2)")
+assert not errs,errs
+print('farm mobile passed')
+b.close()
+srv.shutdown()
