@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 298,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 28,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2027-01-01T02:03:19+08:00",
+      "checkedAt": "2027-01-01T05:23:07+08:00",
       "lastSweepAt": "2027-01-01T02:03:19+08:00",
-      "newestAt": "2026-12-31T23:30:00+08:00",
+      "newestAt": "2027-01-01T03:55:41+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 299,
+      "count": 300,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 28,
-          "scanned": 309,
-          "unique": 309,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 5,
+            "200": 1,
             "404": 1
           },
-          "items": 4
+          "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-01T02:03:19+08:00"
+      "lastSuccessAt": "2027-01-01T05:23:07+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -360,6 +360,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138725801457861109",
+      "title": "リポストキャンペーン、4回目も達成！ ＼次は5回目／ 対象は今読んでいるこのポストだよー！ 100リポスト達成で💎クリスタル15個追加！#エレス",
+      "date": "2027-01-01T03:55:41+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138658942062391473",
