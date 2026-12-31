@@ -16,29 +16,29 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 280,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 26,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-31T10:58:15+08:00",
+      "checkedAt": "2026-12-31T14:13:51+08:00",
       "lastSweepAt": "2026-12-31T10:58:15+08:00",
-      "newestAt": "2026-12-31T08:00:02+08:00",
+      "newestAt": "2026-12-31T14:00:04+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 280,
+      "count": 281,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 26,
-          "scanned": 289,
-          "unique": 289,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
@@ -48,11 +48,11 @@
             "200": 2,
             "404": 1
           },
-          "items": 1
+          "items": 2
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-31T10:58:15+08:00"
+      "lastSuccessAt": "2026-12-31T14:13:51+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -299,6 +299,20 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138515510698332510",
+      "title": "#エレスト × #青ブタ 1,300リポスト達成✨ クリスタル15個を プレゼントボックスから受け取ってねー🎁",
+      "date": "2026-12-31T14:00:04+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138511396870758732",
+      "title": "⏰今夜18:00解禁！ 24時間だけの 追いプレゼント🎁 12/31(木)18:00 から24時間だけの 【招福】★6確定召喚券 追いプレゼント",
+      "date": "2026-12-31T13:43:43+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138424908581318928",
@@ -2355,13 +2369,6 @@
       "url": "https://x.com/elementalstory/status/2127690416707498311",
       "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
       "date": "2026-12-01T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127643865561620634",
-      "title": "／ 【予告】★7グランバトル「ボーナスモンスター効果追加」キャンペーン！ ＼ ★7グランバトル次元開扉の悪魔編の全ステージに、 期間限定でボーナ",
-      "date": "2026-12-01T14:00:01+08:00",
       "verifiedBy": "x-oembed"
     },
     {
