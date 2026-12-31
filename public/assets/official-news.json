@@ -25,11 +25,11 @@
       ],
       "pages": 2,
       "interrupted": false,
-      "checkedAt": "2026-12-31T14:13:51+08:00",
+      "checkedAt": "2026-12-31T22:30:51+08:00",
       "lastSweepAt": "2026-12-31T10:58:15+08:00",
-      "newestAt": "2026-12-31T14:00:04+08:00",
+      "newestAt": "2026-12-31T22:30:02+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 281,
+      "count": 298,
       "preserved": false,
       "attempts": [
         {
@@ -45,14 +45,14 @@
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 2,
+            "200": 18,
             "404": 1
           },
-          "items": 2
+          "items": 18
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-31T14:13:51+08:00"
+      "lastSuccessAt": "2026-12-31T22:30:51+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -299,6 +299,132 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138643849069420829",
+      "title": "🎍超大感謝 本祭 第1弾、開幕！ 年越しもお正月も、エレストで遊ぼう！ 📅12/31(木)18:00 ～ 1/15(金)17:59 🎯目指すは未",
+      "date": "2026-12-31T22:30:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138641324161331403",
+      "title": "／ ⛩️新イベント「天を占う運命の女神」開幕‼️ ＼ 雲の上の都で、三柱の女神があなたの一年を占う――☁️ 晴れか、雨か、それとも嵐か⚡ 🌲「翠",
+      "date": "2026-12-31T22:20:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138638807281095059",
+      "title": "／ 🎍年末年始もエレメンタルストーリー🎍 チャレンジミッション開催中‼️ ＼ お正月もエレストでいーっぱい遊ぼう✨ ミッションをクリアして、豪華",
+      "date": "2026-12-31T22:10:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138636299989094797",
+      "title": "／ 🎊超大感謝祭 本祭 第1弾🎊 ログインボーナス このあと1/1(金)0:00からスタート！ ＼ 2027年のはじまりと同時に、超大感謝祭のロ",
+      "date": "2026-12-31T22:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138613603234357308",
+      "title": "リポストキャンペーン、3回目も達成したよー！ ＼次は4回目／ 対象はこのポスト 今読んでいるこのポストだよー！ 100リポスト達成で💎クリスタル",
+      "date": "2026-12-31T20:29:51+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138566078162682229",
+      "title": "【新春運試し福袋】登場！🌈 この福袋限定の未所持★6確定召喚券がついており、ラインナップには11周年で登場した「五戦神モルス」シリーズのモンスタ",
+      "date": "2026-12-31T17:21:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138565827590844580",
+      "title": "【エレスト福袋2027】販売中！🌈 ★6モンスターセレクト交換券がついてくるプレミアムパックや、超お得なクリスタルパックなど多数の商品が登場して",
+      "date": "2026-12-31T17:20:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138565024977129763",
+      "title": "/／ 「天を占う運命の女神」 攻略編成投稿キャンペーン開催‼️ \\＼ 【チャレンジグランバトル】 🌲「翠嵐ウルド【チャレンジ】」 💧「天泣ヴェル",
+      "date": "2026-12-31T17:16:49+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138562867196723563",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・ノルンの三女神編」に登場中の「★6 炎陽スクルド」を使ってみたよ！",
+      "date": "2026-12-31T17:08:14+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138562665551401061",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・ノルンの三女神編」に登場中の「★6 天泣ヴェルダンディ」を使ってみたよ！",
+      "date": "2026-12-31T17:07:26+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138562430884323328",
+      "title": "＼#エレスト #アリス先生が使ってみた ／ 「流星祭・ノルンの三女神編」に登場中の「★6 翠嵐ウルド」を使ってみたよ！",
+      "date": "2026-12-31T17:06:30+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138562131385516196",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・ノルンの三女神編」に登場した、 「★6 炎陽スクルド」を紹介するよ！ 天候レベルに応じて火力が伸",
+      "date": "2026-12-31T17:05:19+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138561764585566700",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・ノルンの三女神編」に登場した、 「★6 天泣ヴェルダンディ」を紹介するよ！ ダメージ上限とブース",
+      "date": "2026-12-31T17:03:51+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138561528186196177",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・ノルンの三女神編」に登場した、 「★6 翠嵐ウルド」を紹介するよ！ 味方の会心ダメージを大きく盛",
+      "date": "2026-12-31T17:02:55+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138560800721883461",
+      "title": "クリスタル召喚なら10連召喚3&5回目でPU新モンスター1体確定‼️ 『 #エレスト 開催中📣 「流星祭・ノルンの三女神編」 』 「★6 翠嵐ウ",
+      "date": "2026-12-31T17:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138559743644086769",
+      "title": "🌟「★6 リセ」が出るまで引き放題召喚 この後12/31(木)18:00 から3日間限定 「★6 リセ」に会えるまで、無料で引き放題！ 途中で出",
+      "date": "2026-12-31T16:55:50+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138549269724631054",
+      "title": "／ 🎁今夜18:00からWEBストアで 【WEBストア新年2027】★6確定召喚券を 無料プレゼント！ ＼ 新年の運試しに、忘れずに受け取ってね",
+      "date": "2026-12-31T16:14:12+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138541122901377476",
+      "title": "／ 🎨イラストコンテスト2026 受賞作品のスキンが今夜18:00、ついに登場！ ＼ 最優秀賞・優秀賞に輝いた2作品が、スキンになるよー✨ 受賞",
+      "date": "2026-12-31T15:41:50+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138515510698332510",
@@ -2362,13 +2488,6 @@
       "url": "https://x.com/elementalstory/status/2127779753784713253",
       "title": "／ 【開催】★7グランバトル「ボーナスモンスター効果追加」キャンペーン！ ＼ ★7グランバトル次元開扉の悪魔編の全ステージに、 期間限定でボーナ",
       "date": "2026-12-01T23:00:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2127690416707498311",
-      "title": "#エレスト WEBストア限定 クリスタルパック販売中‼️ WEBストア限定でクリスタルを超お得に購入できるパックだよ✨ アプリ内のクリスタル購入",
-      "date": "2026-12-01T17:05:00+08:00",
       "verifiedBy": "x-oembed"
     },
     {
