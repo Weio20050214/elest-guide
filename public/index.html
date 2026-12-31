@@ -700,9 +700,43 @@ async function guideHealth(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-health-refresh]')){sourceCache=null;guideHealth()}});
 
-function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf.stages(c)+assistTraining('detail',c)+'<div class="uxJump">'+['強點','怎麼拿',c.iw?'理想武器與輔助':'',c.tm?'實戰配隊':'',c.sk?'技能':''].filter(Boolean).map(v=>'<button data-jump="'+v+'">'+v+'</button>').join('')+'</div>';const big=c.sk;if(c.capture){const v=c.capture;h+=`<div class="box"><b>實機持有紀錄（${esc(v.date)}）</b><p>Lv${v.level}／99 · SOUL ${v.soul}／99${v.grade?' · '+esc(v.grade):''}<br>HP ${v.hp}${v.hpBonus?' +'+v.hpBonus:''} · ATK ${v.atk}${v.atkBonus?' +'+v.atkBonus:''}<br>覺醒：${v.awakened?'已解鎖':'未解鎖'}${v.ex===null?' · 無 EX':' · EX：'+(v.ex?'已解鎖':'未解鎖')}</p><p class="sub">此為當時畫面，非即時養成狀態。官方技能形狀已確認；未核對倍率不列入傷害排名。</p></div>`}if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
+// The wiki supplement is display-only. Load just the requested range on first use.
+const skillPages=new Map();
+function wikiDescription(c){
+ return c.i.map(raw=>{
+  const id=raw==='c1'?'5996':String(raw);
+  const existing=c.sk?.find(row=>String(row[0])===String(raw));
+  const title='<h3>技能：'+esc(N(raw))+'</h3>';
+  const lines=(rows,type)=>rows.map(([n,z,j],k)=>`<div class="sk"><dt><small>${type} ${k+1}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></dd></div>`).join('');
+  if(existing?.[1]?.length&&existing[1].every(x=>x[1]&&x[1]!==x[2]))return title+'<dl class="wiki-spec">'+lines(existing[1],'技能')+lines(existing[2]||[],'能力')+'</dl>';
+  if(!/^\d+$/.test(id))return '';
+  const abilities=existing?.[2]?.filter(x=>x[1]&&x[1]!==x[2])||[];
+  return title+`<elest-skills data-id="${id}" style="display:block">讀取技能中…</elest-skills>`+(abilities.length?'<dl class="wiki-spec">'+lines(abilities,'能力')+'</dl>':'');
+ }).join('');
+}
+if(globalThis.customElements&&!customElements.get('elest-skills')){
+ customElements.define('elest-skills',class extends HTMLElement{
+  async connectedCallback(){
+   const id=this.dataset.id;
+   if(!/^\d+$/.test(id))return;
+   const group=Math.floor(Number(id)/500);
+   const source=`<a target="_blank" rel="noopener" href="https://elementalstory.com/monster_${id}/">官方圖鑑 #${id}</a>`;
+   try{
+    if(!skillPages.has(group))skillPages.set(group,fetch('/assets/skills-zh/20270101-'+group+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{skillPages.delete(group);throw e}));
+    const rows=(await skillPages.get(group))[id];
+    if(!rows?.length){this.innerHTML='尚待收錄 · '+source;return}
+    this.innerHTML='<dl class="wiki-spec">'+rows.map(([slot,sid,n,z,j])=>`<div class="sk"><dt><small>技能 ${slot}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)} · <a href="https://elementalstory.com/actionskill_${Number(sid)}/" target="_blank" rel="noopener">官方技能</a></details></dd></div>`).join('')+'</dl><p class="sub">繁中參考譯文 · '+source+'</p>';
+   }catch{
+    this.innerHTML='技能載入失敗 · '+source+' <button type="button">重試</button>';
+    this.querySelector('button').onclick=()=>this.connectedCallback();
+   }
+  }
+ });
+}
+
+function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf.stages(c)+assistTraining('detail',c)+'<div class="uxJump">'+['強點','怎麼拿',c.iw?'理想武器與輔助':'',c.tm?'實戰配隊':'','技能'].filter(Boolean).map(v=>'<button data-jump="'+v+'">'+v+'</button>').join('')+'</div>';if(c.capture){const v=c.capture;h+=`<div class="box"><b>實機持有紀錄（${esc(v.date)}）</b><p>Lv${v.level}／99 · SOUL ${v.soul}／99${v.grade?' · '+esc(v.grade):''}<br>HP ${v.hp}${v.hpBonus?' +'+v.hpBonus:''} · ATK ${v.atk}${v.atkBonus?' +'+v.atkBonus:''}<br>覺醒：${v.awakened?'已解鎖':'未解鎖'}${v.ex===null?' · 無 EX':' · EX：'+(v.ex?'已解鎖':'未解鎖')}</p><p class="sub">此為當時畫面，非即時養成狀態。官方技能形狀已確認；未核對倍率不列入傷害排名。</p></div>`}if(c.buff)h+=`<div class="box bfbox"><b>實機確認上修</b>：${esc(c.buff)}</div>`;
  h+='<details class="uxGrades"><summary>各型態分數與站內評級</summary>'+c.f.map(([i,n,v,t,k])=>esc(n)+'　'+(!v&&!k?'未評分':uxGrade(v)+' · '+v+' 分'+(k?'':'（推估）'))).join('<br>')+'</details>';h+='<h3>日文榜單與論壇評價</h3>'+(c.xr?`<ul>${xs(c).map(x=>`<li>${esc(x[1])}：<b>${esc(x[2])}</b>${c.f.length>1?`（${esc(x[0])}）`:''}${x[3]?` <span class="sub">${esc(x[3])}</span>`:''} ${x[4]?src([x[4]]):''}</li>`).join('')}</ul>`:'<p class="sub">沒有找到外部評分，上面的分數是我依能力推估的。</p>');
- h+=`<h3>強點</h3><ul>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>沒有突出的功能</li>'}</ul>`;
+ h+=`<h3>強點</h3><ul>${c.s.map(x=>`<li>${esc(c.b==='c1'&&x.includes('無法列技能')?'官方圖鑑 #5996 已收錄':x)}</li>`).join('')||'<li>沒有突出的功能</li>'}</ul>`;
  h+=`<h3>怎麼拿</h3><p>${aq(c.q)}</p>`;
  if(c.aw)h+=`<h3>オート</h3><p>${['不太適合','普通','適合'][c.au]}${c.aw.length?'：'+esc(c.aw.join('、')):''}（依能力文字推估）</p>`;
  if(c.ev?.length)h+=c.ev.map(([i,e])=>`<h3>${e.k}：${esc(N(i))}</h3><ul>${mats(e)}</ul>`).join('');
@@ -710,12 +744,9 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
  h+=`<div><h3>用我現有的</h3>${(c.mw||[]).map(([w,s,f])=>`<div class="it">${wi(w)}<div>${wl(w)}<div class="sub">你的階段 ${RK[s-1]}，以這階段能力計算${f?'':'；形狀不同，裝得上但通常放不出武器技能'}</div>${lay(w,s)}</div></div>`).join('')||'<p class="sub">沒有同屬性的合適武器</p>'}${(c.ma||[]).map(j=>`<div class="it">${mi(j)}<div>${esc(N(j))}<div class="sub">輔助</div></div></div>`).join('')}</div></div><p class="sub">${c.sf?'這隻可無視裝備條件或能裝兩把。':'同屬性的武器就能裝；標「＋」的武器還要形狀一樣。依 X 過關隊的實際裝備整理，官方 Wiki 沒寫。'}</p>`}
  if(c.tm)h+=`<h3>實戰配隊（採用 ${c.tm.n} 隊、${c.tm.u} 位玩家，傷害中位數 ${c.tm.med}）</h3>${c.tm.pp.length?`<p>常見隊友：${c.tm.pp.map(([m,n])=>`${cl(m)} ${n} 次`).join('、')}</p>`:''}${c.tm.b.map(team).join('')}`;
  else if(c.inf)h+=`<h3>推論配隊（沒有合格的實戰隊伍，無傷害數據）</h3><div class="grid">${c.inf.map(m=>`<div class="it">${mi(m)}${cl(m)}</div>`).join('')}</div>`;
- if(big)h+=c.sk.map(([i,s,a])=>{
-  const lines=(rows,type)=>rows.map(([n,z,j],k)=>`<div class="sk"><dt><small>${type} ${k+1}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></dd></div>`).join('')
-  return `<h3>技能：${esc(N(i))}</h3><dl class="wiki-spec">${lines(s,'技能')}${lines(a,'能力')}</dl>`
- }).join('');
+ h+=wikiDescription(c);
  for(const i of c.i){
-  h+=auditDetails(i,!c.sk?.length);
+  h+=auditDetails(i==='c1'?'5996':i,false);
   const unit=DB.AU[i],checked=unit?.checkedSkills;if(!checked?.names)continue;
   const skills=checked.names.map((name,k)=>{
    const attack=unit.t[k],rule=unit.skillPower?.[k];
