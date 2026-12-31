@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T01:55:19+08:00",
+  "updatedAt": "2026-12-31T10:58:15+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,48 +11,48 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2026-12-31T01:55:19+08:00"
+      "lastSuccessAt": "2026-12-31T10:58:15+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 49,
+      "verifiedCount": 280,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 2,
+      "pages": 26,
       "interrupted": false,
-      "checkedAt": "2026-12-31T07:36:53+08:00",
-      "lastSweepAt": "2026-12-31T01:55:19+08:00",
-      "newestAt": "2026-12-31T02:32:00+08:00",
+      "checkedAt": "2026-12-31T10:58:15+08:00",
+      "lastSweepAt": "2026-12-31T10:58:15+08:00",
+      "newestAt": "2026-12-31T08:00:02+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 279,
+      "count": 280,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 2,
-          "scanned": 49,
-          "unique": 49,
-          "deep": false,
-          "end": false,
+          "pages": 26,
+          "scanned": 289,
+          "unique": 289,
+          "deep": true,
+          "end": true,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 2,
             "404": 1
           },
           "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2026-12-31T07:36:53+08:00"
+      "lastSuccessAt": "2026-12-31T10:58:15+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -62,14 +62,14 @@
       "preserved": false,
       "attempts": [
         {
-          "endpoint": "https://note.com/elest_altema/rss",
-          "status": 200,
-          "items": 21
-        },
-        {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=1",
           "status": 200,
           "items": 6
+        },
+        {
+          "endpoint": "https://note.com/elest_altema/rss",
+          "status": 200,
+          "items": 21
         },
         {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
@@ -93,48 +93,48 @@
           "date": "2026-12-28T20:05:09+08:00",
           "title": "【エレスト】天を占う運命の女神｜イベント情報まとめ",
           "url": "https://note.com/elest_altema/n/n320ddf9acb8f",
-          "summary": "エレストの天を占う運命の女神イベント情報を掲載。新キャラ情報やイベントの進め方をまとめているので、イベントを攻略する参考にしてください。新キャラ情報",
-          "image": "https://assets.st-note.com/production/uploads/images/357327109/rectangle_large_type_2_5c7d7ceee965ddad8e7552cefea5ed03.jpeg?width=800"
+          "summary": "エレストの天を占う運命の女神イベント情報を掲載。新キャラ情報やイベントの進め方をまとめているので、イベントを攻略する参考にしてください。 新キャラ情報天泣ヴェルダンディ 新春のトール 炎陽スクルド 目玉報酬イベントに参加すると、星5キャラの新春のヘイムダルや、武器の「炎陽の盾槍」…",
+          "image": "https://assets.st-note.com/production/uploads/images/357327109/rectangle_large_type_2_5c7d7ceee965ddad8e7552cefea5ed03.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T18:07:43+08:00",
           "title": "真究極アラジンの評価と使い道",
           "url": "https://note.com/elest_altema/n/n5bbdbd76c0f5",
-          "summary": "エレストの真究極アラジンの評価を記載。真究極アラジンのアビリティや入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで真究極アラジン育成の参考にしてください。",
-          "image": "https://assets.st-note.com/production/uploads/images/357242217/rectangle_large_type_2_98bb59576a91cb1089518717434efa95.jpeg?width=800"
+          "summary": "エレストの真究極アラジンの評価を記載。真究極アラジンのアビリティや入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで真究極アラジン育成の参考にしてください。 真究極アラジンの評価真究極アラジンの使い道EXグランバトルのアタッカー 真究極アラジンは、星5キャラの中で…",
+          "image": "https://assets.st-note.com/production/uploads/images/357242217/rectangle_large_type_2_98bb59576a91cb1089518717434efa95.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T15:46:12+08:00",
           "title": "エレスト生放送Vol.161まとめ",
           "url": "https://note.com/elest_altema/n/n229565c9e0e2",
-          "summary": "エレスト(エレメンタルストーリー)の公式生放送Vol.161(2026/12/28(月))の最新情報をご紹介。次回登場予定の新キャラや究極融合が解禁されるキャラの情報、最新イベント情報などをまとめています。エレメンタルストーリーで最新情報を確認するための参考にして下さい。",
-          "image": "https://assets.st-note.com/production/uploads/images/357187624/rectangle_large_type_2_f5781fee43736d9e99e7114e8139d14f.jpeg?width=800"
+          "summary": "エレスト(エレメンタルストーリー)の公式生放送Vol.161(2026/12/28(月))の最新情報をご紹介。次回登場予定の新キャラや究極融合が解禁されるキャラの情報、最新イベント情報などをまとめています。エレメンタルストーリーで最新情報を確認するための参考にして下さい。 生放送…",
+          "image": "https://assets.st-note.com/production/uploads/images/357187624/rectangle_large_type_2_f5781fee43736d9e99e7114e8139d14f.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T15:09:38+08:00",
           "title": "【エレスト】コリンナの評価と使い道",
           "url": "https://note.com/elest_altema/n/n65a000bf90b4",
-          "summary": "エレストのコリンナの評価と使い道を記載。コリンナのアビリティや入手方法を紹介しています。エレメンタルストーリーでコリンナ育成の参考にしてください。",
-          "image": "https://assets.st-note.com/production/uploads/images/357148365/rectangle_large_type_2_cc6ec2f38d5daa1e3ba2ebc5f7af434d.jpeg?width=800"
+          "summary": "エレストのコリンナの評価と使い道を記載。コリンナのアビリティや入手方法を紹介しています。エレメンタルストーリーでコリンナ育成の参考にしてください。 コリンナの評価コリンナの使い道サイレントコアを配置する妨害役 コリンナは、スキル1を発動するとサイレントコアを最大2個配置できる、ス…",
+          "image": "https://assets.st-note.com/production/uploads/images/357148365/rectangle_large_type_2_cc6ec2f38d5daa1e3ba2ebc5f7af434d.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T12:22:34+08:00",
           "title": "【エレスト】ガチャはどれを引くべきか",
           "url": "https://note.com/elest_altema/n/nea619babb462",
-          "summary": "エレスト(エレメンタルストーリー)のガチャはどれを引くべきかをご紹介。ガチャのおすすめ度や当たりキャラ、ガチャのおすすめ理由を掲載しています。",
-          "image": "https://assets.st-note.com/production/uploads/images/353741536/rectangle_large_type_2_a1aa325ff18a2a5c1c800224439f532f.jpeg?width=800"
+          "summary": "エレスト(エレメンタルストーリー)のガチャはどれを引くべきかをご紹介。ガチャのおすすめ度や当たりキャラ、ガチャのおすすめ理由を掲載しています。 ■ 開催中のガチャおすすめ度■ 今引くべきか？● 青春ブタ野郎コラボガチャを優先 青春ブタ野郎コラボガチャ開催期間中は、コラボガチャを優…",
+          "image": "https://assets.st-note.com/production/uploads/images/353741536/rectangle_large_type_2_a1aa325ff18a2a5c1c800224439f532f.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T11:58:06+08:00",
           "title": "【エレスト】RE:チャレンジオーナメントメジェド(グランバトル)攻略｜クリスマス限定イベント",
           "url": "https://note.com/elest_altema/n/nceb41a3f0dce",
-          "summary": "エレスト(エレメンタルストーリー)のRE:CHALLENGEオーナメントメジェドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
-          "image": "https://assets.st-note.com/production/uploads/images/355489639/rectangle_large_type_2_1e1fa6536e5e61383c7adb9b162440d1.jpeg?width=800"
+          "summary": "エレスト(エレメンタルストーリー)のRE:CHALLENGEオーナメントメジェドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 試練概要ボス盤面 出現するギミック RE:オーナメントメジェドの攻略方法光属性パーティで挑戦 アタッカ…",
+          "image": "https://assets.st-note.com/production/uploads/images/355489639/rectangle_large_type_2_1e1fa6536e5e61383c7adb9b162440d1.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
@@ -257,7 +257,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?width=800"
         }
       ],
-      "lastSuccessAt": "2026-12-31T01:55:19+08:00"
+      "lastSuccessAt": "2026-12-31T10:58:15+08:00"
     },
     "altema": {
       "ok": false,
@@ -299,6 +299,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138424908581318928",
+      "title": "【終了間近のご案内】 もうすぐ終了するイベントやプレゼントがあります⏰ 今のうちに、こちらのチェックをお忘れなく ▼本日12/31(木) 11:",
+      "date": "2026-12-31T08:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138342353211674633",
