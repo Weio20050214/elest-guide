@@ -396,7 +396,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 .healthRow small{color:var(--mut)}
 @media(max-width:480px){.healthRow{grid-template-columns:1fr 1fr}.healthRow small{grid-column:1/-1}}
 </style><link rel="stylesheet" href="/assets/dark-wiki.css?v=697464bb6065"></head><body class="rpg">
-<header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
+<header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、技能、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
@@ -405,8 +405,9 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <script src="/assets/name-preview.new-year.v1.js?v=20270101"></script>
 <script src="/assets/assist-unlock.v1.js?v=pumpkin2"></script>
 <script src="/assets/skill-audit.v1.js?v=1230"></script>
+<script src="/assets/field-data.v1.js?v=1"></script>
 <script src="/assets/combat-rules.v3.js"></script>
-<script src="/assets/hd-icons.v1.js?v=stableboard"></script>
+<script src="/assets/hd-icons.v1.js?v=localart2"></script>
 <script src="/assets/tier-list.v1.js?v=0042be44bdb7"></script>
 <script>
 const $=s=>document.querySelector(s),AT={1:'火',2:'水',3:'木',4:'光',5:'闇',9:'無'},SX={0:'無性別',1:'男性',2:'女性',3:'不明'},SP={1:'ビースト',2:'スピリット',3:'ドラゴン',4:'デビル',5:'ゴッド',6:'ヒューマン',7:'マシン',9:'巨人'};
@@ -452,7 +453,7 @@ for(const a of DB.SUP)if(rosterById[a.i]?.o===a.i)a.o=1;
 const wi=i=>elestHdIcons.render('W',i,W[i]?.n,spr(DB.wp,'W',i,W[i]?.n)),T=t=>`<span class="t t${t}">${t}</span>`,at=a=>`<b class="a${a}">${AT[a]||'?'}</b>`;
 const KN={now:'現在拿得到',free:'免費取得',trial:'試練掉落',event:'活動・交換',gacha:'召喚',season:'季節・流星祭',collab:'聯動（已結束）',shop:'付費包',unk:'出處不明',yes:'現在拿得到',hard:'要長期製作',no:'聯動（已結束）',sea:'季節限定'};
 const src=l=>(l||[]).map((u,k)=>`<a href="${esc(u)}" target="_blank" rel="noopener">來源${l.length>1?k+1:''}</a>`).join(' ');
-const go=(tab,q)=>`<button class="lk" data-go="${tab}" data-q="${esc(q)}">`;
+const go=(tab,q)=>`<button class="lk" data-go="${tab}" data-q="${esc(q)}" title="查看${['角色','輔助','武器'][tab]||'資料'}詳情">`;
 // 撞名的角色（A 的全名是「○○ A」的結尾，或完全同名）後面標屬性和★，免得認錯
 let AMB=null;const amb=i=>{if(!AMB){AMB={};const L=DB.CH.map(c=>[c,[...new Set(c.i.map(x=>N(x)))]]),E={};L.forEach(([c,ns])=>ns.forEach(n=>{const k=n.split(' ').pop();(E[k]=E[k]||new Set()).add(c)}));L.forEach(([c,ns])=>c.i.forEach(x=>{const g=E[N(x).split(' ').pop()];if(g&&g.size>1)AMB[x]=`${AT[c.a]||''}★${c.r}`}))}return AMB[i]?`<span class="g">${AMB[i]}</span>`:''};
 const cl=i=>CM[i]?go(0,'#'+i)+esc(N(i))+'</button>'+amb(i):`<a href="https://elementalstory.com/monster_${i}/" target="_blank" rel="noopener">${esc(N(i))}</a>`,wl=i=>go(2,'#'+i)+esc(W[i]?.n)+'</button>';
@@ -511,7 +512,7 @@ function guideDraft(k,preferred=[]){
      if(used.has(x.b)||x.a!=c.a)continue;
      const roles=x.tg.filter(t=>c.tg.includes(t));
      if(!roles.length)continue;
-     const id=ownedForm(x),base=DB.AU[ref.m[j]],u=DB.AU[id];
+     const id=ownedForm(x),base=DB.AU[ref.m[j]]||{h:fieldData[ref.m[j]]?.[3]},u=DB.AU[id]||{h:fieldData[id]?.[3]};
      const shape=base?.h?.[2]&&base.h[2]===u?.h?.[2];
      const score=roles.length*20+roles.filter(r=>r!=='主攻').length*6+(shape?12:0)+(x.sp==c.sp?2:0)+(x.f.find(z=>z[0]==id)?.[2]||0)/10;
      choices.push({id,c:x,roles,score,shape});
@@ -523,7 +524,7 @@ function guideDraft(k,preferred=[]){
  });
  const tags=new Set(members.flatMap(m=>m?.c.tg||[]));
  const missed=[...new Set(source.flatMap(c=>c?.tg||[]))].filter(t=>!tags.has(t));
- const shapes=members.map(m=>m&&DB.AU[m.id]?.h?.[2]);
+ const shapes=members.map(m=>m&&(DB.AU[m.id]?.h||fieldData[m.id]?.[3])?.[2]);
  const known=shapes.length===4&&shapes.every(v=>v&&/^(?:[0-5][0-4])+$/.test(v));
  const fit=known&&shapes.some(s=>shapes.every(h=>s===h||inn(h,s)));
  return {members,missed,known,fit};
@@ -702,6 +703,59 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-health-refresh]
 
 // The wiki supplement is display-only. Load just the requested range on first use.
 const skillPages=new Map();
+function loadSkillPage(group){
+ if(!skillPages.has(group))skillPages.set(group,fetch('/assets/skills-zh/20270101-'+group+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{skillPages.delete(group);throw e}));
+ return skillPages.get(group);
+}
+const skillIndex=new Map(),indexedPages=new Set();
+let indexing=false,indexFailed=false,composingSearch=false;
+function skillHit(c,q){
+ if(!q||!c?.i)return '';
+ for(const id of c.i){
+  const rows=skillIndex.get(String(id==='c1'?'5996':id));
+  const hit=rows?.find(x=>x.key.includes(q));
+  if(hit)return N(id)+' · '+hit.text;
+ }
+ return '';
+}
+function skillStatus(raw){
+ if(!raw||/^#?\d+$/.test(raw)||indexedPages.size===13)return '';
+ return '<div class="sub" role="status">'+(indexFailed?'部分技能索引載入失敗 <button class="ch" data-skill-retry>重試</button>':'正在搜尋中文技能全文…')+'</div>';
+}
+async function ensureSkills(raw){
+ if(indexFailed||indexing||!raw.trim()||/^#?\d+$/.test(raw.trim())||indexedPages.size===13)return;
+ indexing=true;indexFailed=false;
+ const todo=Array.from({length:13},(_,i)=>i).filter(i=>!indexedPages.has(i));
+ async function worker(){
+  while(todo.length){
+   const group=todo.shift();
+   try{
+    const payload=await loadSkillPage(group);
+    for(const [id,rows] of Object.entries(payload)){
+     const entries=rows.map(([slot,sid,name,z,j])=>({key:nz(name+'|'+z+'|'+j),text:'技 '+slot+' '+name+' · '+z}));
+     const traits=farmTraits[id]||[];
+     for(const [key,n] of traits)entries.push({key:nz('額外報酬 掉寶 '+(key==='2400'?'報酬機率加成 ':'')+n),text:rewardUnlock(n)+' · '+(key==='2400'?'提高觸發機率':'額外報酬')});
+     if(SF_OPEN[id]||CombatRules.m[id]?.open?.some(k=>audit.s[audit.f[id]?.[0][k]]?.[2]))entries.push({key:'開場攻擊先制攻擊敵人出現戰鬥開始',text:'開場攻擊 · 請核對解放條件'});
+     skillIndex.set(id,entries);
+    }
+    indexedPages.add(group);
+   }catch{indexFailed=true}
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ }
+ await Promise.all([worker(),worker(),worker()]);
+ indexing=false;
+ const q=$('#q').value.trim();
+ if(q&&!composingSearch&&!stk.length){
+  if($('#gsd')?.classList.contains('on'))gsRender(q);
+  if(document.querySelector('#pageMatches')||!TABS[cur].page)refreshSearch();
+ }
+ const team=$('#teamSearch');
+ if(team?.value&&$('#teamMatches'))$('#teamMatches').innerHTML=teamMatches(searchableForms(AQ.all),team.value);
+ if($('#oq')?.value&&$('#ol'))$('#ol').innerHTML=oTiles();
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-skill-retry]')){indexFailed=false;const q=e.target.closest('#teamMatches')?$('#teamSearch')?.value:$('#q').value;ensureSkills(q||'');if(!e.target.closest('#teamMatches'))refreshSearch()}});
+
 function wikiDescription(c){
  return c.i.map(raw=>{
   const id=raw==='c1'?'5996':String(raw);
@@ -722,8 +776,8 @@ if(globalThis.customElements&&!customElements.get('elest-skills')){
    const group=Math.floor(Number(id)/500);
    const source=`<a target="_blank" rel="noopener" href="https://elementalstory.com/monster_${id}/">官方圖鑑 #${id}</a>`;
    try{
-    if(!skillPages.has(group))skillPages.set(group,fetch('/assets/skills-zh/20270101-'+group+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{skillPages.delete(group);throw e}));
-    const rows=(await skillPages.get(group))[id];
+
+    const rows=(await loadSkillPage(group))[id];
     if(!rows?.length){this.innerHTML='尚待收錄 · '+source;return}
     this.innerHTML='<dl class="wiki-spec">'+rows.map(([slot,sid,n,z,j])=>`<div class="sk"><dt><small>技能 ${slot}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)} · <a href="https://elementalstory.com/actionskill_${Number(sid)}/" target="_blank" rel="noopener">官方技能</a></details></dd></div>`).join('')+'</dl><p class="sub">繁中參考譯文 · '+source+'</p>';
    }catch{
@@ -746,7 +800,7 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
  else if(c.inf)h+=`<h3>推論配隊（沒有合格的實戰隊伍，無傷害數據）</h3><div class="grid">${c.inf.map(m=>`<div class="it">${mi(m)}${cl(m)}</div>`).join('')}</div>`;
  h+=wikiDescription(c);
  for(const i of c.i){
-  h+=auditDetails(i==='c1'?'5996':i,false);
+  h+=fieldInfo(i==='c1'?'5996':i)+auditDetails(i==='c1'?'5996':i,false);
   const unit=DB.AU[i],checked=unit?.checkedSkills;if(!checked?.names)continue;
   const skills=checked.names.map((name,k)=>{
    const attack=unit.t[k],rule=unit.skillPower?.[k];
@@ -951,7 +1005,7 @@ document.addEventListener('click',e=>{
 function uxHead(c){
  const now=c.f.find(x=>x[0]===c.o)
  const f=c.f.reduce((a,b)=>a[2]>=b[2]?a:b), val=f[2]||f[4]?f[2]:'—'
- return mi(c.b)+'<div><div class="uxName"><span class="nm">'+esc(N(c.b))+'</span><span class="uxScore"><small>'+uxGrade(val)+'</small> '+val+'</span></div><div class="uxRow">'+at(c.a)+'<span class="sub">★'+c.r+' '+(SP[c.sp]||'')+'</span><span class="sub">'+(now&&now[2]&&now[2]<val?'目前 '+uxGrade(now[2])+' '+now[2]+(now[4]?'':' 估')+' → '+(f[3]===4?'真究極':f[3]===3?'究極':'最高')+' '+val+(f[4]?'':' 估'):val==='—'?'未評分':(c.f.length>1?'最高':'')+(f[4]?'評分':'推估'))+'</span></div></div><div class="uxDesc">'+esc(c.s.slice(0,2).join('；').replace(/([0-9]) 億/g,'$1\u00a0億')||'展開查看角色資料')+'</div><div class="uxFoot"><button type="button" class="owb'+(c.o?' on':'')+'" data-tog="c,'+esc(c.b)+'">'+(c.o?'✓ 已持有':'＋ 持有')+'</button>'+(c.buff?'實機上修':c.q.k==='collab'?'目前無法取得':c.au===2?'適合自動':'')+'<span class="uxOpen"></span></div>'
+ return mi(c.b)+'<div><div class="uxName"><span class="nm">'+esc(N(c.b))+'</span><span class="uxScore"><small>'+uxGrade(val)+'</small> '+val+'</span></div><div class="uxRow">'+at(c.a)+'<span class="sub">★'+c.r+' '+(SP[c.sp]||'')+'</span><span class="sub">'+(now&&now[2]&&now[2]<val?'目前 '+uxGrade(now[2])+' '+now[2]+(now[4]?'':' 估')+' → '+(f[3]===4?'真究極':f[3]===3?'究極':'最高')+' '+val+(f[4]?'':' 估'):val==='—'?'未評分':(c.f.length>1?'最高':'')+(f[4]?'評分':'推估'))+'</span></div></div><div class="uxDesc">'+esc(skillHit(c,nz($('#q').value.trim()))||c.s.slice(0,2).join('；').replace(/([0-9]) 億/g,'$1\u00a0億')||'展開查看角色資料')+'</div><div class="uxFoot"><button type="button" class="owb'+(c.o?' on':'')+'" data-tog="c,'+esc(c.b)+'" aria-label="'+esc(N(c.b))+' 持有" aria-pressed="'+!!c.o+'">'+(c.o?'✓ 已持有':'＋ 持有')+'</button>'+(c.buff?'實機上修':c.q.k==='collab'?'目前無法取得':c.au===2?'適合自動':'')+'<span class="uxOpen"></span></div>'
 }
 try{document.body.classList.toggle('slim',localStorage.getItem('elest-density')==='slim')}catch{}
 document.addEventListener('click',e=>{
@@ -1059,7 +1113,7 @@ function oApply(keepAQ){TAB_CACHE={};inventory.forEach(c=>{const v=ov('c',c.b);i
 function oSet(k,i,v){i=String(i);const def=k=='c'?(OB.c[i]?1:0):k=='s'?(unlockInfo[i]?1:OB.s[i]?1:0):(OB.w[i]||0);if(String(v||0)==String(def)||(k=='c'&&v&&String(v)==String(OB.c[i])))delete OD[k][i];else OD[k][i]=v;try{localStorage.setItem('elest_own',JSON.stringify(OD))}catch(e){oOK=false}oApply();_fbNotifySave('own')}
 function oExportObj(){const addChar=[],delChar=[],addSup=[],delSup=[];for(const i in OD.c){if(OD.c[i])addChar.push(String(i));else delChar.push(String(i))}for(const i in OD.s){if(OD.s[i])addSup.push(String(i));else delSup.push(String(i))}return{version:1,exportedAt:new Date().toISOString(),addChar,delChar,addSup,delSup,charStage:OD.c,forms:OD.forms,wep:OD.w,lv:LVD}}
 function oImportJson(txt){const j=JSON.parse(txt);if(!j||typeof j!='object')throw new Error('格式無效');let n=0;if(j.charStage&&typeof j.charStage=='object'){for(const[k,v]of Object.entries(j.charStage)){if(CB[k]){oSet('c',k,v);n++}}}else{(j.addChar||[]).forEach(i=>{if(CB[i]){oSet('c',i,1);n++}});(j.delChar||[]).forEach(i=>{if(CB[i]){oSet('c',i,0);n++}})}(j.addSup||[]).forEach(i=>{if(ASM[i]){oSet('s',i,1);n++}});(j.delSup||[]).forEach(i=>{if(ASM[i]){oSet('s',i,0);n++}});if(j.wep&&typeof j.wep=='object'){for(const[k,v]of Object.entries(j.wep)){if(W[k]){oSet('w',k,+v);n++}}}if(j.forms&&typeof j.forms=='object'){for(const[k,v]of Object.entries(j.forms)){if(CB[k]&&CB[k].i.map(String).includes(String(v))){OD.forms[k]=String(v);if(CB[k].o)OD.c[k]=String(v);n++}}try{localStorage.setItem('elest_own',JSON.stringify(OD))}catch(e){oOK=false}oApply();_fbNotifySave('import')}if(j.lv&&typeof j.lv=='object'){for(const[k,v]of Object.entries(j.lv)){if(CB[k]){lvSet(k,+v);n++}}}return n}
-function oList(){const q=nz(OF.q),L=OF.k=='c'?inventory:OF.k=='s'?ALL_SUP:DB.WE,id=x=>OF.k=='c'?x.b:x.i;return L.filter(x=>(!OF.a||x.a==OF.a)&&(!OF.r||x.r==OF.r)&&(!OF.m||(OF.m==1)==!!(OF.k=='s'?x.o:ov(OF.k,id(x))))&&(!q||nz(OF.k=='c'?x.f.map(f=>f[1]).join(' ')+' '+x.i.join(' '):OF.k=='s'?x.n+' '+x.i+' '+x.z:x.n+' '+x.i).includes(q)))}
+function oList(){const q=nz(OF.q),L=OF.k=='c'?inventory:OF.k=='s'?ALL_SUP:DB.WE,id=x=>OF.k=='c'?x.b:x.i;return L.filter(x=>(!OF.a||x.a==OF.a)&&(!OF.r||x.r==OF.r)&&(!OF.m||(OF.m==1)==!!(OF.k=='s'?x.o:ov(OF.k,id(x))))&&(!q||nz(OF.k=='c'?x.f.map(f=>f[1]).join(' ')+' '+x.i.join(' '):OF.k=='s'?x.n+' '+x.i+' '+x.z:x.n+' '+x.i).includes(q)||OF.k==='c'&&skillHit(x,q)))}
 function oTiles(){const L=oList(),k=OF.k;return `<div class="cnt">${L.length} 筆　目前持有：角色 ${inventory.filter(c=>c.o).length}、輔助 ${DB.MYS.length}、武器 ${DB.WE.filter(w=>w.o).length}</div><div class="og">${L.slice(0,OF.n).map(x=>{const i=k=='c'?x.b:x.i,v=k=='s'?x.o:ov(k,i),pic=k=='c'&&x.o?x.o:i,nm=k=='c'?N(pic):x.n;return `<div class="ow${v?' on':''}"><button data-own="${esc(i)}" aria-pressed="${!!v}"><i>✓</i>${k=='w'?wi(i):mi(pic)}<span>${esc(nm)}<br><span class="sub">${k=='s'?`${T(x.t)} ${x.a?at(x.a):''}${x.r?' ★'+x.r:''} ${esc((x.z||'').slice(0,38))}${(x.z||'').length>38?'…':''}`:`${at(x.a)} ★${x.r}`}</span></span></button>${k=='c'&&v&&x.i.length>1?`<select data-oc2="${esc(i)}" aria-label="${esc(nm)} 目前的型態">${x.f.map(f=>`<option value="${f[0]}"${String(x.o)==String(f[0])?' selected':''}>${/^真究極/.test(f[1])?'真究極':/^究極/.test(f[1])?'究極':'一般'}</option>`).join('')}</select>`:''}${k=='c'&&v&&x.r>=5?`<select data-ol="${esc(i)}" aria-label="${esc(nm)} 目前等級">${Array.from({length:x.capture?120:22},(_,n)=>n+(x.capture?1:99)).map(n=>`<option value="${n}"${lvOf(i)==n?' selected':''}>${n==99&&!x.capture?'Lv99 以下':'Lv'+n}</option>`).join('')}</select>`:''}${k=='w'&&v?`<select data-os="${esc(i)}" aria-label="${esc(nm)} 的突破階段">${RK.map((r,n)=>`<option value="${n+1}"${v==n+1?' selected':''}>${r}</option>`).join('')}</select>`:''}</div>`}).join('')||'<p>沒有符合的，換個名字或少選一個條件。</p>'}</div>${L.length>OF.n?'<button class="ch" data-om style="display:block;margin:14px auto;padding:8px 24px">再看 60 筆</button>':''}`}
 function oCode(){const o=[];for(const k of 'cws')for(const i in OD[k])o.push(k+i+'='+OD[k][i]);for(const i in LVD)o.push('l'+i+'='+LVD[i]);return o.join(',')}
 function oText(){const f=(k,v)=>Object.keys(OD[k]).filter(i=>!!OD[k][i]==v).map(i=>(k=='c'?N(i):k=='s'?(ASM[i]?.n||i):W[i].n+' '+(RK[OD[k][i]-1]||''))+'（'+i+'）').join('、')||'無';return `新增或改階段的角色：${f('c',true)}\n取消的角色：${f('c',false)}\n新增的輔助：${f('s',true)}\n取消的輔助：${f('s',false)}\n新增或改階段的武器：${f('w',true)}\n取消的武器：${f('w',false)}\n代碼：${oCode()||'無變更'}`}
@@ -1067,10 +1121,10 @@ function own(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${OF[k]==v?'on':
 return `<h2>持有清單</h2><div id="ownTraining">${assistTraining('compact')}</div><p>點一下就勾選或取消（也可以直接在「角色」「輔助」卡片右上按「＋ 持有」切換）。武器勾選後可選突破階段，<b>角色超過 Lv99 請選等級</b>。所有分頁的持有狀態會即時同步，並自動儲存在瀏覽器 <code>localStorage</code>。</p>${oOK?'':'<p><span class="g w">這個瀏覽器不能存檔，關掉後勾選會消失，請先匯出備份。</span></p>'}
 <div class="otool"><button class="ch" data-oexp>匯出持有清單 (JSON)</button><button class="ch" data-oimpb>匯入持有清單 (JSON)</button><input id="ofile" type="file" accept=".json,application/json" style="display:none"><button class="ch danger" data-orst>重設回預設</button><span id="om2" class="sub" role="status"></span></div>
 <div class="flt"><div><span>種類</span>${g('k',[['c','角色'],['s','輔助'],['w','武器']])}</div><div><span>屬性</span>${g('a',[[0,'全部'],[1,'火'],[2,'水'],[3,'木'],[4,'光'],[5,'闇'],[9,'無']])}</div><div><span>稀有度</span>${g('r',[[0,'全部'],[6,'★6'],[5,'★5']].concat(OF.k=='w'?[[4,'★4']]:[[4,'★4'],[3,'★3']]))}</div><div><span>顯示</span>${g('m',[[0,'全部'],[1,'已持有'],[2,'未持有']])}</div></div>
-<input class="oq" id="oq" type="search" placeholder="輸入名字或編號找角色、輔助、武器" aria-label="在持有清單中搜尋" value="${esc(OF.q)}"><div id="ol">${oTiles()}</div>
+<input class="oq" id="oq" type="search" placeholder="角色名稱、技能效果、輔助、武器或編號" aria-label="在持有清單中搜尋" value="${esc(OF.q)}"><div id="ol">${oTiles()}</div>
 <h2>複製與還原</h2><p>換手機或電腦時，可用上方「匯出／匯入 JSON」，或把 JSON／變更代碼貼到下方按「匯入」。</p><textarea id="oi" aria-label="變更內容">${esc(oText())}</textarea><p><button class="ch" data-oc>複製變更</button> <button class="ch" data-oi>匯入上面的 JSON／代碼</button> <span id="om" class="sub" role="status"></span></p>`}
 function oRe(){const box=$('#ownTraining');if(box){const open=!!box.querySelector('details[open]');box.innerHTML=assistTraining('compact');if(open&&box.firstElementChild)box.firstElementChild.open=true}if($('#ol'))$('#ol').innerHTML=oTiles();if($('#oi'))$('#oi').value=oText()}
-document.addEventListener('input',e=>{if(e.target.id=='oq'){OF.q=e.target.value;OF.n=60;$('#ol').innerHTML=oTiles()}});
+document.addEventListener('input',e=>{if(e.target.id=='oq'){if(OF.k==='c')ensureSkills(e.target.value);OF.q=e.target.value;OF.n=60;$('#ol').innerHTML=oTiles()}});
 document.addEventListener('change',e=>{if(e.target.id=='ofile'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=oImportJson(String(r.result||''));oRe();if($('#om2'))$('#om2').textContent=`已從檔案匯入 ${n} 筆。`}catch(err){if($('#om2'))$('#om2').textContent='JSON 格式錯誤：'+err.message}};r.readAsText(f);e.target.value='';return}const i=e.target.dataset?.os;if(i){oSet('w',i,+e.target.value);oRe()}const l=e.target.dataset?.ol;if(l){lvSet(l,+e.target.value);oRe()}const j=e.target.dataset?.oc2;if(j){OD.forms[j]=e.target.value;oSet('c',j,e.target.value);oRe()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.tog||s.own){const [kind,key]=s.tog?s.tog.split(','):[OF.k,s.own];if(kind==='s'&&unlockInfo[key]&&rosterById[key]?.o!==key){alert('請先在持有清單的角色欄確認已取得「'+N(key)+'」並切換至該型態。');return}}if(s.tog){e.preventDefault();e.stopPropagation();const[k,i]=s.tog.split(',');const curV=k=='s'?(ASM[i]?.o?1:0):ov(k,i);oSet(k,i,curV?0:1);const y=scrollY;render();if(stk.length)draw();scrollTo(0,y);return}if(s.own){const i=s.own,k=OF.k;const curV=k=='s'?(ASM[i]?.o?1:0):ov(k,i);oSet(k,i,curV?0:(k=='w'&&OB.w[i])||1);const y=scrollY;oRe();scrollTo(0,y);document.querySelector(`[data-own="${i}"]`)?.focus({preventScroll:true})}
 else if(s.of){const[k,v]=s.of.split(',');OF[k]=k=='k'?v:+v;if(k=='k')OF.r=0;OF.n=60;$('#m').innerHTML=own()}
@@ -1519,7 +1573,13 @@ function verifiedRosterNotes(T,pattern){
  const seals=teamSkillSeals(T),notes=[];
  for(const c of T){
   const preview=DB.verifiedPreviews?.[c.id];
-  if(!preview)continue;
+  if(!preview){
+   if((c.draft||c.fieldOnly)&&fieldData[c.id]&&pattern&&!seals.has(c.p)){
+    const k=c.h.findLastIndex(h=>h&&inn(h,pattern));
+    if(k>=0&&(c.draft||c.unmodeledSkills?.includes(k)))notes.push('<p>'+esc(N(c.id))+' · 符合技 '+(k+1)+' 形狀，效果與傷害未計。</p>');
+   }
+   continue;
+  }
   const name=esc(N(c.id));
   if(preview.turnEnd)notes.push(`<p>${name}，${esc(preview.turnEnd)}</p>`);
   const skill=c.draft&&pattern&&!seals.has(c.p)&&preview.skills.findLast(skill=>inn(skill.shape,pattern));
@@ -1529,6 +1589,7 @@ function verifiedRosterNotes(T,pattern){
 }
 function rosterSkillDetails(c){
  const preview=DB.verifiedPreviews?.[c.id];
+ if(fieldData[c.id]&&!preview)return fieldInfo(c.id);
  if(!preview)return c.draft?'<div class="sub">技能與倍率待查，這格未計分</div>':'';
  const title=c.draft?'已查證的技能 · 傷害未計分':'技能效果與倍率來源';
  const skills=preview.skills.map(({name,effect,source})=>`<li><a href="${esc(source)}" target="_blank" rel="noopener">${esc(name)}</a> · ${esc(effect)}</li>`).join('');
@@ -1753,7 +1814,8 @@ function poolEntry(c,fid,all,allowDraft=false){
  const id=String(fid),level=all?120:lvOf(c.b);
  if(hasCombatModel(id))return {id,row:c.b,lv:level,sc:(c.f.find(f=>String(f[0])===id)||c.f[0])[2],...combatUnit(id,DB.AU[id])};
  if(!allowDraft||!canDraftForm(c,id))return null;
- return {id,row:c.b,lv:level,sc:0,a:+c.a,p:+c.sp,q:0,h:['','',''],t:[0,0,0],k:[[],[],[]],b:[],c:[0,0,0,0],w:0,g:0,f:0,draft:true};
+ const meta=fieldData[id];
+ return {id,row:c.b,lv:level,sc:0,a:meta?.[0]||+c.a,p:meta?.[1]||+c.sp,q:meta?.[2]||0,h:meta?.[3]||['','',''],t:[0,0,0],k:[[],[],[]],b:[],c:[0,0,0,0],w:0,g:0,f:0,draft:true};
 }
 function pool(all,pins=[]){
  const pinned=new Set(pins);
@@ -1795,7 +1857,7 @@ function tops(T,O){
   for(let k=0;k<c.h.length;k++){
    const shape=skillShape(c,k,O);
    if(!shape)continue;
-   if(c.normalEvidence&&c.t[k]||c.t[k]?.[0]!=null&&c.t.slice(k+1).some(t=>t&&t[0]==null))conditional.add(shape);
+   if((c.normalEvidence||c.fieldOnly)&&c.t[k]||c.t[k]?.[0]!=null&&c.t.slice(k+1).some(t=>t&&t[0]==null))conditional.add(shape);
    shapes.add(shape);
    if(preserve)conditional.add(shape);
   }
@@ -2418,6 +2480,44 @@ if(audit.stats.slots)for(const [id,rows] of Object.entries({"5996": [[19757, "�
  audit.stats.slots+=rows.length;
 }
 
+// Per form, only apply reviewed rates matching the same official slot and skill.
+// A shape is useful for pinned members even without a damage estimate.
+const fieldData=globalThis.elestFields||{};
+for(const [key,[ref,k,sid]] of Object.entries(globalThis.elestShared||{})){
+ const [id,slot]=key.split(':'),target=audit.f[id],from=audit.f[ref],rate=from?.[1][k];
+ if(target?.[0][slot]!==sid||target[1][slot]!==0||from?.[0][k]!==sid||!Array.isArray(rate))continue;
+ target[1][slot]=rate.slice();audit.stats.rates++;
+}
+const disputedRates=new Set(['558:2','570:2']);
+for(const [id,[a,p,q,h,flags,direct,aoe]] of Object.entries(fieldData)){
+ const e=audit.f[id];
+ if(!e||DB.AU[id]||!CM[id]||a===9||!q||!SP[p]||id==='5833')continue;
+ const t=h.map((shape,k)=>{
+  const r=e[1][k];
+  if(!shape||!(direct&(1<<k))||!Array.isArray(r)||r[0]<=0||!Number.isInteger(r[1])||r[1]<1||r[2]<=0||disputedRates.has(id+':'+k))return 0;
+  return [r[0],r[1],0,0,0,9.99,0];
+ });
+ if(!t.some(Boolean)&&!flags.some(Boolean))continue;
+ audit.stats.applied+=t.filter(Boolean).length;
+ const skip=h.flatMap((x,k)=>x&&!t[k]&&!flags[k]?[k]:[]);
+ DB.AU[id]={a,p,q,h,t,k:[[],[],[]],b:[],c:[0,...flags],w:1,g:0,f:0,partial:true,fieldOnly:true,unmodeledSkills:skip};
+ if(aoe){
+  const rule=CombatRules.m[id]??={};
+  rule.aoe=[...new Set([...(rule.aoe||[]),...t.flatMap((v,k)=>v&&(aoe&1<<k)?[k]:[])])];
+ }
+}
+function fieldInfo(id){
+ const row=fieldData[id],unit=DB.AU[id];
+ if(!row||unit&&!unit.fieldOnly)return '';
+ const [a,p,q,h,flags]=row;
+ return '<details class="sub"><summary>技能形狀與試算範圍 · 圖鑑 ATK '+q+'</summary>'+
+ h.map((x,k)=>{if(!x)return '';
+ const tags=['貫通','','解除補助','','核心或岩石','異常珠','','減傷','回復'].filter((n,j)=>n&&(flags[k]&(1<<j)));
+ const atk=unit?.t[k];
+ return '<div class="row">'+shp(x,a)+' 技 '+(k+1)+' · '+(atk?'基礎 ×'+atk[0]+'，'+atk[1]+' 段':'未計傷害')+(tags.length?' · '+tags.join('、'):'')+'</div>'}).join('')+
+ '<p>依官方圖鑑形狀比對。只計已核對的基礎傷害或支援類別，未確認的被動、追加效果與條件增傷不計。</p></details>';
+}
+
 for(const [id,u] of Object.entries(DB.AU)){
  const entry=audit.f[id];
  u.t.forEach((t,k)=>{
@@ -2458,7 +2558,7 @@ function auditDetails(id,expanded=false){
  const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
  const rows=slots.map((sid,k)=>{
   if(!sid)return '';
-  const [name,tags,direct]=audit.s[sid],r=rates[k],atk=u?.t[k];
+  const [name,tags,direct]=audit.s[sid],r=disputedRates.has(id+':'+k)?-1:rates[k],atk=u?.t[k];
   let txt=r===-1?'資料不一致，倍率暫停計分':direct==null||direct||atk?'基礎倍率待查':'未辨識到一般攻擊倍率';
   if(Array.isArray(r)){
    const [val,hits,ref]=r;
@@ -2468,6 +2568,8 @@ function auditDetails(id,expanded=false){
    else if(ref===-2)txt+=' · '+link(VERIFIED_MULT[id].url,'既有攻略紀錄');
    else txt+=' · 既有紀錄 '+(u?.checkedSkills?.sources||[]).filter(x=>/^https:\/\//.test(x)&&!x.includes('elementalstory.com')).map((x,j)=>link(x,'來源'+(j+1))).join(' ');
    if(ref===-1&&!txt.includes('href=')&&u?.checkedSkills?.note)txt+=esc(u.checkedSkills.note);
+   const sameSkill=globalThis.elestShared?.[id+':'+k];
+   if(sameSkill)txt+=' · 同技能編號、效果與形狀核對自 #'+sameSkill[0];
    if(!atk)txt+='（未套入戰鬥）';
   }
   if(blocked.some(([g])=>g===k+1))txt+=' · 部分增益缺數值，未計入';
@@ -3717,11 +3819,27 @@ function dbSnapshot(){
   const ownedForms=multiOwned.map(c=>({baseId:c.b,element:AT[c.a]||String(c.a),ownedFormId:c.o,selectedFormId:formOf(c,0),forms:c.i.map(id=>{const u=DB.AU[id],vm=VERIFIED_MULT[id];return{id:String(id),name:N(id),stage:formLbl(c,id),atk:u?u.q:null,soulAtk:u?(u.b.find(x=>x[0]=='s'&&x[1]==9)?.[2]||0):0,skills:u?u.t.map((tk,idx)=>tk?{slot:idx+1,mult:tk[0],hits:tk[1],extraHits:tk[2],capOku:tk[5],verified:tk[0]!=null}:null):[],piercing:u?!!((u.c[0]|u.c[1]|u.c[2]|u.c[3])&1):false,opening:!!SF_OPEN[id],officialUrl:'https://elementalstory.com/monster_'+id+'/',communitySource:vm?{site:vm.site,url:vm.url,date:vm.date}:null}})}));
   return{version:2,verifiedAt:'2026-12-26',timezone:'Asia/Taipei (UTC+8)',counts:{totalGroups:inventory.length,ownedGroups:inventory.filter(c=>c.o).length,ownedSupports:DB.MYS.length,totalWeapons:DB.WE.length,ownedWeapons:DB.WE.filter(w=>w.o).length,multiFormGroupsAll:multiAll.length,multiFormGroupsOwned:multiOwned.length,auEntries:Object.keys(DB.AU).length},elestOwnSchema:{storageKey:'elest_own',fields:{c:'MY 持有角色覆寫（baseId -> formId 或 0）',s:'MYS 持有輔助覆寫（id -> 1/0）',w:'MYW 持有武器突破覆寫（id -> 1..5 或 0）',forms:'多型態角色目前選用型態（baseId -> formId，跨一般／速刷與重整持久保存）'},lvKey:'elest_lv'},formulaRef:{tev:'單段原始傷害 ≈ (ATK + 魂/固定攻) × (1 + 攻%) × 倍率 × 強化 × (1 + 增傷%/殺手%) × 敵受傷害增幅 × 會心 × 屬性倍率 × 1.5；每段受單段上限 (capOku + 固定上限) × 1e8 × (1 + 上限%) × 會心 限制；最後乘段數與 EX 追擊',elementMatchup:'火→木→水→火（剋制 ×2、被剋 ×0.5）；光↔闇互相剋制 ×2；無屬性 ×1',speedFarm0T:'僅計入敵出現時／バトル開始時即發動之攻擊與增益（SF_OPEN / SF_OPENK），ターン開始時換天氣與轉珠後武器貫通不計入 0 回合；割合削血（SF_CHIP）獨立標示且在グランバトル無效',speedFarm1T:'結合開場自動效果＋操作開始自動技＋85 連擊最佳形狀排珠（沿用 tev() 公式）'},verifiedMultipliers:VERIFIED_MULT,speedFarmOpenRules:{SF_OPEN,SF_OPENK,SF_CHIP},speedFarmRanking:{order:'必帶貫通關閉時：貫通＋高傷 → 高傷優先（無貫通但高傷害） → 貫通保底（低傷害貫通） → 低傷（無貫通且低傷害）；必帶貫通開啟時：只列貫通隊，依預估傷害由高到低',damageMetric:'有指定敵人屬性：對該屬性的預估傷害；未指定：對火／水／木／光／闇五屬性預估傷害的平均',highDamageThreshold:'候選隊伍中貫通隊預估傷害的中位數（沒有貫通隊時用全部候選的中位數）；達到門檻即為高傷害',piercing:'隊伍有貫通來源（penSrc：開場貫通、轉珠技能貫通、武器或輔助貫通）',badges:['貫通＋高傷','高傷優先','貫通保底','低傷'],note:'門檻是本檔排序用的相對基準，不是遊戲內數值'},speedFarmWeaponRules:{picker0T:'0 回合：主攻開場是技能1（SF_OPEN.k===0）且裝得上時，バイソクン（545）優先裝在第 4 格主攻；只有 1 把，不會同時出現在第 1 格。第 4 格其餘空格只補 0 回合有效的被動武器（472／627／480），不裝轉珠後才作用的變珠／マルチ珠武器（如 耽溺の恋文 550）；沒有就留「自由武器格」。1 回合快攻維持原本火力武器挑選。',weapons:{'545':{name:'バイソクン',owned:W['545']?.o||0,equip:'装備条件 制限なし（Altema）；AW e=2 全屬可裝',ptCap:25,custom:{speed:{pt:10,effect:'一部のステージにおいて、オート操作中のバトル演出速度が早くなる'},s1:{pt:10,mul:1.5,effect:'スキル1攻撃力1.5倍（クエスト限定）：自身のスキル1の攻撃力が1.5倍になる'},first:{pt:10,mul:1.2,effect:'ファーストアタック（クエスト限定）：最初の攻撃の攻撃力が1.2倍'},normal:{pt:10,mul:1.5,effect:'通常攻撃力1.5倍'}},bothSpeedAndS1:'20pt ≤ 25pt，可同時設定',appliesTo:'裝備者自己的技能1；敵出現時發動的技能1 也是技能1（官方：敵出現時、スキル1を発動する）。不意打ち（普攻先制）不算技能1',gb:'官方標示クエスト限定；グランバトル是否適用未查到明文，傷害照算並在明細註明',sources:['https://elementalstory.com/weapon_545/','https://altema.jp/elesto/buki/2311']},'472':{name:'ヴァンデミエール',ownedStage:W['472']?.o||0,effectByStage:{3:'スキル1攻撃力1.5倍',4:'スキル1攻撃力1.5倍',5:'スキル1攻撃力2倍'},equip:'水屬武器，限水屬（或裝備限制放寬的角色）',source:'https://elementalstory.com/weapon_472/'},'627':{name:'ロンゴミアント',ownedStage:W['627']?.o||0,effectByStage:{3:'ファーストアタック 1.2倍',4:'1.2倍',5:'真・ファーストアタック 1.5倍'},firstAttackAssumption:'第一擊＝隊伍中位置最前的開場攻擊（推定，非官方明文）',source:'https://elementalstory.com/weapon_627/'},'480':{name:'バビロニアの栄光',ownedStage:W['480']?.o||0,effectByStage:{1:'木属性味方ダメージ2%アップ'},source:'https://elementalstory.com/weapon_480/'},'306':{name:'ヒプノティックハープ',ownedStage:W['306']?.o||0,note:'ファーストアタック 要突破 III 才有，持有 I 沒有'},notCounted:['キラー類（敵人種族／性別未指定，不計）','カスタム PT 的屬性味方傷害／技能攻撃力（需另外自訂 PT，未假設已開）','武器固定攻撃力上昇（本檔公式不算武器攻擊力）','通常攻撃力倍率（0 回合不意打ち是否算通常攻撃未查到明文，不計）']}},ownedMultiFormGroups:ownedForms};
 }
+let dbGroups=[];
+function dbRows(start){
+ const groups=dbGroups.slice(start,start+16);
+ return groups.flatMap(g=>g.forms.map((f,idx)=>{const skTxt=f.skills.map(s=>s?'技'+s.slot+': '+(s.mult==null?'倍率待查':s.mult+'×')+(s.hits>1?s.hits+'下':'')+(s.extraHits?'(+'+s.extraHits+')':'')+(s.capOku>10?' 上限'+s.capOku+'億':'')+(s.verified?' ✓':''):null).filter(Boolean).join(' / ')||'—';const flags=[];if(f.opening)flags.push('<span class="g o">開場</span>');if(f.piercing)flags.push('<span class="g">貫通</span>');const isVer=f.skills.some(s=>s&&s.verified);const srcHtml='<a href="'+esc(f.officialUrl)+'" target="_blank" rel="noopener">公式Wiki</a>'+(f.communitySource?' / <a href="'+esc(f.communitySource.url)+'" target="_blank" rel="noopener">'+esc(f.communitySource.site)+'</a>':'');return '<tr'+(isVer?' class="db-ver"':'')+'><td>'+(idx===0?at(DB.CH.find(c=>c.b===g.baseId)?.a||5):'')+'</td><td><code>'+esc(f.id)+'</code></td><td>'+esc(f.name)+' <span class="sub">('+esc(f.stage)+')</span></td><td>'+(f.atk??'—')+(f.soulAtk?'+'+f.soulAtk:'')+'</td><td>'+esc(skTxt)+'</td><td>'+(flags.join(' ')||'—')+'</td><td>'+(isVer?'<span class="g o">實測驗證</span>':'<span class="g w">未計直接傷害</span>')+' '+srcHtml+'</td></tr>'})).join('');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-db-more]');if(!b)return;
+ const start=Number(b.dataset.dbMore);
+ const rows=$('#db-forms');
+ if(!rows)return;
+ rows.insertAdjacentHTML('beforeend',dbRows(start));
+ b.dataset.dbMore=start+16;
+ if(start+16>=dbGroups.length)b.remove();
+ else b.textContent='再看 16 組（剩 '+(dbGroups.length-start-16)+' 組）';
+});
 function dbPage(){queueMicrotask(guideHealth);
   const snap=dbSnapshot(),cnt=snap.counts;
-  const rows=snap.ownedMultiFormGroups.flatMap(g=>g.forms.map((f,idx)=>{const skTxt=f.skills.map(s=>s?'技'+s.slot+': '+(s.mult==null?'倍率待查':s.mult+'×')+(s.hits>1?s.hits+'下':'')+(s.extraHits?'(+'+s.extraHits+')':'')+(s.capOku>10?' 上限'+s.capOku+'億':'')+(s.verified?' ✓':''):null).filter(Boolean).join(' / ')||'—';const flags=[];if(f.opening)flags.push('<span class="g o">開場</span>');if(f.piercing)flags.push('<span class="g">貫通</span>');const isVer=f.skills.some(s=>s&&s.verified);const srcHtml='<a href="'+esc(f.officialUrl)+'" target="_blank" rel="noopener">公式Wiki</a>'+(f.communitySource?' / <a href="'+esc(f.communitySource.url)+'" target="_blank" rel="noopener">'+esc(f.communitySource.site)+'</a>':'');return '<tr'+(isVer?' class="db-ver"':'')+'><td>'+(idx===0?at(DB.CH.find(c=>c.b===g.baseId)?.a||5):'')+'</td><td><code>'+esc(f.id)+'</code></td><td>'+esc(f.name)+' <span class="sub">('+esc(f.stage)+')</span></td><td>'+(f.atk??'—')+(f.soulAtk?'+'+f.soulAtk:'')+'</td><td>'+esc(skTxt)+'</td><td>'+(flags.join(' ')||'—')+'</td><td>'+(isVer?'<span class="g o">實測驗證</span>':'<span class="g w">公式未標・推估</span>')+' '+srcHtml+'</td></tr>'})).join('');
+  dbGroups=snap.ownedMultiFormGroups;
+  const rows=dbRows(0);
   const totalF=snap.ownedMultiFormGroups.reduce((q,g)=>q+g.forms.length,0);
-  return '<h2>資料庫（供協作與查核使用）</h2><details class="journal" open id="guideHealth"><summary>資料來源與更新紀錄</summary></details><p>本頁彙整本檔使用的驗證基準、<code>elest_own</code> 同步結構、多型態角色實測倍率來源與傷害公式，方便你或其他助手直接檢視、匯出 JSON 並接續維護。</p><div class="box"><div class="row"><b>資料快照與匯出</b><span class="g o">最後查核：'+snap.verifiedAt+'（'+snap.timezone+'）</span></div><p>總角色組 <b>'+cnt.totalGroups+'</b>（持有 <b>'+cnt.ownedGroups+'</b>）・輔助 <b>'+cnt.ownedSupports+'</b>・武器 <b>'+cnt.ownedWeapons+'/'+cnt.totalWeapons+'</b>・多型態組 <b>'+cnt.multiFormGroupsAll+'</b>（持有 <b>'+cnt.multiFormGroupsOwned+'</b> 組）・完整 <code>DB.AU</code> 戰鬥模型 <b>'+cnt.auEntries+'</b> 筆。</p><div class="sm" style="gap:8px;margin-top:8px"><button class="go" data-dbcp>複製資料庫 JSON</button><button class="ch" data-dbdl>下載資料庫 JSON</button><span id="dbmsg" class="sub" role="status"></span></div></div><div class="box"><b>1. <code>elest_own</code> 同步資料結構（localStorage / JSON 匯出匯入）</b><ul class="sf-ul"><li><code>c</code>（MY 持有角色）：<code>{ [baseId]: formId | 0 }</code>，紀錄持有增刪與進化階段。</li><li><code>s</code>（MYS 持有輔助）：<code>{ [id]: 1 | 0 }</code>。</li><li><code>w</code>（MYW 持有武器）：<code>{ [id]: 1..5 | 0 }</code>（突破階段 I～V）。</li><li><code>forms</code>（配隊型態練度）：<code>{ [baseId]: selectedFormId }</code>，跨「自動配隊（一般／速刷）」與頁面重整持久保存。</li><li><code>elest_lv</code>：<code>{ [baseId]: 100..120 }</code>（超過 Lv99 的等級突破設定）。</li></ul></div><div class="box"><b>2. 傷害公式與屬性剋制參考（<code>tev()</code> ＋ 速刷引擎）</b><ul class="sf-ul"><li><b>核心公式（tev）</b>：'+esc(snap.formulaRef.tev)+'</li><li><b>屬性剋制</b>：'+esc(snap.formulaRef.elementMatchup)+'</li><li><b>0 回合先制速刷</b>：'+esc(snap.formulaRef.speedFarm0T)+'</li><li><b>1 回合快攻速刷</b>：'+esc(snap.formulaRef.speedFarm1T)+'</li><li><b>速刷武器規則</b>：'+esc(snap.speedFarmWeaponRules.picker0T)+' バイソクン（545）：技能1威力 1.5 倍 PT 10pt＋加速 10pt＝20pt（上限 25pt），クエスト限定。ヴァンデミエール（472）持有 III：技能1 1.5 倍。ロンゴミアント（627）持有 III：第一擊 1.2 倍。バビロニアの栄光（480）持有 I：木屬味方傷害 +2%。</li><li><b>速刷隊伍排序</b>：'+esc(snap.speedFarmRanking.order)+'。傷害基準：'+esc(snap.speedFarmRanking.damageMetric)+'。高傷害門檻：'+esc(snap.speedFarmRanking.highDamageThreshold)+'。</li></ul></div><div class="box"><b>3. 持有之多型態角色與倍率來源表（共 '+cnt.multiFormGroupsOwned+' 組 / '+totalF+' 型態）</b><p class="sub">標記「實測驗證」者採用攻略站玩家實測倍率並附來源連結；標記「公式未標・推估」者因官方與攻略站未公開精確倍率，沿用本檔統一推估級距（通常 5 / 強力 15 / 強力+成長 37.5 / 超強力 150），絕不憑空杜撰。</p><div class="db-scroll"><table class="db-t"><thead><tr><th>屬</th><th>ID</th><th>角色／型態</th><th>ATK</th><th>技能倍率・段數・上限</th><th>速刷標籤</th><th>狀態與來源</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  return '<h2>資料庫（供協作與查核使用）</h2><details class="journal" open id="guideHealth"><summary>資料來源與更新紀錄</summary></details><p>本頁彙整本檔使用的驗證基準、<code>elest_own</code> 同步結構、多型態角色實測倍率來源與傷害公式，方便你或其他助手直接檢視、匯出 JSON 並接續維護。</p><div class="box"><div class="row"><b>資料快照與匯出</b><span class="g o">最後查核：'+snap.verifiedAt+'（'+snap.timezone+'）</span></div><p>總角色組 <b>'+cnt.totalGroups+'</b>（持有 <b>'+cnt.ownedGroups+'</b>）・輔助 <b>'+cnt.ownedSupports+'</b>・武器 <b>'+cnt.ownedWeapons+'/'+cnt.totalWeapons+'</b>・多型態組 <b>'+cnt.multiFormGroupsAll+'</b>（持有 <b>'+cnt.multiFormGroupsOwned+'</b> 組）・可試算（含部分效果）的戰鬥模型 <b>'+cnt.auEntries+'</b> 筆。</p><div class="sm" style="gap:8px;margin-top:8px"><button class="go" data-dbcp>複製資料庫 JSON</button><button class="ch" data-dbdl>下載資料庫 JSON</button><span id="dbmsg" class="sub" role="status"></span></div></div><div class="box"><b>1. <code>elest_own</code> 同步資料結構（localStorage / JSON 匯出匯入）</b><ul class="sf-ul"><li><code>c</code>（MY 持有角色）：<code>{ [baseId]: formId | 0 }</code>，紀錄持有增刪與進化階段。</li><li><code>s</code>（MYS 持有輔助）：<code>{ [id]: 1 | 0 }</code>。</li><li><code>w</code>（MYW 持有武器）：<code>{ [id]: 1..5 | 0 }</code>（突破階段 I～V）。</li><li><code>forms</code>（配隊型態練度）：<code>{ [baseId]: selectedFormId }</code>，跨「自動配隊（一般／速刷）」與頁面重整持久保存。</li><li><code>elest_lv</code>：<code>{ [baseId]: 100..120 }</code>（超過 Lv99 的等級突破設定）。</li></ul></div><div class="box"><b>2. 傷害公式與屬性剋制參考（<code>tev()</code> ＋ 速刷引擎）</b><ul class="sf-ul"><li><b>核心公式（tev）</b>：'+esc(snap.formulaRef.tev)+'</li><li><b>屬性剋制</b>：'+esc(snap.formulaRef.elementMatchup)+'</li><li><b>0 回合先制速刷</b>：'+esc(snap.formulaRef.speedFarm0T)+'</li><li><b>1 回合快攻速刷</b>：'+esc(snap.formulaRef.speedFarm1T)+'</li><li><b>速刷武器規則</b>：'+esc(snap.speedFarmWeaponRules.picker0T)+' バイソクン（545）：技能1威力 1.5 倍 PT 10pt＋加速 10pt＝20pt（上限 25pt），クエスト限定。ヴァンデミエール（472）持有 III：技能1 1.5 倍。ロンゴミアント（627）持有 III：第一擊 1.2 倍。バビロニアの栄光（480）持有 I：木屬味方傷害 +2%。</li><li><b>速刷隊伍排序</b>：'+esc(snap.speedFarmRanking.order)+'。傷害基準：'+esc(snap.speedFarmRanking.damageMetric)+'。高傷害門檻：'+esc(snap.speedFarmRanking.highDamageThreshold)+'。</li></ul></div><div class="box"><b>3. 持有之多型態角色與倍率來源表（共 '+cnt.multiFormGroupsOwned+' 組 / '+totalF+' 型態）</b><p class="sub">標記「實測驗證」者採用攻略站玩家實測倍率並附來源連結；標記「未計直接傷害」者缺少已核對的倍率或屬支援技能，未採用文字強度推算倍率。</p><div class="db-scroll"><table class="db-t"><thead><tr><th>屬</th><th>ID</th><th>角色／型態</th><th>ATK</th><th>技能倍率・段數・上限</th><th>速刷標籤</th><th>狀態與來源</th></tr></thead><tbody id="db-forms">'+rows+'</tbody></table></div>'+(dbGroups.length>16?'<button class="ch" data-db-more="16" aria-controls="db-forms">再看 16 組（剩 '+(dbGroups.length-16)+' 組）</button>':'')+'</div>';
 }
 function teamCoverage(all){
  const groups=inventory.filter(c=>all||c.o),forms=groups.map(c=>formOf(c,all));
@@ -3731,24 +3849,25 @@ function teamCoverage(all){
 function teamMatches(ids,query){
  const key=query.trim().normalize('NFKC').toLowerCase().replace(/^#/,'');
  if(!key)return '';
+ ensureSkills(key);
  const aids=jointAidIds(AQ).filter(id=>id===key||N(id).normalize('NFKC').toLowerCase().includes(key));
  const aidButtons=aids.slice(0,8).map(id=>'<button class="ch" data-fixed-aid="'+esc(id)+'">'+esc(N(id))+(ASM[id]?._cc?' · 固定為輔助（效果未計分）':' · 固定為輔助')+'</button>').join('');
- const matches=ids.filter(id=>(id===key||N(id).normalize('NFKC').toLowerCase().includes(key))&&(hasCombatModel(id)||canDraftForm(rosterById[id],id)));
+ const matches=ids.filter(id=>(id===key||N(id).normalize('NFKC').toLowerCase().includes(key)||skillHit({i:[id]},nz(key)))&&(hasCombatModel(id)||canDraftForm(rosterById[id],id)));
  if(!matches.length&&ids.includes(key)&&!aidButtons)return '<p>此型態缺少屬性、種族或可用技能，暫時無法配隊。</p>';
- if(!matches.length)return aidButtons||'<p class="sub">此範圍沒有可用的型態，請核對圖鑑 ID、屬性及種族。</p>';
- return aidButtons+matches.slice(0,12).map(id=>`<button type="button" class="ch" data-team-pin="${esc(id)}" ${AQ.pin.includes(id)||AQ.run?'disabled':''}>${esc(N(id))} #${esc(id)} · 固定${hasCombatModel(id)?'':DB.verifiedPreviews?.[id]?'（傷害待查）':'（技能待查）'}</button>`).join('')+(matches.length>12?'<p class="sub">請縮小搜尋範圍，或輸入圖鑑 ID。</p>':'');
+ if(!matches.length)return skillStatus(key)+(aidButtons||'<p class="sub">此範圍沒有可用的型態，請核對圖鑑 ID、屬性及種族。</p>');
+ return skillStatus(key)+aidButtons+matches.slice(0,12).map(id=>`<button type="button" class="ch" data-team-pin="${esc(id)}" ${AQ.pin.includes(id)||AQ.run?'disabled':''}>${esc(N(id))} #${esc(id)} · 固定${hasCombatModel(id)?(DB.AU[id].fieldOnly?'（部分試算）':''):fieldData[id]||DB.verifiedPreviews?.[id]?'（傷害待查）':'（技能待查）'}</button>`).join('')+(matches.length>12?'<p class="sub">請縮小搜尋範圍，或輸入圖鑑 ID。</p>':'');
 }
 function teamCoverageHtml(){
  if(AQ.m===1)return '';
- const {forms,missing}=teamCoverage(AQ.all),only=missing.filter(i=>!CM[i]),pending=missing.filter(i=>CM[i]);
+ const {forms,missing}=teamCoverage(AQ.all),partial=forms.filter(i=>DB.AU[i]?.fieldOnly),only=missing.filter(i=>!CM[i]),pending=missing.filter(i=>CM[i]);
  const aids=new Set(asl()),other=pending.filter(i=>CM[i].i.some(j=>DB.AU[j]?.h?.length===3));
  const list=(title,ids)=>ids.length?'<details><summary>'+title+'（'+ids.length+'）</summary><p style="overflow-wrap:anywhere">'+ids.map(i=>esc(N(i))+' #'+esc(String(i))).join('、')+'</p></details>':'';
- return (AQ.aid?'<button class="ch on" data-fixed-aid="">固定輔助 '+esc(N(AQ.aid))+' ✕</button>':'')+'<details class="box" open id="teamCoverage"><summary>'+(AQ.all?'全部':'持有')+' '+forms.length+' 組 · 主隊可試算 '+(forms.length-missing.length)+' 隻</summary><p>'+(AQ.all?'搜尋包含 '+searchableForms(true).length+' 個型態，指定其他型態不會變更持有紀錄。':'')+'目前型態缺主隊資料 '+missing.length+' 隻。</p>'+
+ return (AQ.aid?'<button class="ch on" data-fixed-aid="">固定輔助 '+esc(N(AQ.aid))+' ✕</button>':'')+'<details class="box" open id="teamCoverage"><summary>'+(AQ.all?'全部':'持有')+' '+forms.length+' 組 · 主隊可試算 '+(forms.length-missing.length)+' 隻</summary><p>'+(AQ.all?'搜尋包含 '+searchableForms(true).length+' 個型態，指定其他型態不會變更持有紀錄。':'')+'其中 '+partial.length+' 隻僅計已核對項目。另有 '+missing.length+' 隻未計主隊傷害。</p>'+
  (missing.length?'<p>資料不足時可先試排，僅有輔助用途的角色請固定在輔助欄。有查證資料時可查看技能效果，傷害待查的欄位暫不計分。</p>':'')+
  (audit.stats.slots?'<p>全圖鑑已比對 '+audit.stats.slots+' 個技能欄，含 '+audit.stats.rates+' 筆有來源的基礎倍率或條件公式。角色頁可逐技查閱。傷害僅比較可計算部分。</p>':'<p>查核資料未載入，請重新整理。未核倍率已停用。</p>')+
- '<label for="teamSearch">指定隊員或一名輔助</label> <input type="search" id="teamSearch" placeholder="名稱或圖鑑 ID" autocomplete="off"><div id="teamMatches" aria-live="polite"></div>'+
+ '<label for="teamSearch">指定隊員或一名輔助</label> <input type="search" id="teamSearch" placeholder="名稱、技能效果或圖鑑 ID" autocomplete="off"><div id="teamMatches" aria-live="polite"></div>'+
  (!AQ.all?'<p>可選輔助 '+aids.size+' 隻，其中 '+missing.filter(i=>aids.has(i)).length+' 隻可當輔助但缺主隊資料。輔助與主隊名單會重疊。</p>':'')+
- list('僅有圖鑑資料',only)+list('缺目前型態的戰鬥資料',pending)+list('其中其他型態可試算，請依實際解放狀態選擇',other)+'</details>'
+ list('僅有圖鑑資料',only)+list('部分試算',partial)+list('僅比對形狀或限輔助',pending)+list('其中其他型態可試算，請依實際解放狀態選擇',other)+'</details>'
 }
 document.addEventListener('input',e=>{
  if(e.target.id==='teamSearch')$('#teamMatches').innerHTML=teamMatches(searchableForms(AQ.all),e.target.value);
@@ -3982,7 +4101,8 @@ const GNX=[
 ['ニューイヤー召喚',2,'看主打是誰','今年 1/5～1/14 開過。★6 機率 2 倍，第一次 10 連只要 200 水晶，第 10 次送「★6 確定召喚券」。',[['今年官方貼文',XS+'2008101169210565058']],'ny']];
 // 一大段話依句號拆成條列；括號和標籤裡的句號不拆
 const sent=h=>{const o=[];let b='',p=0,t=0,i=0;while(i<h.length){if(h[i]=='<'){const e=h.indexOf('>',i),g=h.slice(i,e+1);if(/^<br/.test(g)&&!p&&!t){o.push(b);b=''}else{b+=g;if(/^<\//.test(g))t--;else if(!/^<br/.test(g))t++}i=e+1;continue}const c=h[i++];b+=c;if('（(「'.includes(c))p++;if('）)」'.includes(c))p--;if(c=='。'&&!p&&!t){o.push(b);b=''}}o.push(b);const L=o.map(x=>x.trim()).filter(Boolean);return L.length<2?`<p>${h}</p>`:`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`};
-const pIm=(k,n)=>DB.BN[k]?`<div data-z="B:${k}"><img src="data:image/webp;base64,${DB.BN[k]}" alt="${esc(n)} 官方海報"></div>`:'';
+const artUrl=value=>value?.startsWith('/assets/art/')?value:'data:image/webp;base64,'+value;
+const pIm=(k,n)=>DB.BN[k]?`<div data-z="B:${k}"><img loading="lazy" decoding="async" src="${artUrl(DB.BN[k])}" alt="${esc(n)} 官方海報"></div>`:'';
 function gcPage(){const n=Date.now(),X=l=>l.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('、'),G=DB.GP,tag=(v,t)=>`<span class="g ${v==1?'o':v?'':'w'}">${t}</span>`,
  ch=i=>{const h=hv(i),g=G.o[i];return `<div>${mi(i)}<br>${cl(i)}<div class="sub">${h==2?'你有':h==1?'你有低階型態':g?(g[1]>=1.5?`${AT[g[0]]}隊估算火力約 ${g[1]} 倍`:'對你的隊幫助不大'):'沒有'}</div></div>`},
  L=GAC.filter(x=>!x.to||Date.parse(x.to)>n).sort((a,b)=>+!a.to- +!b.to),tm=x=>{if(!x.to)return '開放狀態待確認，請先查遊戲公告';const h=(Date.parse(x.to)-n)/36e5;return `${h>=48?'剩 '+Math.floor(h/24)+' 天':'剩 '+Math.floor(h)+' 小時'}，你的時間 ${new Date(x.to).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} 截止`};
@@ -4294,8 +4414,8 @@ function back(n=1){if(hi-n<0)n=hi;if(!n)return;save();if(hOK)history.go(-n);else
 addEventListener('popstate',e=>{const i=e.state?.i??0;if(i<hi)save();restore(i)});
 const find=(k,q)=>{const t=TABS[k];if(!t.L)return null;if(/^#\w+$/.test(q))return t.L.find(x=>t.id(x).map(String).includes(q.slice(1)));return t.L.find(x=>nz(x.n)==nz(q))||t.L.find(x=>nz(x.n).includes(nz(q)))};
 const RI='https://elementalstory.com/resource/wiki_res/images/';
-function zpage(z){if(z[0]=='B'){const x=GAC.find(x=>x.im==z.slice(2))?.n||GNX.find(x=>x[5]==z.slice(2))?.[0]||'';return `<h2>${esc(x)}</h2><div class="zb"><img class="zp" src="data:image/webp;base64,${DB.BN[z.slice(2)]}" alt="${esc(x)} 官方海報"></div>`}const[p,i]=z.split(':'),m=p=='M',n=m?N(i):W[i]?.n,h=(m?DB.ZM:DB.ZW)[i],num=/^\d+$/.test(i),u=num?(m?`QuestMonster/monster_${i}`:`Weapon/Weapon_${String(i).padStart(4,'0')}`):'';
-return `<h2>${esc(n)}</h2><div class="zb">${h?`<img class="zi" src="data:image/webp;base64,${h}" alt="${esc(n)} 圖示">`:`<div class="zs">${m?mi(i):wi(i)}</div>`}${u?`<img class="zf" src="${RI+u}.png" alt="${esc(n)} 大圖" onerror="this.remove()">`:''}</div><p>${m?(CM[i]?go(0,'#'+i)+'看角色評價與配裝</button>':''):go(2,'#'+i)+'看武器能力</button>'}</p>`}
+function zpage(z){if(z[0]=='B'){const x=GAC.find(x=>x.im==z.slice(2))?.n||GNX.find(x=>x[5]==z.slice(2))?.[0]||'';return `<h2>${esc(x)}</h2><div class="zb"><img class="zp" src="${artUrl(DB.BN[z.slice(2)])}" alt="${esc(x)} 官方海報"></div>`}const[p,i]=z.split(':'),m=p=='M',n=m?N(i):W[i]?.n,h=(m?DB.ZM:DB.ZW)[i],num=/^\d+$/.test(i),u=num?(m?`QuestMonster/monster_${i}`:`Weapon/Weapon_${String(i).padStart(4,'0')}`):'';
+return `<h2>${esc(n)}</h2><div class="zb">${h?`<img class="zi" src="${artUrl(h)}" alt="${esc(n)} 圖示">`:`<div class="zs">${m?mi(i):wi(i)}</div>`}${u?`<img class="zf" src="${RI+u}.png" alt="${esc(n)} 大圖" onerror="this.remove()">`:''}</div><p>${m?(CM[i]?go(0,'#'+i)+'看角色評價與配裝</button>':''):go(2,'#'+i)+'看武器能力</button>'}</p>`}
 function zoom(z){save();stk.push(['z',z]);push();draw();$('#db').scrollTop=0;$('#dp').focus({preventScroll:true})}
 const nmOf=([k,q])=>{if(k=='z')return '大圖';const x=find(k,q);return !x?q:k==0?N(/^#/.test(q)?q.slice(1):x.b):x.n};
 function show(k,q){const x=find(k,q);if(!x){save();cur=k;shown=60;sel[k]={};$('#q').value=q;stk=[];render();draw();scrollTo(0,0);push();return}save();stk.push([k,q]);push();draw();$('#db').scrollTop=0;$('#dp').focus({preventScroll:true})}
@@ -4306,25 +4426,26 @@ function setTab(k,q,keepFilters=false){clearTimeout(quickTimer);clearTimeout(tq)
 function render(){
  if([8,9,11,12,14,7].includes(cur))try{localStorage.setItem('elestRecent',JSON.stringify([cur,...uxRecent().filter(i=>i!==cur)].slice(0,4)))}catch{}
 $('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
+ if(raw&&!stk.length)ensureSkills(raw);
  if(cur===TIER_TAB&&!raw&&$('#tl-root')){window.elestTierList.refreshOwnership();return}
  if(t.page&&!raw){const cacheable=![4,6,13,15,16,TIER_TAB].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16,TIER_TAB].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
  if(t.page){$('#m').innerHTML='<div id="pageMatches">'+pageMatches(raw)+'</div>'+t.page();return}
  list=flt(t,sel[cur],raw);
  const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw,true).length]:null).filter(x=>x&&x[1]):[];
- $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div>${raw?stageResults(raw):''}<div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
+ $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-label="${esc(n)} ${esc(f?f(x):x)}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div>${skillStatus(raw)}${raw?stageResults(raw):''}<div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
  if((cur!==0||!window.pageDetail)&&(list.length==1||(raw[0]=='#'&&list.length))){const d=$('#l details');if(d)d.open=true}}
 function flt(t,s,raw,countOnly=false){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
- if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
+ if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q)||t.L===DB.CH&&skillHit(x,q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
 function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary class="${cur===0?'uxCard':''}">${cur===0?uxHead(x):t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
 function body(d){if(d.dataset?.uxguide){uxGuideOpen(d);return}if(d.dataset?.stage!==undefined&&!d.querySelector('.bd')){d.insertAdjacentHTML('beforeend',uxStageBody(DB.SG[+d.dataset.stage]));pics(d.querySelector('.bd'));return}if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${cur===0?'<div hidden class="uxOrigin">'+chHead(list[d.dataset.n]).replace(mi(list[d.dataset.n].b),'')+'</div>':''}${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open){body(e.target);if(cur===8&&e.target.dataset.stage===undefined)pics(e.target)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.go!==undefined){show(+s.go,s.q)}else if(s.tab!==undefined){setTab(+s.tab,$('#q').value[0]=='#'&&b.closest('#nav')?'':undefined,true)}else if(s.f){const[a,c]=s.f.split(',').map(Number),o=sel[cur];o[a]=o[a]||[];o[a]=o[a].includes(c)?o[a].filter(x=>x!=c):[...o[a],c];if(!o[a].length)delete o[a];shown=60;render()}else if('clr' in s){sel[cur]={};$('#q').value='';render()}else if(b.id=='more'){const f=shown;shown+=60;fill(f)}});
 let STG_IDX=null;
 function pageMatches(raw){
- const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);return `<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+stageResults(raw)
+ const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);return skillStatus(raw)+`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+stageResults(raw)
 }
 function refreshSearch(){
- shown=60;
+ ensureSkills($('#q').value);shown=60;
  if(!TABS[cur].page){render();return}
  const raw=$('#q').value.trim();
  let box=$('#m > #pageMatches');
@@ -4365,25 +4486,25 @@ function uxKey(x,make){
 const keyCh=c=>c.f.map(f=>f[1]).join(' ')+' '+c.i.join(' '),keySup=s=>s.n+' '+s.i+' '+s.z,keyWe=w=>w.n+' '+w.i
 function gsRender(raw){const box=$('#gsd');if(!box)return;raw=(raw||'').trim();if(!raw||raw[0]=='#'){box.classList.remove('on');box.innerHTML='';return}
 const q=nz(raw);if(!q){box.classList.remove('on');box.innerHTML='';return}
-const chs=DB.CH.filter(c=>uxKey(c,keyCh).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
+const chs=DB.CH.filter(c=>uxKey(c,keyCh).includes(q)||skillHit(c,q)).sort((a,b)=>Number(uxKey(b,keyCh).includes(q))-Number(uxKey(a,keyCh).includes(q))||(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
 const sups=ALL_SUP.filter(s=>uxKey(s,keySup).includes(q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
 const weps=DB.WE.filter(w=>uxKey(w,keyWe).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.t5-a.t5)).slice(0,4);
 const stgs=stageHits(raw).slice(0,4);
 let h='';
-if(chs.length){h+='<div class="gh">角色（點選查看詳情）</div>'+chs.map(c=>{const top=c.f[0],sc=top[2]===0&&!top[4]?'未評分':`${top[2]}分${top[4]?'':'推估'}`,wRec=(c.mw?.[0]?.[0]||c.iw?.[0]?.[0]),aRec=(c.ma?.[0]||c.ia?.[0]?.[0]),mStg=stgMentions(c.f.map(f=>f[1]));const parts=[c.tg?.slice(0,3).join('・'),wRec?'推武:'+W[wRec]?.n:'',aRec?'推輔:'+N(aRec):'',mStg.length?'攻略:'+mStg.join('、'):''].filter(Boolean).join(' ｜ ');return `<button type="button" class="gi" data-gs="c,${esc(c.b)}">${mi(c.b)}<div><div class="gt"><span>${esc(N(c.b))}</span>${at(c.a)}<span class="sub">${sc}</span>${c.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}${c.buff?'<span class="g bf">實機上修</span>':''}</div><div class="gs">${esc(parts||c.s.slice(0,2).join('；'))}</div></div></button>`}).join('')}
+if(chs.length){h+='<div class="gh">角色（點選查看詳情）</div>'+chs.map(c=>{const top=c.f[0],sc=top[2]===0&&!top[4]?'未評分':`${top[2]}分${top[4]?'':'推估'}`,wRec=(c.mw?.[0]?.[0]||c.iw?.[0]?.[0]),aRec=(c.ma?.[0]||c.ia?.[0]?.[0]),mStg=stgMentions(c.f.map(f=>f[1]));const parts=[c.tg?.slice(0,3).join('・'),wRec?'推武:'+W[wRec]?.n:'',aRec?'推輔:'+N(aRec):'',mStg.length?'攻略:'+mStg.join('、'):''].filter(Boolean).join(' ｜ ');return `<button type="button" class="gi" data-gs="c,${esc(c.b)}">${mi(c.b)}<div><div class="gt"><span>${esc(N(c.b))}</span>${at(c.a)}<span class="sub">${sc}</span>${c.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}${c.buff?'<span class="g bf">實機上修</span>':''}</div><div class="gs">${esc(skillHit(c,q)||parts||c.s.slice(0,2).join('；'))}</div></div></button>`}).join('')}
 if(sups.length){h+='<div class="gh">輔助</div>'+sups.map(s=>`<button type="button" class="gi" data-gs="s,${esc(s.i)},${s.inSup?1:0}">${mi(s.i)}<div><div class="gt"><span>${esc(s.n)}</span>${T(s.t)}${s.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}</div><div class="gs">${esc(s.z)}</div></div></button>`).join('')}
 if(weps.length){h+='<div class="gh">武器</div>'+weps.map(w=>`<button type="button" class="gi" data-gs="w,${esc(w.i)}">${wi(w.i)}<div><div class="gt"><span>${esc(w.n)}</span>${at(w.a)}${w.o?`<span class="g o">持有 ${RK[w.o-1]||''}</span>`:'<span class="g">未持有</span>'}</div><div class="gs">${esc((w.s||[]).slice(0,3).join('；'))}</div></div></button>`).join('')}
 if(stgs.length){h+='<div class="gh">關卡攻略</div>'+stgs.map(x=>stageButton(x,'gi')).join('')}
-box.innerHTML=h||`<div class="gempty">找不到「${esc(raw)}」，按 Enter 可搜技能全文。</div>`;box.classList.add('on')}
+box.innerHTML=skillStatus(raw)+(h||`<div class="gempty">找不到「${esc(raw)}」，可換個關鍵字搜尋。</div>`);box.classList.add('on')}
 document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');if(p[0]==='g')p[1]=gi.dataset.gs.slice(2);const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c'&&window.pageDetail&&cur!==16&&CM[p[1]]&&!document.querySelector('#tl-root')){window.uxId=CM[p[1]].b;setTab(16,'')}else if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{if(cur!==8)return;document.querySelectorAll('#m details[data-uxguide]').forEach(uxGuideOpen);const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){let dt=hs.closest('details');while(dt){dt.open=true;dt=dt.parentElement?.closest('details')}hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
 $('#q').addEventListener('focus',()=>{if($('#q').value.trim())gsRender($('#q').value)});
 $('#q').addEventListener('keydown',e=>{if(e.key=='Escape'){clearTimeout(quickTimer);$('#gsd')?.classList.remove('on')}else if(e.key=='Enter'&&!e.isComposing){clearTimeout(tq);clearTimeout(quickTimer);$('#gsd')?.classList.remove('on');refreshSearch()}});
 let tq,quickTimer;
 function searchInput(e){
  clearTimeout(quickTimer);clearTimeout(tq);
- if(e.isComposing)return;
+ composingSearch=e.isComposing===true;if(composingSearch)return;
  const q=$('#q').value;
- if(!q)gsRender('');else quickTimer=setTimeout(()=>{if($('#q').value===q && document.activeElement===$('#q'))gsRender(q)},65);
+ if(!q)gsRender('');else quickTimer=setTimeout(()=>{if($('#q').value===q && document.activeElement===$('#q')){ensureSkills(q);gsRender(q)}},65);
  tq=setTimeout(()=>{if($('#q').value===q)refreshSearch()},200)
 }
 $('#q').addEventListener('input',searchInput);
@@ -4485,7 +4606,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=stage-index02"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=field-search03"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
 <script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
 <script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>

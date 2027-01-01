@@ -27,7 +27,7 @@ window.elestHdIcons = (() => {
     }
     if (!/^\d+$/.test(id)) return '';
     if (kind === 'M') {
-      if (DB.ZM?.[id]) return 'data:image/webp;base64,' + DB.ZM[id];
+      if (DB.ZM?.[id]) return DB.ZM[id].startsWith('/assets/art/') ? DB.ZM[id] : 'data:image/webp;base64,' + DB.ZM[id];
       return wikiImages + 'MonsterIcons/MonsterIcon_' + id.padStart(4, '0') + '.png';
     }
     if (kind === 'W') return wikiImages + 'WeaponIcons/WeaponIcon_' + id.padStart(4, '0') + '.png';

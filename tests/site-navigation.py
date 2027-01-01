@@ -50,6 +50,29 @@ assert t.evaluate("""async()=>{
   return sk?.length&&sk.every(x=>x[1]&&x[1]!==x[2])||pages[id]?.length&&pages[id].every(x=>x[3]&&x[3]!==x[4])
  }))
 }""")
+t.wait_for_function("indexedPages.size===13")
+assert t.evaluate("""()=>skillIndex.size===3209 && DB.CH.every(c=>c.i.every(i=>skillIndex.has(i==='c1'?'5996':String(i))))""")
+for query in ['額外報酬','開場攻擊','貫通','戰鬥開始','水天候等級']:
+ t.evaluate("setTab(0,'')")
+ t.locator('#q').fill(query)
+ t.locator('#q').press('Enter')
+ print(query,t.evaluate("list.length"))
+ assert t.evaluate("list.length>0")
+ assert t.evaluate("document.documentElement.scrollWidth<=390")
+assert t.evaluate("""()=>Object.entries(fieldData).every(([id,[a,p,q,h]])=>!!q&&h.every((shape,k)=>!!shape===!!audit.f[id][0][k]))""")
+print(t.evaluate("""()=>[Object.keys(DB.AU).length,Object.values(DB.AU).filter(u=>u.fieldOnly).length,Object.values(DB.AU).filter(u=>u.fieldOnly&&u.t.some(Boolean)).length,teamCoverage(false).missing.length]"""))
+assert t.evaluate("""()=>!DB.AU[558].t[2]&&!DB.AU[570].t[2]&&DB.AU[966].t[2][0]===6&&fieldInfo('3322').includes('技能形狀')""")
+t.evaluate("setTab(13,'')")
+print('db elements',t.locator('#m *').count())
+assert t.locator('#db-forms tr').count()>0
+while t.locator('[data-db-more]').count():
+ t.locator('[data-db-more]').click()
+assert t.evaluate("document.querySelectorAll('#db-forms tr').length===dbGroups.reduce((a,g)=>a+g.forms.length,0)")
+assert t.evaluate("""async()=>{for(const [prefix,dict] of [['M',DB.ZM],['W',DB.ZW],['B',DB.BN]]){
+ const div=document.createElement('div');div.innerHTML=zpage(prefix+':'+Object.keys(dict)[0]);
+ const img=div.querySelector('img');await img.decode();if(!img.naturalWidth)return false;
+}return true}""")
+
 assert not errs,errs
 print('Navigation, stage search, guides and Chinese skill coverage passed')
 b.close()
