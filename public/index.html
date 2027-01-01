@@ -401,7 +401,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 <button id="bk">← 上一頁</button>
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
 <script src="/assets/db.v9.js?v=b739375"></script>
-<script src="/assets/roster.v1.js"></script>
+<script src="/assets/roster.v1.js?v=20270102"></script>
 <script src="/assets/name-preview.new-year.v1.js?v=20270101"></script>
 <script src="/assets/assist-unlock.v1.js?v=pumpkin2"></script>
 <script src="/assets/skill-audit.v1.js?v=1230"></script>
@@ -1138,6 +1138,24 @@ function ownRecoveryBody(){
  const old=legacy.map(c=>{const form=OD.forms[c.b]||OB.c[c.b]||c.b;const canceled=Object.hasOwn(OD.c,c.b)&&!OD.c[c.b]&&OB.c[c.b];return `<div class="row" style="flex-wrap:wrap">${mi(form)}<span style="flex:1;min-width:100px">${esc(N(form))}<small class="sub" style="display:block">${canceled?'曾取消的預設持有角色':'曾有型態／等級設定（待確認）'}</small></span><button class="ch" data-own-recover="${esc(c.b)}">恢復持有</button></div>`}).join('');
  return '<p class="sub">新取消的項目會記錄時間及原型態／突破階段，可逐筆復原。</p>'+(checked||'<p class="sub">尚無新版本記錄的取消動作。</p>')+'<h3>先前取消的水屬 ★6 候選</h3><p class="sub">從原始持有清單與目前資料差異查找；舊版沒有取消時間，請核對角色，不會自動勾選。</p>'+(old||'<p class="sub">沒有可由現有資料可靠辨識的候選。若原先是後來新增的角色，舊版可能未保留取消痕跡。</p>');
 }
+// Screenshot-confirmed inventory is additive; a browser's explicit newer edits are not silently overwritten.
+function ownSnapshotPending(){
+ const data=roster.snapshot20270102||{},chars=Object.entries(data.chars||{}).filter(([b,f])=>CB[b]&&!CB[b].o&&CB[b].i.map(String).includes(String(f))),weapons=Object.entries(data.weapons||{}).filter(([id,stage])=>W[id]&&Number(ov('w',id))<Number(stage));
+ return {chars,weapons};
+}
+function ownSnapshotHtml(){
+ const {chars,weapons}=ownSnapshotPending();
+ if(!chars.length&&!weapons.length)return '';
+ return '<div class="box"><p>1/2 截圖已更新預設持有。此裝置仍有 '+chars.length+' 個角色、'+weapons.length+' 把武器未套用。</p><button class="ch" data-own-snapshot>套用 1/2 截圖更新</button><p class="sub">只補齊確認的持有與武器解放階段，不移除其他項目，也不降低更高的階段。</p></div>';
+}
+function ownApplySnapshot(){
+ const {chars,weapons}=ownSnapshotPending();
+ if(!chars.length&&!weapons.length)return 0;
+ for(const [b,f] of chars){OD.forms[b]=String(f);if(String(OB.c[b])===String(f))delete OD.c[b];else OD.c[b]=String(f)}
+ for(const [id,stage] of weapons){if(Number(OB.w[id])===Number(stage))delete OD.w[id];else OD.w[id]=Number(stage)}
+ try{localStorage.setItem('elest_own',JSON.stringify(OD))}catch(e){oOK=false}
+ oApply();_fbNotifySave('own');return chars.length+weapons.length;
+}
 function ownRecoveryHtml(){return '<details class="box" id="ownRecovery"><summary>復原誤取消的持有角色／輔助／武器</summary><div id="ownRecoveryBody">'+ownRecoveryBody()+'</div></details>'}
 function ownUndo(k,i){
  const list=ownUndoRead(),x=list.find(v=>v.k===k&&v.id===i);
@@ -1166,14 +1184,15 @@ function oCode(){const o=[];for(const k of 'cws')for(const i in OD[k])o.push(k+i
 function oText(){const f=(k,v)=>Object.keys(OD[k]).filter(i=>!!OD[k][i]==v).map(i=>(k=='c'?N(i):k=='s'?(ASM[i]?.n||i):W[i].n+' '+(RK[OD[k][i]-1]||''))+'（'+i+'）').join('、')||'無';return `新增或改階段的角色：${f('c',true)}\n取消的角色：${f('c',false)}\n新增的輔助：${f('s',true)}\n取消的輔助：${f('s',false)}\n新增或改階段的武器：${f('w',true)}\n取消的武器：${f('w',false)}\n代碼：${oCode()||'無變更'}`}
 function own(){const g=(k,L)=>L.map(([v,n])=>`<button class="ch ${OF[k]==v?'on':''}" data-of="${k},${v}" aria-pressed="${OF[k]==v}">${n}</button>`).join('');
 return `<h2>持有清單</h2><div id="ownTraining">${assistTraining('compact')}</div><p>點一下新增持有；取消持有需再次確認。若誤取消，可在下方復原。（「角色」「輔助」卡片也適用。）武器勾選後可選突破階段，<b>角色超過 Lv99 請選等級</b>。所有分頁的持有狀態會即時同步，並自動儲存在瀏覽器 <code>localStorage</code>。</p>${oOK?'':'<p><span class="g w">這個瀏覽器不能存檔，關掉後勾選會消失，請先匯出備份。</span></p>'}
-${ownRecoveryHtml()}<div class="otool"><button class="ch" data-oexp>匯出持有清單 (JSON)</button><button class="ch" data-oimpb>匯入持有清單 (JSON)</button><input id="ofile" type="file" accept=".json,application/json" style="display:none"><button class="ch danger" data-orst>重設回預設</button><span id="om2" class="sub" role="status"></span></div>
+<div id="ownSnapshot">${ownSnapshotHtml()}</div>${ownRecoveryHtml()}<div class="otool"><button class="ch" data-oexp>匯出持有清單 (JSON)</button><button class="ch" data-oimpb>匯入持有清單 (JSON)</button><input id="ofile" type="file" accept=".json,application/json" style="display:none"><button class="ch danger" data-orst>重設回預設</button><span id="om2" class="sub" role="status"></span></div>
 <div class="flt"><div><span>種類</span>${g('k',[['c','角色'],['s','輔助'],['w','武器']])}</div><div><span>屬性</span>${g('a',[[0,'全部'],[1,'火'],[2,'水'],[3,'木'],[4,'光'],[5,'闇'],[9,'無']])}</div><div><span>稀有度</span>${g('r',[[0,'全部'],[6,'★6'],[5,'★5']].concat(OF.k=='w'?[[4,'★4']]:[[4,'★4'],[3,'★3']]))}</div><div><span>顯示</span>${g('m',[[0,'全部'],[1,'已持有'],[2,'未持有']])}</div></div>
 <input class="oq" id="oq" type="search" placeholder="角色名稱、技能效果、輔助、武器或編號" aria-label="在持有清單中搜尋" value="${esc(OF.q)}"><div id="ol">${oTiles()}</div>
 <h2>複製與還原</h2><p>換手機或電腦時，可用上方「匯出／匯入 JSON」，或把 JSON／變更代碼貼到下方按「匯入」。</p><textarea id="oi" aria-label="變更內容">${esc(oText())}</textarea><p><button class="ch" data-oc>複製變更</button> <button class="ch" data-oi>匯入上面的 JSON／代碼</button> <span id="om" class="sub" role="status"></span></p>`}
-function oRe(){const box=$('#ownTraining');if(box){const open=!!box.querySelector('details[open]');box.innerHTML=assistTraining('compact');if(open&&box.firstElementChild)box.firstElementChild.open=true}if($('#ol'))$('#ol').innerHTML=oTiles();if($('#oi'))$('#oi').value=oText();if($('#ownRecoveryBody'))$('#ownRecoveryBody').innerHTML=ownRecoveryBody()}
+function oRe(){const box=$('#ownTraining');if(box){const open=!!box.querySelector('details[open]');box.innerHTML=assistTraining('compact');if(open&&box.firstElementChild)box.firstElementChild.open=true}if($('#ol'))$('#ol').innerHTML=oTiles();if($('#oi'))$('#oi').value=oText();if($('#ownRecoveryBody'))$('#ownRecoveryBody').innerHTML=ownRecoveryBody();if($('#ownSnapshot'))$('#ownSnapshot').innerHTML=ownSnapshotHtml()}
 document.addEventListener('input',e=>{if(e.target.id=='oq'){if(OF.k==='c')ensureSkills(e.target.value);OF.q=e.target.value;OF.n=60;$('#ol').innerHTML=oTiles()}});
 document.addEventListener('change',e=>{if(e.target.id=='ofile'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=oImportJson(String(r.result||''));oRe();if($('#om2'))$('#om2').textContent=`已從檔案匯入 ${n} 筆。`}catch(err){if($('#om2'))$('#om2').textContent='JSON 格式錯誤：'+err.message}};r.readAsText(f);e.target.value='';return}const i=e.target.dataset?.os;if(i){oSet('w',i,+e.target.value);oRe()}const l=e.target.dataset?.ol;if(l){lvSet(l,+e.target.value);oRe()}const j=e.target.dataset?.oc2;if(j){OD.forms[j]=e.target.value;oSet('c',j,e.target.value);oRe()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.tog||s.own){const [kind,key]=s.tog?s.tog.split(','):[OF.k,s.own];if(kind==='s'&&unlockInfo[key]&&rosterById[key]?.o!==key){alert('請先在持有清單的角色欄確認已取得「'+N(key)+'」並切換至該型態。');return}}if(s.tog){e.preventDefault();e.stopPropagation();const[k,i]=s.tog.split(',');const curV=k=='s'?(ASM[i]?.o?1:0):ov(k,i);if(!ownToggle(k,i,curV?0:1))return;const y=scrollY;render();if(stk.length)draw();scrollTo(0,y);return}if(s.own){const i=s.own,k=OF.k;const curV=k=='s'?(ASM[i]?.o?1:0):ov(k,i);if(!ownToggle(k,i,curV?0:(k=='w'&&OB.w[i])||1))return;const y=scrollY;oRe();scrollTo(0,y);document.querySelector(`[data-own="${i}"]`)?.focus({preventScroll:true})}
+else if(Object.hasOwn(s,'ownSnapshot')){const n=ownApplySnapshot();oRe();if($('#om2'))$('#om2').textContent='已套用 '+n+' 筆截圖持有資料。';return}
 else if(s.ownUndo||s.ownRecover){const y=scrollY;const ok=s.ownUndo?ownUndo(...s.ownUndo.split(',')):ownRecoverLegacy(s.ownRecover);if(ok){oRe();scrollTo(0,y);if($('#om2'))$('#om2').textContent='已恢復持有狀態。'}return}
 else if(s.of){const[k,v]=s.of.split(',');OF[k]=k=='k'?v:+v;if(k=='k')OF.r=0;OF.n=60;$('#m').innerHTML=own()}
 else if('om' in s){OF.n+=60;$('#ol').innerHTML=oTiles()}
@@ -4662,7 +4681,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/mechanism-data.v1.js?v=1"></script><script defer src="/assets/mechanism.v1.js?v=1"></script><script defer src="/assets/advisor.v1.js?v=field-search03"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/mechanism-data.v1.js?v=1"></script><script defer src="/assets/mechanism.v1.js?v=1"></script><script defer src="/assets/advisor.v1.js?v=owned-snapshot-20270102"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
 <script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
 <script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>
