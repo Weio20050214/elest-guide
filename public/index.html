@@ -927,6 +927,18 @@ document.querySelectorAll('#farm article').forEach(x=>x.hidden=!!b.dataset.goal&
 }
 });
 document.addEventListener('click',e=>{
+ const hp=e.target.closest('[data-farm-hp]');
+ if(hp&&!AQ.run&&AQ.m===2){
+  const value=Number(hp.dataset.farmHp);
+  if(!Number.isSafeInteger(value)||value<=0)return;
+  AQ.sfHP=value;
+  aRun().then(()=>{
+   const section=document.querySelector('#ar [data-farm-limits]');
+   if(section)section.open=true;
+   document.querySelector('#ar')?.scrollIntoView({block:'start'});
+  });
+  return;
+ }
  if(e.target.closest('[data-farm-retry]')){
   if(AQ.run)return;
   AQ.sfMode=1;return aRun();
@@ -2596,7 +2608,7 @@ function* rewardSearch(results,O){
  }
  const expanded=[];
  for(const seed of pool){
-  if(O.sfHP&&seed.rd<O.sfHP&&eligible[0].rd>=O.sfHP)continue;
+
   const seen=new Set(),key=ws=>ws.map(l=>l.map(x=>x[0]).join(',')).join('/');
   seen.add(key(seed.ws));
   const add=ws=>{
@@ -2629,15 +2641,57 @@ function* rewardSearch(results,O){
   }
  }
  for(const r of expanded)results.push(r);
- const peak=results.reduce((v,r)=>Math.max(v,r.rd),0),floor=O.sfHP||peak*.7;
- for(const r of results){
-  r.rewards=rewardList(r);
-  r.rewardFloor=floor;
-  r.qualified=r.rd>0&&r.rd>=floor;
-  if(r.qualified)r.tierLbl=r.pen?'貫通＋達標':'傷害達標';
+ // Keep the five strongest distinct lineups for each reward quality.
+ // A sixth one cannot enter the top five at any HP threshold.
+ const groups=new Map(),keep=[];
+ for(const r of results.sort((a,b)=>b.rd-a.rd||b.sc-a.sc)){
+  if(!(r.rd>0))continue;
+  const bonus=rewardList(r),k=[bonus.lines.length,bonus.boost.length,bonus.tier].join('/');
+  if(!groups.has(k))groups.set(k,new Set());
+  const seen=groups.get(k),party=r.T.map(c=>c.id).sort().join(',');
+  if(seen.size===5||seen.has(party))continue;
+  seen.add(party);keep.push({...r,rewards:bonus,party});
  }
- results.sort((a,b)=>Number(b.qualified)-Number(a.qualified)||
-  (a.qualified?rewardQuality(a.rewards,b.rewards):0)||b.rd-a.rd||b.sc-a.sc);
+ return keep;
+}
+function rewardResults(pool,banners,hp){
+ const floor=hp||pool[0].rd*.7;
+ const seen=new Set(),teams=[],limits=[];
+ let ceiling=0;
+ const sorted=pool.slice().sort((a,b)=>{
+  const qa=a.rd>=floor,qb=b.rd>=floor;
+  return Number(qb)-Number(qa)||(qa?rewardQuality(a.rewards,b.rewards):0)||b.rd-a.rd||b.sc-a.sc;
+ });
+ const byCount=new Map();
+ for(const r of pool){
+  const count=r.rewards.lines.length;
+  if(!byCount.has(count))byCount.set(count,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(r.rd)));
+ }
+ for(const [count,max] of [...byCount].sort((a,b)=>b[0]-a[0])){
+  if(max<=ceiling)continue;
+  limits.push({count,max});ceiling=max;
+ }
+ for(const base of sorted){
+  if(seen.has(base.party))continue;
+  const qualified=base.rd>=floor;
+  if(teams[0]?.qualified&&!qualified)break;
+  const r={...base,O:{...base.O,sfHP:hp},rewardFloor:floor,qualified,hpMet:hp?qualified:null};
+  r.timing=sfTiming(r);
+  if(qualified)r.tierLbl=r.pen?'貫通＋達標':'傷害達標';
+  teams.push(r);seen.add(base.party);
+  if(teams.length===5)break;
+ }
+ return {teams,banners,limits,emptyReason:'',rewardPool:pool};
+}
+function rewardLimits(res){
+ if(!res.limits?.length)return '';
+ const r=res.teams[0],selected=r.qualified?r.rewards.lines.length:-1;
+ const rows=res.limits.map(({count,max})=>{
+  const active=selected===count;
+  const value=max.toLocaleString('en-US');
+  return '<tr><td>'+count+' 項'+(active?' · 目前':'')+'</td><td style="text-align:right;overflow-wrap:anywhere">'+value+'</td><td style="text-align:right"><button class="ch" data-farm-hp="'+max+'" aria-label="目標 HP 設為 '+value+'">套用</button></td></tr>';
+ }).join('');
+ return '<details class="box" data-farm-limits><summary>報酬與傷害對照 · '+res.limits.length+' 種選擇</summary><table style="width:100%;font-variant-numeric:tabular-nums"><thead><tr><th>報酬來源</th><th>最高估傷</th><th>目標 HP</th></tr></thead><tbody>'+rows+'</tbody></table><small>套用會將目標 HP 設為該列估傷的整數值。估傷未扣除額外減傷與護盾，實際刷關請預留餘量。</small></details>';
 }
 function rewardInfo(r){
  if(!rewardMode(r.O))return '';
@@ -2961,27 +3015,39 @@ function sfBuild(){
 // Keep a bounded, in-memory record only. The roster, form, levels and ATK
 // inputs are part of the key. Never store cancelled or partial searches.
 const searchMemo=new Map();
-function searchKey(){
+function searchKey(reuseHP=false){
  const {O,res,run,msg,rt,growth,...settings}=AQ;
+ // Zero HP can restrict openers to area attacks. Never mix that search with single-target searches.
+ if(reuseHP&&settings.m===2&&rewardMode(settings)&&settings.sfHP>0)settings.sfHP='positive';
  return JSON.stringify([settings,OD,LVD,atkProfile,Battle.config().mpReady],(_,x)=>x instanceof Set?[...x]:x);
 }
 function rememberSearch(key,res,keep){
- if(key!==searchKey())return;
+ if(key!==searchKey(!!res?.rewardPool))return;
  if(searchMemo.size>=4)searchMemo.delete(searchMemo.keys().next().value);
  searchMemo.set(key,{res,keep});
 }
 async function runFarm(){
  const task=AQ.O={stop:0};
- AQ.run=1;AQ.res=null;AQ.msg='正在比較速刷候選';aRe();
+ AQ.run=1;
  try{
-  const key=searchKey(),cached=searchMemo.get(key);
-  if(cached){AQ.res=cached.res;AQ.msg='相同條件 · 已取回速刷結果';return}
+  const key=searchKey(true),cached=searchMemo.get(key)||searchMemo.get(searchKey());
+  if(cached){
+   const old=cached.res;
+   if(old.rewardPool&&old.teams[0].O.sfHP!==AQ.sfHP){
+    AQ.res=rewardResults(old.rewardPool,old.banners,AQ.sfHP);
+    AQ.msg='已依目標 HP 重新排序';
+   }else{AQ.res=old;AQ.msg='相同條件 · 已取回速刷結果'}
+   return;
+  }
+  AQ.res=null;AQ.msg='正在比較速刷候選';aRe();
   const work=farmSteps();let start=performance.now();
   for(;;){
    if(task.stop){AQ.msg='已停止';return}
    const step=work.next();
    if(step.done){
-    const R=AQ.res=step.value;rememberSearch(key,R);
+    const R=AQ.res=step.value;
+    if(R.rewardPool||!rewardMode(AQ)||!AQ.sfHP)rememberSearch(key,R);
+    else if(key===searchKey(true))rememberSearch(searchKey(),R);
     AQ.msg=R.teams.length?'排出 '+R.teams.length+' 支速刷隊（依遊戲站位由左至右）':'目前條件配不出速刷隊';return;
    }
    if(performance.now()-start>16){
@@ -3289,7 +3355,8 @@ function* farmSteps(extraUnit){
   }
   for(const r of results.slice(start)){sfMeasure(r);yield results.length}
   sfRankTeams(results,true);
-  yield* rewardSearch(results,O);
+  const pool=yield* rewardSearch(results,O);
+  if(pool?.length)return rewardResults(pool,banners,O.sfHP);
  }
  const out=[],perM={},shown=new Set();
  for(const r of results){
@@ -3594,14 +3661,14 @@ function sfResultHtml(res){
   const scope=O.boss?'對'+AT[O.boss]:(O.sfHP||rewardMode(O))?'五屬最低':'五屬平均';
   const action=O.sfMode?'轉珠快攻':t.phase?'含操作開始技':first.hpMet?'不必碰盤面':'純先制';
   const why=!first.rd?'可計傷害不足，請先核對技能資料':first.hpMet===false?'目前沒有估傷達標的隊伍':first.hpMet?'首波估傷達標':'首波估傷';
-  const basis=first.hpMet&&!t.phase&&!rewardMode(O)?t.open:first.rd;
+  const basis=first.hpMet&&!t.phase?t.open:first.rd;
   const detail=O.sfHP&&first.rd?(' ／ 目標 '+sfFmt(O.sfHP)+(first.hpMet?' · 高出 '+Math.floor((basis/O.sfHP-1)*100)+'%':' · 尚差 '+sfFmt(O.sfHP-basis))):'';
   const hits=t.actions!=null&&t.actions>0?' · 約 '+t.actions+' 次出手':'';
   const help=rewardMode(O)?(first.qualified?'先過傷害門檻，再比較候選隊的額外報酬來源數。同數量優先機率加成、能力等級、傷害。':'沒有達標隊伍，優先顯示傷害最高的組合。')+(!O.sfHP&&first.rewardFloor?' 未填 HP，暫以本次最高估傷的 70%（'+sfFmt(first.rewardFloor)+'）為門檻。':'')+' 來源數不等於必掉件數，實際機率與疊加上限未確認。':O.sfPref===3&&!O.sfMode?(O.sfHP?'達標時優先免操作，再比較預計發動的技能與普攻次數。次數不代表實測秒數。':'填入首波目標 HP 後，會優先選出不碰盤面就能達標的隊伍。'):'';
   summary='<div class="box"><b>'+why+' · '+scope+' '+sfFmt(basis)+detail+'</b>'+(first.rewards?'<p><b>額外報酬 '+first.rewards.lines.length+' 項來源'+(first.rewards.boost.length?' ＋ 觸發率提升':'')+'</b></p>':'')+'<p>'+action+hits+'</p><p>'+first.T.map(c=>esc(N(c.id))).join(' → ')+'</p>'+(help?'<small>'+help+'</small>':'')+'</div>';
  }
  const retry=(!first||first.hpMet===false||!first.rd)&&AQ.sfMode!==1?'<button type="button" data-farm-retry>保留限制，改試 1 回合快攻</button>':'';
- return (first?.O.sfPref===2&&first.O.sfStage===1?'<div class="sf-warn">大戰不計幸運與略奪，已改以傷害排序。</div>':'')+summary+retry+body+bans+'<details><summary>貫通與站位說明</summary>'+fixed+'</details>';
+ return (first?.O.sfPref===2&&first.O.sfStage===1?'<div class="sf-warn">大戰不計幸運與略奪，已改以傷害排序。</div>':'')+summary+rewardLimits(res)+retry+body+bans+'<details><summary>貫通與站位說明</summary>'+fixed+'</details>';
 }
 const aName=i=>N(i);
 // X 過關隊裡四隻同種族的，只列目前選到的種族
@@ -4370,7 +4437,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=reward0101"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=reward-limits01"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
 <script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
 <script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>

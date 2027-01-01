@@ -37,6 +37,31 @@ assert t.evaluate("""()=>{
 }""")
 assert '不裝武器估傷' in t.locator('#ar').inner_text()
 assert t.evaluate('document.documentElement.scrollWidth')<=390
+# Changing only a positive target must preserve all loadout constraints.
+t.locator('[data-farm-limits] summary').click()
+print(t.locator('[data-farm-limits]').inner_text())
+assert t.evaluate("document.documentElement.scrollWidth<=390")
+t.evaluate("window.prevPool=AQ.res.rewardPool")
+t.locator('[data-farm-hp]').first.click()
+t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
+assert t.evaluate("""()=>{
+ const r=AQ.res.teams[0];
+ return AQ.res.rewardPool===prevPool && AQ.sfHP===AQ.res.limits[0].max &&
+   r.rewards.lines.length===AQ.res.limits[0].count&&r.rd>=AQ.sfHP&&r.O.sfHP===AQ.sfHP;
+}""")
+print(t.evaluate("""async()=>{
+ const start=performance.now(); AQ.sfHP=300000;await aRun();
+ return [performance.now()-start,AQ.msg,AQ.res.teams[0].rewards.lines.length];
+}"""))
+assert t.evaluate("AQ.res.rewardPool===prevPool&&AQ.res.teams[0].rewards.lines.length>=6")
+assert t.evaluate("""async()=>{
+ const key=searchKey(true);
+ AQ.sfHP=0;const separate=searchKey(true)!==key;
+ AQ.sfHP=1000000;await aRun();
+ AQ.out.push(AQ.res.teams[0].M.id);
+ const changed=searchKey(true)!==key;AQ.out.pop();
+ return separate&&changed&&AQ.res.teams[0].O.sfHP===1000000&&AQ.res.teams[0].rd>=1000000;
+}""")
 t.evaluate("Object.assign(AQ,{sfPref:3});aRun()")
 t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
 assert t.evaluate("AQ.res.teams[0].timing.open>=AQ.sfHP")
