@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T11:06:34+08:00",
+  "updatedAt": "2027-01-02T02:27:40+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,48 +11,48 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2027-01-01T11:06:34+08:00"
+      "lastSuccessAt": "2027-01-02T02:27:40+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 49,
+      "verifiedCount": 300,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 2,
+      "pages": 28,
       "interrupted": false,
-      "checkedAt": "2027-01-01T18:59:12+08:00",
-      "lastSweepAt": "2027-01-01T11:06:34+08:00",
-      "newestAt": "2027-01-01T16:00:02+08:00",
+      "checkedAt": "2027-01-02T02:27:40+08:00",
+      "lastSweepAt": "2027-01-02T02:27:40+08:00",
+      "newestAt": "2027-01-02T00:04:03+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 297,
+      "count": 300,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 2,
-          "scanned": 49,
-          "unique": 49,
-          "deep": false,
-          "end": false,
+          "pages": 28,
+          "scanned": 309,
+          "unique": 309,
+          "deep": true,
+          "end": true,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 3,
+            "200": 4,
             "404": 1
           },
           "items": 3
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-01T18:59:12+08:00"
+      "lastSuccessAt": "2027-01-02T02:27:40+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -67,14 +67,14 @@
           "items": 6
         },
         {
-          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
-          "status": 200,
-          "items": 6
-        },
-        {
           "endpoint": "https://note.com/elest_altema/rss",
           "status": 200,
           "items": 25
+        },
+        {
+          "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
+          "status": 200,
+          "items": 6
         },
         {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=3",
@@ -146,48 +146,48 @@
           "date": "2026-12-31T17:38:39+08:00",
           "title": "【エレスト】天泣ヴェルダンディの評価と使い道",
           "url": "https://note.com/elest_altema/n/nbadd7ab53127",
-          "summary": "エレストの天泣ヴェルダンディの評価と使い道を記載。天泣ヴェルダンディのアビリティや入手方法を紹介しています。エレメンタルストーリーで天泣ヴェルダンディ育成の参考にしてください。 天泣ヴェルダンディの評価天泣ヴェルダンディの使い道天候依存型の高火力アタッカー 天泣ヴェルダンディは、…",
-          "image": "https://assets.st-note.com/production/uploads/images/359198608/rectangle_large_type_2_5d8db1b7b7634c901f070cf6a3e0e0ea.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストの天泣ヴェルダンディの評価と使い道を記載。天泣ヴェルダンディのアビリティや入手方法を紹介しています。エレメンタルストーリーで天泣ヴェルダンディ育成の参考にしてください。天泣ヴェルダンディの評価",
+          "image": "https://assets.st-note.com/production/uploads/images/359198608/rectangle_large_type_2_5d8db1b7b7634c901f070cf6a3e0e0ea.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T20:05:09+08:00",
           "title": "【エレスト】天を占う運命の女神｜イベント情報まとめ",
           "url": "https://note.com/elest_altema/n/n320ddf9acb8f",
-          "summary": "エレストの天を占う運命の女神イベント情報を掲載。新キャラ情報やイベントの進め方をまとめているので、イベントを攻略する参考にしてください。 通行手形の効率的な集め方通行手形の効率的な集め方は、イベントグランバトルを周回しましょう。集中して周回できない時は、イベントステージをオート周…",
-          "image": "https://assets.st-note.com/production/uploads/images/357327109/rectangle_large_type_2_5c7d7ceee965ddad8e7552cefea5ed03.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストの天を占う運命の女神イベント情報を掲載。新キャラ情報やイベントの進め方をまとめているので、イベントを攻略する参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/357327109/rectangle_large_type_2_5c7d7ceee965ddad8e7552cefea5ed03.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T18:07:43+08:00",
           "title": "真究極アラジンの評価と使い道",
           "url": "https://note.com/elest_altema/n/n5bbdbd76c0f5",
-          "summary": "エレストの真究極アラジンの評価を記載。真究極アラジンのアビリティや入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで真究極アラジン育成の参考にしてください。 真究極アラジンの評価真究極アラジンの使い道EXグランバトルのアタッカー 真究極アラジンは、星5キャラの中で…",
-          "image": "https://assets.st-note.com/production/uploads/images/357242217/rectangle_large_type_2_98bb59576a91cb1089518717434efa95.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストの真究極アラジンの評価を記載。真究極アラジンのアビリティや入手方法、究極融合の条件を紹介しています。エレメンタルストーリーで真究極アラジン育成の参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/357242217/rectangle_large_type_2_98bb59576a91cb1089518717434efa95.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T15:46:12+08:00",
           "title": "エレスト生放送Vol.161まとめ",
           "url": "https://note.com/elest_altema/n/n229565c9e0e2",
-          "summary": "エレスト(エレメンタルストーリー)の公式生放送Vol.161(2026/12/28(月))の最新情報をご紹介。次回登場予定の新キャラや究極融合が解禁されるキャラの情報、最新イベント情報などをまとめています。エレメンタルストーリーで最新情報を確認するための参考にして下さい。 生放送…",
-          "image": "https://assets.st-note.com/production/uploads/images/357187624/rectangle_large_type_2_f5781fee43736d9e99e7114e8139d14f.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレスト(エレメンタルストーリー)の公式生放送Vol.161(2026/12/28(月))の最新情報をご紹介。次回登場予定の新キャラや究極融合が解禁されるキャラの情報、最新イベント情報などをまとめています。エレメンタルストーリーで最新情報を確認するための参考にして下さい。",
+          "image": "https://assets.st-note.com/production/uploads/images/357187624/rectangle_large_type_2_f5781fee43736d9e99e7114e8139d14f.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T15:09:38+08:00",
           "title": "【エレスト】コリンナの評価と使い道",
           "url": "https://note.com/elest_altema/n/n65a000bf90b4",
-          "summary": "エレストのコリンナの評価と使い道を記載。コリンナのアビリティや入手方法を紹介しています。エレメンタルストーリーでコリンナ育成の参考にしてください。 コリンナの評価コリンナの使い道サイレントコアを配置する妨害役 コリンナは、スキル1を発動するとサイレントコアを最大2個配置できる、ス…",
-          "image": "https://assets.st-note.com/production/uploads/images/357148365/rectangle_large_type_2_cc6ec2f38d5daa1e3ba2ebc5f7af434d.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレストのコリンナの評価と使い道を記載。コリンナのアビリティや入手方法を紹介しています。エレメンタルストーリーでコリンナ育成の参考にしてください。",
+          "image": "https://assets.st-note.com/production/uploads/images/357148365/rectangle_large_type_2_cc6ec2f38d5daa1e3ba2ebc5f7af434d.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-28T12:22:34+08:00",
           "title": "【エレスト】ガチャはどれを引くべきか",
           "url": "https://note.com/elest_altema/n/nea619babb462",
-          "summary": "エレスト(エレメンタルストーリー)のガチャはどれを引くべきかをご紹介。ガチャのおすすめ度や当たりキャラ、ガチャのおすすめ理由を掲載しています。 ■ 開催中のガチャおすすめ度■ 今引くべきか？● 忘れずに引き放題ガチャを回す優先 正月の3日間は、忘れずに引き放題ガチャを回しましょう…",
-          "image": "https://assets.st-note.com/production/uploads/images/353741536/rectangle_large_type_2_a1aa325ff18a2a5c1c800224439f532f.jpeg?fit=bounds&quality=85&width=1280"
+          "summary": "エレスト(エレメンタルストーリー)のガチャはどれを引くべきかをご紹介。ガチャのおすすめ度や当たりキャラ、ガチャのおすすめ理由を掲載しています。",
+          "image": "https://assets.st-note.com/production/uploads/images/353741536/rectangle_large_type_2_a1aa325ff18a2a5c1c800224439f532f.jpeg?width=800"
         },
         {
           "source": "note-elest-altema",
@@ -318,7 +318,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?fit=bounds&quality=85&width=1280"
         }
       ],
-      "lastSuccessAt": "2027-01-01T11:06:34+08:00"
+      "lastSuccessAt": "2027-01-02T02:27:40+08:00"
     },
     "altema": {
       "ok": false,
@@ -360,6 +360,27 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139029896609538370",
+      "title": "リポストキャペーン、8回目も達成！ ＼次は9回目／ 対象は、今読んでいるこのポストだよー！ Ⅲ・Ⅳ・Ⅴ・Ⅵ全部手に入れちゃおう 100リポスト達",
+      "date": "2027-01-02T00:04:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138953391166693651",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・ノルンの三女神編」に登場した、 「★6 翠嵐ウルド」を紹介するよ！ 味方の会心ダメージを大きく盛",
+      "date": "2027-01-01T19:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138925622806376690",
+      "title": "リポストキャペーン、6回目も達成！ ＼次は7回目／ 対象は、今読んでいるこのポストだよー！ 攻略編成投稿もぜひ試してね！ 100リポスト達成で💎",
+      "date": "2027-01-01T17:09:42+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138908090095276146",
