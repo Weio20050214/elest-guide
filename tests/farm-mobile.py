@@ -25,9 +25,21 @@ t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
 print(t.locator('#ar').inner_text()[:200])
 assert t.evaluate("""()=>{
  const r=AQ.res.teams[0];
- return AQ.sfPref===3&&r.hpMet&&r.timing.open>=AQ.sfHP&&r.rd===Math.min(...sfDmg(r).cells.map(x=>x.total))&&AQ.res.teams.every(x=>x.rd>0)
+ return AQ.sfPref===2&&r.hpMet&&r.rewards.lines.length>=3&&r.rd===Math.min(...sfDmg(r).cells.map(x=>x.total))&&AQ.res.teams.every(x=>x.rd>0)
 }""")
+assert t.evaluate("""()=>{
+ const check=(ids,stage,sfStage=0)=>rewardList({T:ids.map(id=>({id})),ws:[[['656',stage]]],O:{sfStage},as:[]});
+ return check(['2755'],1).lines.length===0 && check(['2755'],1).boost.length===0 &&
+  check(['2755','1119'],1).boost.length===1 && check(['2755','1119'],1).lines.length===1 &&
+  check(['4317'],3).lines.length===2 && check(['4317'],3).boost.length===1 &&
+  check(['4317'],3,1).lines.length===0 &&
+  AQ.res.teams.every(r=>r.rd>=AQ.sfHP && r.rewards.lines.length<=AQ.res.teams[0].rewards.lines.length);
+}""")
+assert '不裝武器估傷' in t.locator('#ar').inner_text()
 assert t.evaluate('document.documentElement.scrollWidth')<=390
+t.evaluate("Object.assign(AQ,{sfPref:3});aRun()")
+t.wait_for_function('!AQ.run && AQ.res?.teams?.length>0')
+assert t.evaluate("AQ.res.teams[0].timing.open>=AQ.sfHP")
 t.evaluate("Object.assign(AQ,{a:2,boss:1,sfMode:2,sfHP:0});aRun()")
 t.wait_for_function('!AQ.run')
 t.locator('[data-farm-retry]').click()
