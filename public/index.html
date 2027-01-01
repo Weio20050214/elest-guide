@@ -396,7 +396,7 @@ body.night #news-feed-panel .nf-tabs button.on{background:var(--soft)}
 .healthRow small{color:var(--mut)}
 @media(max-width:480px){.healthRow{grid-template-columns:1fr 1fr}.healthRow small{grid-column:1/-1}}
 </style><link rel="stylesheet" href="/assets/dark-wiki.css?v=697464bb6065"></head><body class="rpg">
-<header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、技能、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
+<header><div class="top"><h1><button data-route="home" aria-label="エレスト 首頁">エレスト<span> 攻略</span></button></h1><div class="qwrap"><input id="q" type="search" placeholder="搜尋角色、技能／能力、武器、關卡" aria-label="搜尋" autocomplete="off"><button type="button" id="farmQuick" onclick="document.getElementById('gsd').classList.remove('on');setTab(14,'')">周回推薦</button><div id="gsd" class="gsd" role="listbox" aria-label="全域快速搜尋結果"></div></div><button type="button" class="sc-open-btn" data-open-scanner="scan">截圖辨識／批量標記</button><button type="button" class="sc-open-btn cc-open-btn" data-open-custom="new">自訂新卡</button></div><div class="meta"><span>資料同步：<b>2026-12-26</b>（含實機上修標記）</span><span id="hcnt"></span><div class="fb-bar" id="fb-bar"><span id="fb-user" class="fb-user" hidden></span><span id="fb-st" class="fb-pill off" role="status">未登入（本機暫存）</span><button id="fb-login" class="fb-btn" type="button">使用 Google 帳號登入同步</button><button id="fb-logout" class="fb-btn out" type="button" hidden>登出</button></div></div><nav id="nav"></nav></header>
 <main id="m"></main><footer class="ft">資料同步：2026-12-26（台北時間 UTC+8）｜含實機上修標記與Google 帳號雲端同步（Firebase Firestore）＋本機離線快取</footer>
 <button id="bk">← 上一頁</button>
 <div id="dw"><div id="dp" role="dialog" aria-modal="true" aria-label="詳細資料" tabindex="-1"><div class="dh"><button class="b" id="dbk">← 返回</button><span id="dc"></span><button id="dx">關閉</button></div><div id="db"></div></div></div>
@@ -707,20 +707,37 @@ function loadSkillPage(group){
  if(!skillPages.has(group))skillPages.set(group,fetch('/assets/skills-zh/20270101-'+group+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{skillPages.delete(group);throw e}));
  return skillPages.get(group);
 }
+const abilityPages=new Map();
+function loadAbilityPage(group){
+ if(!abilityPages.has(group)){
+  const parts=group===10||group===11?[group+'a',group+'b']:[String(group)];
+  abilityPages.set(group,Promise.all(parts.map(part=>fetch('/assets/abilities-zh/20270102-'+part+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>Object.fromEntries(Object.entries(d.forms).map(([id,[indices,soul]])=>[id,{rows:indices.map(i=>d.rows[i]),soul:d.souls[soul]}]))))).then(p=>Object.assign({},...p)).catch(e=>{abilityPages.delete(group);throw e}));
+ }
+ return abilityPages.get(group);
+}
+function abilityFallback(id){
+ const c=rosterById[id]||CM[id],existing=c?.sk?.find(row=>String(row[0])===String(id))?.[2]||[];
+ return existing.map(([n,z,j])=>['',n,z||j,j||z,'',z&&z!==j?'既有譯文':'待翻譯']);
+}
+function abilityKind(n){
+ return /^進化/.test(n)?'進化':/^ソウル/.test(n)?'SOUL':/^覚醒/.test(n)?'覺醒':/^アシスト/.test(n)?'輔助':/^リンク/.test(n)?'Link':/^EX/.test(n)?'EX':'能力';
+}
+function abilityUnlock(v){return (v||'').replaceAll('最初から','初始解放').replaceAll('覚醒で解放','覺醒解放').replaceAll('で解放',' 解放').replaceAll('で開放',' 解放')}
+function abilitySearchRows(rows){return rows.filter(r=>r[2]||r[3]).map(([id,n,z,j,u,status])=>({key:nz('Ability 能力 被動 '+abilityKind(n)+' '+n+' '+z+' '+j+' '+abilityUnlock(u)+' '+(/報酬.*(?:増える|増加)|追加報酬/.test(j)?'額外報酬 掉寶 報酬機率':'')+' '+(/マルチピース/.test(j)?'MP':'')+' '+(/ダメージ上限/.test(j)?'傷害上限':'')+' '+(/コンボ/.test(j)?'連擊':'')+' '+(/ダメージ.*(?:アップ|増加)/.test(j)?'增傷 傷害提升':'')+' '+(/回復/.test(j)?'回復 治療':'')+' '+(/敵出現時/.test(j)?'敵人出現時 開場':'')+' '+(/重複なし/.test(j)?'不可疊加':'')+' '+(/重複あり/.test(j)?'可疊加':'')),text:'能力 · '+n+' · '+(status==='待翻譯'?'日文原文：'+j:z)}))}
 const skillIndex=new Map(),indexedPages=new Set();
 let indexing=false,indexFailed=false,composingSearch=false;
 function skillHit(c,q){
  if(!q||!c?.i)return '';
  for(const id of c.i){
-  const rows=skillIndex.get(String(id==='c1'?'5996':id));
-  const hit=rows?.find(x=>x.key.includes(q));
+  const form=String(id==='c1'?'5996':id),rows=skillIndex.get(form);
+  const hit=rows?.find(x=>x.key.includes(q))||abilitySearchRows(abilityFallback(String(id))).find(x=>x.key.includes(q));
   if(hit)return N(id)+' · '+hit.text;
  }
  return '';
 }
 function skillStatus(raw){
  if(!raw||/^#?\d+$/.test(raw)||indexedPages.size===13)return '';
- return '<div class="sub" role="status">'+(indexFailed?'部分技能索引載入失敗 <button class="ch" data-skill-retry>重試</button>':'正在搜尋中文技能全文…')+'</div>';
+ return '<div class="sub" role="status">'+(indexFailed?'部分技能／能力索引載入失敗 <button class="ch" data-skill-retry>重試</button>':'正在搜尋中文技能與能力全文…')+'</div>';
 }
 async function ensureSkills(raw){
  if(indexFailed||indexing||!raw.trim()||/^#?\d+$/.test(raw.trim())||indexedPages.size===13)return;
@@ -730,9 +747,11 @@ async function ensureSkills(raw){
   while(todo.length){
    const group=todo.shift();
    try{
-    const payload=await loadSkillPage(group);
-    for(const [id,rows] of Object.entries(payload)){
+    const [payload,abilities]=await Promise.all([loadSkillPage(group),loadAbilityPage(group)]);
+    for(const id of new Set([...Object.keys(payload),...Object.keys(abilities)])){
+     const rows=payload[id]||[];
      const entries=rows.map(([slot,sid,name,z,j])=>({key:nz(name+'|'+z+'|'+j),text:'技 '+slot+' '+name+' · '+z}));
+     entries.push(...abilitySearchRows(abilities[id]?.rows||abilityFallback(id)));
      const traits=farmTraits[id]||[];
      for(const [key,n] of traits)entries.push({key:nz('額外報酬 掉寶 '+(key==='2400'?'報酬機率加成 ':'')+n),text:rewardUnlock(n)+' · '+(key==='2400'?'提高觸發機率':'額外報酬')});
      if(SF_OPEN[id]||CombatRules.m[id]?.open?.some(k=>audit.s[audit.f[id]?.[0][k]]?.[2]))entries.push({key:'開場攻擊先制攻擊敵人出現戰鬥開始',text:'開場攻擊 · 請核對解放條件'});
@@ -762,11 +781,33 @@ function wikiDescription(c){
   const existing=c.sk?.find(row=>String(row[0])===String(raw));
   const title='<h3>技能：'+esc(N(raw))+'</h3>';
   const lines=(rows,type)=>rows.map(([n,z,j],k)=>`<div class="sk"><dt><small>${type} ${k+1}</small>${esc(n)}</dt><dd>${esc(z)}<details><summary>日文原文</summary>${esc(j)}</details></dd></div>`).join('');
-  if(existing?.[1]?.length&&existing[1].every(x=>x[1]&&x[1]!==x[2]))return title+'<dl class="wiki-spec">'+lines(existing[1],'技能')+lines(existing[2]||[],'能力')+'</dl>';
-  if(!/^\d+$/.test(id))return '';
-  const abilities=existing?.[2]?.filter(x=>x[1]&&x[1]!==x[2])||[];
-  return title+`<elest-skills data-id="${id}" style="display:block">讀取技能中…</elest-skills>`+(abilities.length?'<dl class="wiki-spec">'+lines(abilities,'能力')+'</dl>':'');
+  const abilities=`<h4>Ability（被動能力）</h4><elest-abilities data-id="${esc(id)}" data-raw="${esc(raw)}" style="display:block">讀取能力中…</elest-abilities>`;
+  if(existing?.[1]?.length&&existing[1].every(x=>x[1]&&x[1]!==x[2]))return title+'<dl class="wiki-spec">'+lines(existing[1],'技能')+'</dl>'+abilities;
+  if(!/^\d+$/.test(id))return existing?.[2]?.length?title+abilities:'';
+  return title+`<elest-skills data-id="${id}" style="display:block">讀取技能中…</elest-skills>`+abilities;
  }).join('');
+}
+if(globalThis.customElements&&!customElements.get('elest-abilities')){
+ customElements.define('elest-abilities',class extends HTMLElement{
+  async connectedCallback(){
+   const id=this.dataset.id,raw=this.dataset.raw||id;
+   const source=/^\d+$/.test(id)?`<a target="_blank" rel="noopener" href="https://elementalstory.com/monster_${id}/">官方圖鑑 #${id}</a>`:'';
+   const renderRows=(data,failed=false)=>{
+    const rows=data?.rows||abilityFallback(raw);
+    const soul=data?.soul||[];
+    const rowHtml=rows.map(([aid,n,z,j,u,status])=>{
+     const link=/^\d+$/.test(aid)?` · <a target="_blank" rel="noopener" href="https://elementalstory.com/ability_${aid}/">官方能力</a>`:'';
+     const note=status==='機器參考譯文'?'機器參考譯文 · 請核對原文':status==='人工參考譯文'?'人工參考譯文 · 官方原文如下':status==='待翻譯'?'中文待補 · 顯示日文原文':status==='官方未列效果'?'官方未列效果':'';
+     return `<div class="sk"><dt><small>${esc(abilityKind(n))}${u?' · '+esc(abilityUnlock(u)):''}</small>${esc(n)}</dt><dd>${esc(z||j||'官方未提供效果')}${note?'<p class="sub">'+esc(note)+'</p>':''}<details><summary>日文原文</summary>${esc(j||'官方未提供效果')}${link}</details></dd></div>`;
+    }).join('');
+    const soulHtml=soul.length?`<details><summary>SOUL 解放階段（官方能力名稱）</summary><ul>${soul.map(([aid,n,u])=>`<li>${esc(abilityUnlock(u))} · <a target="_blank" rel="noopener" href="https://elementalstory.com/ability_${esc(aid)}/">${esc(n)}</a></li>`).join('')}</ul></details>`:'';
+    this.innerHTML=(rows.length?'<dl class="wiki-spec">'+rowHtml+'</dl>'+soulHtml:'<p class="sub">官方能力尚待收錄。</p>')+'<p class="sub">'+(source||'')+(failed?' · 補充資料載入失敗 <button type="button">重試</button>':'')+'</p>';
+    if(failed)this.querySelector('button').onclick=()=>this.connectedCallback();
+   };
+   if(!/^\d+$/.test(id)){renderRows(null);return}
+   try{const data=(await loadAbilityPage(Math.floor(Number(id)/500)))[id];renderRows(data)}catch{renderRows(null,true)}
+  }
+ });
 }
 if(globalThis.customElements&&!customElements.get('elest-skills')){
  customElements.define('elest-skills',class extends HTMLElement{
@@ -4681,7 +4722,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/mechanism-data.v1.js?v=1"></script><script defer src="/assets/mechanism.v1.js?v=1"></script><script defer src="/assets/advisor.v1.js?v=owned-snapshot-20270102"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/mechanism-data.v1.js?v=1"></script><script defer src="/assets/mechanism.v1.js?v=1"></script><script defer src="/assets/advisor.v1.js?v=ability-20270102"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
 <script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
 <script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>

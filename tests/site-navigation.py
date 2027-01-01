@@ -51,7 +51,7 @@ assert t.evaluate("""async()=>{
  }))
 }""")
 t.wait_for_function("indexedPages.size===13")
-assert t.evaluate("""()=>skillIndex.size===3209 && DB.CH.every(c=>c.i.every(i=>skillIndex.has(i==='c1'?'5996':String(i))))""")
+assert t.evaluate("""()=>skillIndex.size>=3209 && DB.CH.every(c=>c.i.every(i=>skillIndex.has(i==='c1'?'5996':String(i))))""")
 for query in ['額外報酬','開場攻擊','貫通','戰鬥開始','水天候等級']:
  t.evaluate("setTab(0,'')")
  t.locator('#q').fill(query)
