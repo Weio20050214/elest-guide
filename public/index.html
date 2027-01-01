@@ -2410,6 +2410,14 @@ const sourcedBoost={
  5754:[0,4835,4,0,0],5700:[1,4785,16,0,0]
 };
 const audit=globalThis.EL_AUDIT||{f:{},s:{},stats:{}};
+// Official skill links from skills-zh/20270101. Never infer missing coefficients.
+if(audit.stats.slots)for(const [id,rows] of Object.entries({"5996": [[19757, "カースド・スマイル"], [19760, "デビルズ・スマイル"], [19763, "ヘルズ・スマイル"]], "5998": [[19638, "プラネタリー・ヴェール"], [19641, "軌道加速【I】"], [19644, "軌道加速【II】"]], "5999": [[19811, "遡りの風詠み"], [19816, "巻き戻る刻"], [19817, "翠嵐天輪"]], "6000": [[19818, "晴天の涙雨"], [19822, "滴天の鼓舞"], [19825, "驟雨の弓"]], "6001": [[19790, "夜明けの神託"], [19795, "曙光の誓槍"], [19808, "定命焼尽"]], "6004": [[19855, "大盛りサービス!"], [19858, "厄切り・年越しそば"], [19861, "厄災断絶・年越しそば"]], "6008": [[19826, "祝いの一吹き"], [19829, "新緑の祝唄"], [19842, "新春祝いのギャラルホルン"]]})){
+ if(audit.f[id]||!CM[id])continue;
+ for(const [sid,name] of rows)audit.s[sid]??=[name,0,null];
+ audit.f[id]=[rows.map(x=>x[0]),rows.map(()=>0),0,[]];
+ audit.stats.slots+=rows.length;
+}
+
 for(const [id,u] of Object.entries(DB.AU)){
  const entry=audit.f[id];
  u.t.forEach((t,k)=>{
@@ -2443,6 +2451,7 @@ if(DB.AU[3328]?.t[2]?.[0]===6){
 const auditLabels='MP 連擊 操作開始 操作結束 開場或敵出現 回合結束 競技場 貫通 上限 連擊攻擊 追加發動 強化 受傷量 會心 回復 氣絕 天候 消珠 固定傷害 再連擊 機率 下回合 EX追擊 HP條件'.split(' ');
 const auditTags=bits=>auditLabels.filter((s,k)=>bits&(1<<k)).join('、');
 function auditDetails(id,expanded=false){
+ if(id==='c1')id='5996';
  const entry=audit.f[id],u=DB.AU[id];
  if(!entry)return '<p class="sub">此型態缺官方對照，基礎倍率待查。</p>';
  const [slots,rates,flags,blocked]=entry;
@@ -2450,7 +2459,7 @@ function auditDetails(id,expanded=false){
  const rows=slots.map((sid,k)=>{
   if(!sid)return '';
   const [name,tags,direct]=audit.s[sid],r=rates[k],atk=u?.t[k];
-  let txt=r===-1?'資料不一致，倍率暫停計分':direct||atk?'基礎倍率待查':'未辨識到一般攻擊倍率';
+  let txt=r===-1?'資料不一致，倍率暫停計分':direct==null||direct||atk?'基礎倍率待查':'未辨識到一般攻擊倍率';
   if(Array.isArray(r)){
    const [val,hits,ref]=r;
    txt=val===0?'固定或條件公式':'基礎 ×'+val+(hits>1?'，'+hits+' 段':'');
@@ -4073,7 +4082,7 @@ const BIM={'ジュデッカ':3783,'コキュートス':4348,'トロメア':4240,
 const G7=[['火蜃の災厄 ジュデッカ・アッシュ',1,'10 兆',['魔術師カリバーン','真究極アフロディーテ','ウィス','エルファリア']],['氷蜃の災厄 コキュートス',2,'10 兆',['ディオネ','邪眼のサリエル','コレット&キキ(ハロウィンver.)','凶星のベツレヘム']],['風蜃の災厄 トロメア',3,'10 兆',['聖女レアー','真紅のエリス','金髪碧眼 フレンダ=セイヴェルン','狂戦士ナラカ']],['光蜃の災厄 アンテノール',4,'部落格沒寫',[]],['闇蜃の災厄 カイーナ',5,'10 兆',['リアーナ','バレンタイングラニュエール','月の女神セレーネ','リアーナ&キキ(ハロウィンver.)']],['虚空の戦神 バレッタ',9,'8 兆',['聖女レアー','真紅のエリス','アニバーサリーロザリンド','狂戦士ナラカ']],['次元の悪魔 デモンズゲート',3,'50 兆',['聖女レアー','真紅のエリス','金髪碧眼 フレンダ=セイヴェルン','狂戦士ナラカ']]];
 const nmI=n=>{const f=x=>nz(x).replace(/[=＝・ ]/g,'');return Object.keys(DB.NM).find(i=>f(DB.NM[i])==f(n))};
 function starHtml(){const u='https://ameblo.jp/12alex345/entry-',X=(t,i)=>`<a href="${u+i}.html" target="_blank" rel="noopener">${t}</a>`,I=L=>L.map(i=>`<div>${mi(i)}<br>${cl(i)}<div class="sub">${hvT(i)}</div></div>`).join('');
-return `<details class="c"><summary style="display:block"><b>大陸關卡 600 顆星：你有誰能解特殊任務</b><div class="sub">200 關、每關 3 顆，只算單人。星星會算進玩家グレード任務。</div></summary><div class="bd"><p>點關卡畫面的星星可以看條件。敵人不一定會放異常珠，自己做比較快（${X('ネジムの主','12972526783')}）。</p>
+return `${guideHeaders.starHtml}<div class="bd"><p>點關卡畫面的星星可以看條件。敵人不一定會放異常珠，自己做比較快（${X('ネジムの主','12972526783')}）。</p>
 <h3>消毒珠</h3><div class="mem">${I(['3256','4825','3062','3096'])}</div><h3>消麻痺珠</h3><div class="mem">${I(['1835','3216'])}</div><h3>消混亂珠</h3><div class="mem">${I(['4346','5920'])}</div><h3>打破核心</h3><div class="mem">${I(['5522'])}</div><p class="sub">上面是照技能原文找你有的角色。做凍結珠的你還沒有。最後那隻是當輔助用，讓核心更容易破。<b>自己放的核心不算數</b>，要等敵人放（${X('同作者','12965329732')}）。</p>
 <h3>核心任務很難等的關</h3><div class="tw"><table><tr><th>關卡</th><th style="white-space:nowrap">要破</th><th>怎麼做</th></tr>
 <tr><td style="white-space:nowrap">水凍 28</td><td style="white-space:nowrap">4 個</td><td>BOSS 那面先不攻擊，左邊小怪會放 2 個。只殺兩隻小怪，留 BOSS 等牠放。</td></tr>
@@ -4083,7 +4092,7 @@ return `<details class="c"><summary style="display:block"><b>大陸關卡 600 �
 <tr><td style="white-space:nowrap">森林 36</td><td style="white-space:nowrap">4 個</td><td>第 1、2 面的グッキィ 各放 1 個，BOSS 過幾回合放 2 個。全場只有 4 個，不能漏。</td></tr>
 <tr><td style="white-space:nowrap">光明 11</td><td style="white-space:nowrap">2 個</td><td>路上的イエローグール 會放。作者推測要先打掉牠一些血。</td></tr></table></div>
 <p class="sub">這些關卡不要開オート，會先把敵人打死。步驟整理自${X('大陸クエスト攻略','12972526783')}。</p><p><b>★6 試煉找不到？</b>玩家等級超過 200 會多出約 20 個。用「未クリア」篩不出來，要按左下的「未所持」（${X('目錄頁備註','12964893284')}）。</p></div></details>`}
-function g7Html(){const u='https://ameblo.jp/12alex345/entry-12985311185.html';return `<details class="c"><summary style="display:block"><b>★7 グランバトル：怎麼開、血量多少、誰打過</b><div class="sub">先過蜃気楼の塔，才能挑戰</div></summary><div class="bd"><ul><li><b>天誅の厄災編</b>：過了同屬性的蜃気楼の塔第 5 層才開放。</li><li><b>次元開扉の悪魔編</b>：過了同屬性的第 6 層才開放。</li><li>打到的虹色オーブ，5 個換 1 個「レジェンドエレメンタルキューブ」，用來抽角色的グレード能力。角色要先升到 PLATINUM Ⅲ 才用得到，所以這是後期目標。</li></ul>${G7.map(([n,a,h,t])=>`<div class="box">${bLn(n,`<b>${at(a)} ${n}</b><div class="sub">總血量 ${h}</div>`)}${t.length?`<div class="mem">${t.map(x=>{const i=nmI(x);return `<div>${i?mi(i)+'<br>'+cl(i):esc(x)}<div class="sub">${i&&GOT(i)?'★ 你有':'缺'}</div></div>`}).join('')}</div>`:'<div class="sub">部落格沒有完整隊伍。</div>'}</div>`).join('')}<p class="sub">隊伍是同一位玩家 2026 年 11 月實際過關用的，不代表唯一解。<a href="${u}" target="_blank" rel="noopener">來源</a></p></div></details>`}
+function g7Html(){const u='https://ameblo.jp/12alex345/entry-12985311185.html';return `${guideHeaders.g7Html}<div class="bd"><ul><li><b>天誅の厄災編</b>：過了同屬性的蜃気楼の塔第 5 層才開放。</li><li><b>次元開扉の悪魔編</b>：過了同屬性的第 6 層才開放。</li><li>打到的虹色オーブ，5 個換 1 個「レジェンドエレメンタルキューブ」，用來抽角色的グレード能力。角色要先升到 PLATINUM Ⅲ 才用得到，所以這是後期目標。</li></ul>${G7.map(([n,a,h,t])=>`<div class="box">${bLn(n,`<b>${at(a)} ${n}</b><div class="sub">總血量 ${h}</div>`)}${t.length?`<div class="mem">${t.map(x=>{const i=nmI(x);return `<div>${i?mi(i)+'<br>'+cl(i):esc(x)}<div class="sub">${i&&GOT(i)?'★ 你有':'缺'}</div></div>`}).join('')}</div>`:'<div class="sub">部落格沒有完整隊伍。</div>'}</div>`).join('')}<p class="sub">隊伍是同一位玩家 2026 年 11 月實際過關用的，不代表唯一解。<a href="${u}" target="_blank" rel="noopener">來源</a></p></div></details>`}
 const TW=[['第 1 組','1、6、11、16、21、26、31、36、41、46 層',[1,5],[2],'火（41 層）、闇（31 層）、スピリット（16、36 層）','束縛、毒、麻痺、沉默核心，26 層有次數護盾。',0],['第 2 組','2、7、12、17、22、27、32、37、42、47 層',[2,4],[3,5,4,1],'水（42、47 層）、光（27 層）、ドラゴン（17 層）、ゴッド和デビル（27 層）、ビースト（37 層）','22 層每次只受 1 點傷害，要帶多段攻擊或固定傷害的角色；37 層有束縛、連擊護盾、毒。42 層有沉默核心和毒天候。',47],['第 3 組','3、8、13、18、23、28、33、38、43、48 層',[5],[1,5,4,6],'闇（43 層）、ビースト（18、38 層）、ゴッド（23、33 層）、デビル（28、38 層）、ヒューマン（38 層）','毒、麻痺、沉默核心、クラックロック。',0],['第 4 組','4、9、14、19、24、29、34、39、44、49 層',[4],[5,4,6],'光（44 層）、ゴッド（19 層）、デビル（34、39 層）、ヒューマン（29 層）','束縛、連擊護盾、麻痺，44 層有沉默核心。49 層會對闇以外的屬性造成大傷害。',24]];
 // 試練の塔 逐層：[層,屬性,能帶幾張能力卡(null=不限),內容]
 const TFL=[[1,3,0,"攻擊 -20%。屏障核心"],[2,3,null,"攻擊、HP -20%。屏障核心"],[3,3,0,"攻擊 -20%。攻擊核心、回復核心、屏障核心，毒珠、麻痺珠"],[4,3,null,"攻擊、HP -20%。混亂珠、連擊護盾、束縛"],[5,3,0,"回復核心"],[6,1,0,"HP -30%。攻擊核心"],[7,1,null,"回血、攻擊 -30%。クラックロック"],[8,1,0,"HP -30%。沉默核心"],[9,1,null,"回血、攻擊 -30%。變換核心"],[10,1,null,"回血 -40%。麻痺珠、屏障核心、反擊架式"],[11,2,0,"回血 -20%。回復核心"],[12,2,null,"回血 -30%、攻擊 -40%。回復核心、麻痺珠"],[13,2,null,"回血、HP -40%。攻擊核心"],[14,2,null,"回血、攻擊 -40%。變換床"],[15,2,null,"女性能力 -80%。攻擊核心"],[16,5,null,"スピリット 能力 -80%，攻擊 -35%。攻擊核心"],[17,5,null,"ドラゴン 能力 -80%，HP -40%。混亂珠、毒珠"],[18,5,null,"ビースト 能力 -80% 又受大傷害，回血 -50%。クラックロック"],[19,5,null,"ゴッド 能力 -80%，攻擊 -40%。屏障核心"],[20,5,null,"HP -40%。回復核心、反擊架式"],[21,4,0,"回血 -40%。麻痺珠"],[22,4,1,"攻擊 -30%。混亂珠。每下只受 1 點傷害但血很少，要多段攻擊"],[23,4,null,"HP -30%、攻擊 -60%。ゴッド 受大傷害"],[24,4,null,"女性能力 -80%，HP -30%。回復核心"],[25,4,2,"屏障核心、回復核心"],[26,3,null,"攻擊 -30%、HP -40%。毒珠、變換核心、次數護盾"],[27,3,null,"光屬性能力 -80%，HP -30%。ゴッド、デビル 受大傷害。麻痺珠、攻擊核心"],[28,3,null,"デビル 能力 -80%，攻擊 -30%。沉默核心、クラックロック"],[29,3,null,"攻擊 -30%、HP -40%。ヒューマン 受大傷害，ヒューマン 護盾。反珠核心"],[30,3,3,"屏障核心"],[31,1,null,"攻擊、回血 -40%。闇屬性受大傷害。束縛、麻痺珠、回復核心"],[32,1,null,"回血、攻擊 -40%。毒珠、屏障核心"],[33,1,2,"ゴッド 能力 -80%。麻痺珠"],[34,1,2,"デビル 能力 -80%。束縛、屏障核心、回復核心、火山"],[35,1,null,"女性能力 -80%。連擊護盾、麻痺珠、混亂珠"],[36,2,null,"スピリット 能力 -80%，強制自動。麻痺珠"],[37,2,null,"ビースト 能力 -80%，強制自動。束縛、連擊護盾、毒珠"],[38,2,null,"ヒューマン 能力 -80%，強制自動。ビースト、デビル 受大傷害。毒珠"],[39,2,null,"デビル 能力 -80%，強制自動。反擊架式、反珠核心、麻痺珠"],[40,2,null,"強制自動。ヒューマン 受大傷害。沉默核心、屏障核心、毒珠、混亂珠"],[41,5,2,"火屬性能力 -80%。毒珠、麻痺珠"],[42,5,2,"水屬性能力 -80%。毒天候、沉默核心、屏障核心"],[43,5,2,"闇屬性能力 -80%。混亂珠、反珠核心"],[44,5,2,"光屬性能力 -80%。沉默核心、クラックロック、屏障核心"],[45,5,null,"木屬性能力 -99%。スピリット 受大傷害。反擊架式、麻痺珠"],[46,4,null,"攻擊 -25%、HP -40%。沉默核心、毒珠"],[47,4,2,"女性能力 -80%。水屬性受大傷害。屏障核心"],[48,4,2,"HP -40%。クラックロック、屏障核心"],[49,4,null,"攻擊 -25%、HP -40%。闇以外的屬性受大傷害。鏡床"],[50,4,null,"攻擊核心、屏障核心、回復核心"]];
@@ -4096,7 +4105,7 @@ const TB=[['bd','ab','sl','gd'],['bd','ab','cb','sl'],['ab','sl'],['bd','ab','cb
 function twC(k){const ban=[];for(let j=0;j<=k;j++){const q=TR[j];if(!q)continue;const o={a:q.e.dom,main:q.e.best?q.e.best.i:3,ban:[...ban]},m=q.T.map(c=>c.id);if(j==k)return cdHtml(m,o);cPick(m,o).now.forEach(x=>ban.push(x[0]))}return ''}
 function trHtml(){return `<p><button class="go" data-twr="1">用我的角色排出 4 隊</button> <span class="sub" id="twm">${TRm}</span></p>${TR?TR.map((r,k)=>`<div class="box"><b>${TW[k][0]}　${r?at(r.e.dom)+' 隊':'排不出來'}</b>${r&&r.miss.length?`　<span class="g w">擋不住：${r.miss.map(c=>c[1]).join('、')}</span>`:''}${r?`<div class="mem">${r.T.map((c,i)=>`<div>${mi(c.id)}<br>${cl(c.id)}<div class="sub">${r.ws[i].map(([w,s,f])=>esc(W[w].n)+' '+RK[s-1]+(f?'':'（技能排不出來）')).join('＋')||'沒有合適的武器'}${r.as[i]?`<br>輔助 ${esc(N(r.as[i]))}`:''}</div><div class="sm">${r.ws[i].map(x=>wi(x[0])).join('')}${r.as[i]?mi(r.as[i]):''}</div></div>`).join('')}</div>${twC(k)}`:''}</div>`).join('')+'<p class="sub">這是照能力文字估算的，還沒實測。屬性、種族、性別的限制都已避開。限制最多的組先挑人，所以有些組會比較弱。部落格沒寫輔助能不能重複用，這裡保守當作不能。能力卡也不能共用：「現在帶」已經錯開，四隊沒有重複。這裡只排增傷卡，<b>有機關的樓層照下面逐層表換</b>，很多層還限制張數。</p>':''}`}
 const fsc=c=>{const f=c.f.find(f=>f[0]==c.o);return f?f[2]:0};
-function twHtml(){const u='https://ameblo.jp/12alex345/entry-12965324532.html';return `<details class="c"><summary style="display:block"><b>試練の塔 50 層怎麼分隊</b><div class="sub">4 支輪流的隊加 10 支只用一次的隊</div></summary><div class="bd"><ul><li>用過的角色、武器、能力卡，要等下一個 5 的倍數層過關才能再用。所以<b>同一批 4 層要 4 支不同的隊</b>，之後每 5 層輪一次。</li><li>5、10、15 到 45 層過關的那隊，之後<b>整座塔都不能再用</b>。這幾層不要放你最強的輪流隊。</li><li><b>36～40 層全部強制自動</b>，隊伍要能自己打。</li></ul><div id="twr">${trHtml()}</div>${TW.map(([n,f,A,S,no,g,w])=>{const L=DB.CH.filter(c=>c.o&&!A.includes(+c.a)&&!S.includes(+c.sp)&&!(w&&c.x===2)).sort((x,y)=>fsc(y)-fsc(x));return `<div class="box"><b>${n}</b>　<span class="sub">${f}</span><p><b>別放：</b>${no}${w?`、女性（${w} 層）`:''}</p><p>${g}</p><p class="sub">你有 ${L.length} 隻不受這些限制，分數最高的是：</p><div class="mem">${L.slice(0,8).map(c=>`<div>${mi(c.o)}<br>${cl(c.o)}<div class="sub">${at(c.a)} ${SP[c.sp]||''}${c.x!==undefined?' '+SX[c.x]:''}</div></div>`).join('')}</div><details class="c"><summary style="display:block"><b>${n} 逐層：機關和能力卡</b></summary><div class="bd">${tfTab(TFL.filter(x=>f.match(/\d+/g).includes(String(x[0]))))}</div></details></div>`}).join('')}<p>四組的人選不能重複，同一隻只能放一組。</p><h3>只能用一次的樓層</h3>${tfTab(TFL.filter(x=>x[0]%5==0))}<p class="sub">50 層是最後一層。5 的倍數層帶過的能力卡，過關後整座塔都不能再用，會重複用到的耐性卡別放在這幾層。同一批裡對策卡先給先遇到的樓層。Discord 玩家 2026/5 說最近幾期內容沒有變動。沉默核心、束縛和毒，能在敵人出手前打倒就不用防。作者在 37 層帶「クエスト岩減少」「毒ピース耐性」「バインド耐性」，45 層也帶バインド耐性，45 層過關後那張卡就不能再用。<a href="${u}" target="_blank" rel="noopener">來源：玩家部落格逐層整理</a></p></div></details>`}
+function twHtml(){const u='https://ameblo.jp/12alex345/entry-12965324532.html';return `${guideHeaders.twHtml}<div class="bd"><ul><li>用過的角色、武器、能力卡，要等下一個 5 的倍數層過關才能再用。所以<b>同一批 4 層要 4 支不同的隊</b>，之後每 5 層輪一次。</li><li>5、10、15 到 45 層過關的那隊，之後<b>整座塔都不能再用</b>。這幾層不要放你最強的輪流隊。</li><li><b>36～40 層全部強制自動</b>，隊伍要能自己打。</li></ul><div id="twr">${trHtml()}</div>${TW.map(([n,f,A,S,no,g,w])=>{const L=DB.CH.filter(c=>c.o&&!A.includes(+c.a)&&!S.includes(+c.sp)&&!(w&&c.x===2)).sort((x,y)=>fsc(y)-fsc(x));return `<div class="box"><b>${n}</b>　<span class="sub">${f}</span><p><b>別放：</b>${no}${w?`、女性（${w} 層）`:''}</p><p>${g}</p><p class="sub">你有 ${L.length} 隻不受這些限制，分數最高的是：</p><div class="mem">${L.slice(0,8).map(c=>`<div>${mi(c.o)}<br>${cl(c.o)}<div class="sub">${at(c.a)} ${SP[c.sp]||''}${c.x!==undefined?' '+SX[c.x]:''}</div></div>`).join('')}</div><details class="c"><summary style="display:block"><b>${n} 逐層：機關和能力卡</b></summary><div class="bd">${tfTab(TFL.filter(x=>f.match(/\d+/g).includes(String(x[0]))))}</div></details></div>`}).join('')}<p>四組的人選不能重複，同一隻只能放一組。</p><h3>只能用一次的樓層</h3>${tfTab(TFL.filter(x=>x[0]%5==0))}<p class="sub">50 層是最後一層。5 的倍數層帶過的能力卡，過關後整座塔都不能再用，會重複用到的耐性卡別放在這幾層。同一批裡對策卡先給先遇到的樓層。Discord 玩家 2026/5 說最近幾期內容沒有變動。沉默核心、束縛和毒，能在敵人出手前打倒就不用防。作者在 37 層帶「クエスト岩減少」「毒ピース耐性」「バインド耐性」，45 層也帶バインド耐性，45 層過關後那張卡就不能再用。<a href="${u}" target="_blank" rel="noopener">來源：玩家部落格逐層整理</a></p></div></details>`}
 const GB6=[['★6 五神霊獣','https://ameblo.jp/gge20250504/entry-12959250314.html',[['スザク',1,2,'開場有 3 個奈落、5 顆旋風珠。貫通無效。','ab,np'],['セイリュウ',2,3,'開場有 5 個魔法陣、1 個毒核心，第 2 回合再加 2 個變換核心。貫通無效。','co,ab,np'],['ビャッコ',4,5,'盤面有<b>ドゥームコア，打掉就輸</b>，會清盤的角色和武器不能帶。第 2 回合起牠的減傷大增、傷害 +40%，要第 1 回合打完。','np,dc'],['キリン',5,4,'牠的傷害 +80%，要減傷或一回合打完。貫通無效。','ko,np']]],['★5 五大祖竜','https://ameblo.jp/gge20250504/entry-12961223662.html',[['灰燼のカエリウス',1,2,'前 8 下傷害全擋，水珠要消 6 顆以上才有傷害。','gd'],['双牙のパラティウス',2,3,'前 8 下傷害全擋，木珠要消 6 顆以上才有傷害。','gd'],['輪廻のアウェンティヌス',3,1,'前 8 下傷害全擋，火珠要消 6 顆以上才有傷害。','gd'],['天雷のカピトリウム',4,5,'前 8 下傷害全擋，闇珠要消 6 顆以上才有傷害。','gd'],['沈黙のエスクイリヌス',5,4,'前 8 下傷害全擋，光珠要消 6 顆以上才有傷害。','gd']]],['★5 天変の従獣','https://ameblo.jp/gge20250504/entry-12961225248.html',[['猛炎のベヒーモス',1,2,'累計 300 連擊前傷害減半，累計消 300 顆水珠前再減半。貫通和解除補助都無效。','np,nd'],['海嘯のシーサーペント',2,3,'要先用木屬性打滿 100 萬傷害才破盾，木珠每次要消 16 顆以上。貫通和解除補助都無效。','np,nd'],['猛哮のキマイラ',3,1,'火珠每次要消 11 顆以上才有傷害，累計消 30 顆光珠前傷害減半。貫通和解除補助都無效。','np,nd'],['撃翅のハーピー',4,5,'開場 2 個沉默核心。100 連擊以下，連擊越少傷害越低。第 2 回合起第 3 下以後的攻擊無效，主攻要選一下打很痛的。貫通和解除補助都無效。','cb,co,sl,np,nd'],['怪牙のガルム',5,4,'傷害減少 75%，而且你的連擊最多只算 10。第 2 回合起會放核心和岩石，最好第 1 回合打完。貫通和解除補助都無效。','df,np,nd']]]];
 // 天上界 I：各區限定種族。[種族,據點,最終BOSS,說明,條件碼,來源]
 const TJ=[[5,'激情の狭神像','エスペランサ（30）','麻痺珠必防。盤面被岩石和石版占滿，很窄，要帶會補珠的角色；前面先撐，用石版清掉岩石。先打這一區：第 30 關波數少，也掉 神の供物（レアボス）。','ab','god30'],
@@ -4113,13 +4122,20 @@ const TJ2=[['十二士の楽園','円卓の騎士','モルゲン → アヴァ�
 ['百花の変革路','時の英雄','モーゼ（30）','定期放ラインコア，優先破壞。同一隻的グランバトル 版要消 100 顆水珠才能打掉石柱，所以推薦水隊；30 關是不是也這樣，沒查到。','co','henkakuro30'],
 ['魂秤の冥砂界','エジプト神話','ハピ（30）','有天秤（火、光、闇三色）和累計木珠護盾，要消夠木珠。','','tenjokai'],
 ['銀河の星架航','星の輝き','查無','稀有 BOSS 是 スペクトル，牠是コラプサー 究極融合的素材之一（<a href="https://x.com/elementalstory/status/2075523191951487422" target="_blank" rel="noopener">官方 X，2026/7</a>；<a href="https://x.com/elementalstory/status/2103048921404899404" target="_blank" rel="noopener">素材表</a>）。最終關 BOSS 和機制搜不到。','','tenjokai']];
-function tj2Html(){return `<details class="c"><summary style="display:block"><b>天上界 II：6 區，看「系列」不看種族</b><div class="sub">打完天上界 I 才會開</div></summary><div class="bd"><p><b>進場條件</b>：天上界 I 的 NORMAL 要<b>全部</b>通關；HARD 要天上界 I 的 HARD 全通，加上那一區的 NORMAL。<a href="https://elementalstory.com/updver1010-2/" target="_blank" rel="noopener">官方公告</a></p><p><b>規則</b>：主角色要是指定系列，円卓區寫明非円卓系列會被降能力。這裡不支援「自動挑戦」。</p><p class="sub">BOSS 機制來自アルテマ 搜尋摘要，沒能讀到完整文章。角色屬於哪個系列，看遊戲內怪獸頁的分類；我手上的資料沒有這一欄，所以沒幫你配這幾區的隊。</p>${TJ2.map(([n,k,b,x,c,u])=>`<div class="box">${bLn(b+(b=='查無'?'スペクトル':''),`<b>${k}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
-function tjHtml(){return `<details class="c"><summary style="display:block"><b>天上界：8 區各要不同種族</b><div class="sub">種族限制最明顯的關卡</div></summary><div class="bd"><p><b>規則</b>：指定種族 HP、攻擊力 +20%。其他種族在 Normal 減 50%，在 <b>HARD 減 100%</b>，所以 HARD 的主攻一定要是指定種族；Normal 可以混一兩隻別族。進場要 3,000 個トロフィー（巨人區 10,000）。輔助怪獸的種族會不會被扣，沒查到。</p><p class="sub">來源：<a href="https://altema.jp/elesto/tenjokai" target="_blank" rel="noopener">アルテマ 天上界一覽</a>、<a href="https://altema.jp/elesto/kyojin8" target="_blank" rel="noopener">HARD 規則</a>。都是搜尋摘要，部分文章是 3～4 年前的，角色推薦可能過時。</p>${TJ.map(([k,n,b,x,c,u])=>`<div class="box">${bLn(b,`<b>${SP[k]}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-mpstage="2" data-sg="0" data-sb="${c}" data-sr="${k}" data-sk="${ndC(x)}">用我的角色配${SP[k]}隊</button> <a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
-function gb6Html(){return `<details class="c"><summary style="display:block"><b>★5、★6 グランバトル：BOSS 開場能力</b><div class="sub">14 隻，讀自玩家貼的遊戲截圖</div></summary><div class="bd">${GB6.map(([n,u,L])=>`<h3>${n}</h3>${n.includes('祖竜')?'<p><b>解法：</b>「前 8 下全擋」用「解除敵人補助效果」就能拿掉，例如火屬性武器 古の宝杖。「要消滿 6 顆才有傷害」要「解除幾乎所有補助效果」才拿得掉，不然就把那個顏色的珠消滿 6 顆。</p><p><b>火力夠就不用看屬性：</b>有玩家說同一支全光隊能一擊打倒五隻祖竜。成員是 ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン、真夏のライブラ，四隻都是 Lv99。其中 <b>真夏のライブラ 你現在已經有了</b>（12/26 新入手），ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン 還沒有。能力卡放光屬性攻擊力、攻擊力、光珠出現率上升、火水木珠出現率下降。<a href="https://discord.com/channels/1135516105234993152/1135521361016668231/1546827357761962086" target="_blank" rel="noopener">Discord 玩家</a>（2026/9/8）</p>':''}${L.map(([b,a,t,x,c])=>{const i=nmI(b);return `<div class="box"><div class="it" style="align-items:flex-start">${i?mi(i):''}<div><b>${at(a)} ${b}</b><p>${x}</p>${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-mpstage="1" data-sg="${t}" data-sb="${c}" data-sk="${ndC(x)}">用我的角色配${AT[t]}隊</button></div></div></div>`}).join('')}<p class="sub"><a href="${u}" target="_blank" rel="noopener">來源：玩家部落格，2026 年 3 月</a></p>`).join('')}<p class="sub">建議屬性是照剋制和它要求的珠色選的。即死、百分比傷害幾乎每隻都無效，火傷和蓄積毒也大多無效。ゲンブ 和 コウリュウ 作者沒貼能力圖。</p></div></details>`}
+function tj2Html(){return `${guideHeaders.tj2Html}<div class="bd"><p><b>進場條件</b>：天上界 I 的 NORMAL 要<b>全部</b>通關；HARD 要天上界 I 的 HARD 全通，加上那一區的 NORMAL。<a href="https://elementalstory.com/updver1010-2/" target="_blank" rel="noopener">官方公告</a></p><p><b>規則</b>：主角色要是指定系列，円卓區寫明非円卓系列會被降能力。這裡不支援「自動挑戦」。</p><p class="sub">BOSS 機制來自アルテマ 搜尋摘要，沒能讀到完整文章。角色屬於哪個系列，看遊戲內怪獸頁的分類；我手上的資料沒有這一欄，所以沒幫你配這幾區的隊。</p>${TJ2.map(([n,k,b,x,c,u])=>`<div class="box">${bLn(b+(b=='查無'?'スペクトル':''),`<b>${k}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
+function tjHtml(){return `${guideHeaders.tjHtml}<div class="bd"><p><b>規則</b>：指定種族 HP、攻擊力 +20%。其他種族在 Normal 減 50%，在 <b>HARD 減 100%</b>，所以 HARD 的主攻一定要是指定種族；Normal 可以混一兩隻別族。進場要 3,000 個トロフィー（巨人區 10,000）。輔助怪獸的種族會不會被扣，沒查到。</p><p class="sub">來源：<a href="https://altema.jp/elesto/tenjokai" target="_blank" rel="noopener">アルテマ 天上界一覽</a>、<a href="https://altema.jp/elesto/kyojin8" target="_blank" rel="noopener">HARD 規則</a>。都是搜尋摘要，部分文章是 3～4 年前的，角色推薦可能過時。</p>${TJ.map(([k,n,b,x,c,u])=>`<div class="box">${bLn(b,`<b>${SP[k]}　${n}</b><div class="sub">最終關 BOSS：${b}</div><p>${x}</p>`)}${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-mpstage="2" data-sg="0" data-sb="${c}" data-sr="${k}" data-sk="${ndC(x)}">用我的角色配${SP[k]}隊</button> <a class="sub" href="https://altema.jp/elesto/${u}" target="_blank" rel="noopener">來源</a></div>`).join('')}</div></details>`}
+function gb6Html(){return `${guideHeaders.gb6Html}<div class="bd">${GB6.map(([n,u,L])=>`<h3>${n}</h3>${n.includes('祖竜')?'<p><b>解法：</b>「前 8 下全擋」用「解除敵人補助效果」就能拿掉，例如火屬性武器 古の宝杖。「要消滿 6 顆才有傷害」要「解除幾乎所有補助效果」才拿得掉，不然就把那個顏色的珠消滿 6 顆。</p><p><b>火力夠就不用看屬性：</b>有玩家說同一支全光隊能一擊打倒五隻祖竜。成員是 ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン、真夏のライブラ，四隻都是 Lv99。其中 <b>真夏のライブラ 你現在已經有了</b>（12/26 新入手），ティファレト、月の女神セレーネ、アルタリア・モルス・オリジン 還沒有。能力卡放光屬性攻擊力、攻擊力、光珠出現率上升、火水木珠出現率下降。<a href="https://discord.com/channels/1135516105234993152/1135521361016668231/1546827357761962086" target="_blank" rel="noopener">Discord 玩家</a>（2026/9/8）</p>':''}${L.map(([b,a,t,x,c])=>{const i=nmI(b);return `<div class="box"><div class="it" style="align-items:flex-start">${i?mi(i):''}<div><b>${at(a)} ${b}</b><p>${x}</p>${(n=>n.length?`<p class="sub">對策能力卡：</p>${cRow(n.map(i=>[i,DB.CD[i][6]?'你有':'你沒有']))}`:'')(ndC(x))}<button class="go" data-mpstage="1" data-sg="${t}" data-sb="${c}" data-sk="${ndC(x)}">用我的角色配${AT[t]}隊</button></div></div></div>`}).join('')}<p class="sub"><a href="${u}" target="_blank" rel="noopener">來源：玩家部落格，2026 年 3 月</a></p>`).join('')}<p class="sub">建議屬性是照剋制和它要求的珠色選的。即死、百分比傷害幾乎每隻都無效，火傷和蓄積毒也大多無效。ゲンブ 和 コウリュウ 作者沒貼能力圖。</p></div></details>`}
 const guideParts={starHtml,g7Html,tjHtml,tj2Html,gb6Html,twHtml};
+const guideHeaders={
+ "starHtml": "<details class=\"c\"><summary style=\"display:block\"><b>大陸關卡 600 顆星：你有誰能解特殊任務</b><div class=\"sub\">200 關、每關 3 顆，只算單人。星星會算進玩家グレード任務。</div></summary>",
+ "g7Html": "<details class=\"c\"><summary style=\"display:block\"><b>★7 グランバトル：怎麼開、血量多少、誰打過</b><div class=\"sub\">先過蜃気楼の塔，才能挑戰</div></summary>",
+ "tjHtml": "<details class=\"c\"><summary style=\"display:block\"><b>天上界：8 區各要不同種族</b><div class=\"sub\">種族限制最明顯的關卡</div></summary>",
+ "tj2Html": "<details class=\"c\"><summary style=\"display:block\"><b>天上界 II：6 區，看「系列」不看種族</b><div class=\"sub\">打完天上界 I 才會開</div></summary>",
+ "gb6Html": "<details class=\"c\"><summary style=\"display:block\"><b>★5、★6 グランバトル：BOSS 開場能力</b><div class=\"sub\">14 隻，讀自玩家貼的遊戲截圖</div></summary>",
+ "twHtml": "<details class=\"c\"><summary style=\"display:block\"><b>試練の塔 50 層怎麼分隊</b><div class=\"sub\">4 支輪流的隊加 10 支只用一次的隊</div></summary>"
+};
 function uxFoldGuide(key){
- const h=guideParts[key](),i=h.indexOf('</summary>')
- return i<0?h:h.slice(0,i+10).replace('<details ','<details data-uxguide="'+key+'" ')+'</details>'
+ return guideHeaders[key].replace('<details ','<details data-uxguide="'+key+'" ')+'</details>'
 }
 function uxGuideOpen(d){
  const key=d.dataset.uxguide
@@ -4265,7 +4281,7 @@ function snap(){const details=Array.from(document.querySelectorAll('#m details')
 function save(){HS[hi]=snap()}
 function push(){hi++;HS.length=hi;HS[hi]=snap();if(hOK)try{history.pushState({i:hi},'')}catch(e){hOK=false}btn()}
 function btn(){$('#bk').classList.toggle('on',hi>0&&!stk.length)}
-function restore(i){const s=HS[i];if(!s)return;const same=base(s)==base(snap());hi=i;stk=s.stk.map(x=>[...x]);
+function restore(i){clearTimeout(tq);clearTimeout(quickTimer);$('#gsd')?.classList.remove('on');const s=HS[i];if(!s)return;const same=base(s)==base(snap());hi=i;stk=s.stk.map(x=>[...x]);
  if(!same){cur=s.cur;if(cur===16)window.uxId=s.uxId;sel=JSON.parse(JSON.stringify(s.sel));shown=s.shown;$('#q').value=s.q;render();const D=[...document.querySelectorAll('#m details')];
   // 由後往前開，前面的索引才不會被後面插入的內容影響
   [...s.op].sort((a,b)=>b-a).forEach(k=>{if(D[k]){D[k].open=true;body(D[k])}});
@@ -4286,24 +4302,56 @@ function show(k,q){const x=find(k,q);if(!x){save();cur=k;shown=60;sel[k]={};$('#
 function draw(){const on=stk.length>0;$('#dw').classList.toggle('on',on);document.body.style.overflow=on?'hidden':'';if(!on){$('#db').innerHTML='';return}const e=stk[stk.length-1],r=e[0]=='z'?null:TABS[e[0]].r(find(...e));$('#db').innerHTML=r?`<div class="dt">${r[0]}</div>${r[1]()}`:zpage(e[1]);const p=stk.length>1?nmOf(stk[stk.length-2]):TABS[cur].n;$('#dbk').textContent='← 返回'+(p?'「'+p+'」':'');$('#dc').textContent=stk.length>1?`第 ${stk.length} 層`:''}
 $('#dbk').onclick=()=>back();$('#dx').onclick=()=>back(stk.length);$('#dw').onclick=e=>{if(e.target.id=='dw')back(stk.length)};$('#bk').onclick=()=>back();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&stk.length){e.preventDefault();back()}});
-function setTab(k,q){clearTimeout(quickTimer);clearTimeout(tq);save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;sel[k]={}}render();scrollTo(0,0);push()}
+function setTab(k,q,keepFilters=false){clearTimeout(quickTimer);clearTimeout(tq);save();cur=k;shown=60;if(q!==undefined){$('#q').value=q;if(!keepFilters)sel[k]={}}render();scrollTo(0,0);push()}
 function render(){
  if([8,9,11,12,14,7].includes(cur))try{localStorage.setItem('elestRecent',JSON.stringify([cur,...uxRecent().filter(i=>i!==cur)].slice(0,4)))}catch{}
 $('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab="${k}">${t.n}</button>`).join('');{const n=$('#nav'),b=n.children[cur];if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}const t=TABS[cur],raw=$('#q').value.trim();
  if(cur===TIER_TAB&&!raw&&$('#tl-root')){window.elestTierList.refreshOwnership();return}
  if(t.page&&!raw){const cacheable=![4,6,13,15,16,TIER_TAB].includes(cur);if(cacheable&&TAB_CACHE[cur]){$('#m').innerHTML=TAB_CACHE[cur];return}const out=t.page();$('#m').innerHTML=out;if(![8,14,15,16,TIER_TAB].includes(cur))pics($('#m'));if(cacheable)TAB_CACHE[cur]=$('#m').innerHTML;return}
- if(t.page){const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);$('#m').innerHTML=`<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+t.page();return}
+ if(t.page){$('#m').innerHTML='<div id="pageMatches">'+pageMatches(raw)+'</div>'+t.page();return}
  list=flt(t,sel[cur],raw);
  const oth=raw&&raw[0]!='#'?TABS.map((x,k)=>x.L&&k!=cur?[k,flt(x,{},raw,true).length]:null).filter(x=>x&&x[1]):[];
- $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div><div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
+ $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div>${raw?stageResults(raw):''}<div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
  if((cur!==0||!window.pageDetail)&&(list.length==1||(raw[0]=='#'&&list.length))){const d=$('#l details');if(d)d.open=true}}
 function flt(t,s,raw,countOnly=false){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
  if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
 function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary class="${cur===0?'uxCard':''}">${cur===0?uxHead(x):t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
 function body(d){if(d.dataset?.uxguide){uxGuideOpen(d);return}if(d.dataset?.stage!==undefined&&!d.querySelector('.bd')){d.insertAdjacentHTML('beforeend',uxStageBody(DB.SG[+d.dataset.stage]));pics(d.querySelector('.bd'));return}if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${cur===0?'<div hidden class="uxOrigin">'+chHead(list[d.dataset.n]).replace(mi(list[d.dataset.n].b),'')+'</div>':''}${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open){body(e.target);if(cur===8&&e.target.dataset.stage===undefined)pics(e.target)}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.go!==undefined){show(+s.go,s.q)}else if(s.tab!==undefined){if($('#q').value[0]=='#')$('#q').value='';setTab(+s.tab)}else if(s.f){const[a,c]=s.f.split(',').map(Number),o=sel[cur];o[a]=o[a]||[];o[a]=o[a].includes(c)?o[a].filter(x=>x!=c):[...o[a],c];if(!o[a].length)delete o[a];shown=60;render()}else if('clr' in s){sel[cur]={};$('#q').value='';render()}else if(b.id=='more'){const f=shown;shown+=60;fill(f)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.go!==undefined){show(+s.go,s.q)}else if(s.tab!==undefined){setTab(+s.tab,$('#q').value[0]=='#'&&b.closest('#nav')?'':undefined,true)}else if(s.f){const[a,c]=s.f.split(',').map(Number),o=sel[cur];o[a]=o[a]||[];o[a]=o[a].includes(c)?o[a].filter(x=>x!=c):[...o[a],c];if(!o[a].length)delete o[a];shown=60;render()}else if('clr' in s){sel[cur]={};$('#q').value='';render()}else if(b.id=='more'){const f=shown;shown+=60;fill(f)}});
 let STG_IDX=null;
+function pageMatches(raw){
+ const c=TABS.map((x,k)=>x.L?[k,flt(x,{},raw,true).length]:null).filter(Boolean);return `<p>「${esc(raw)}」的結果：${c.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' ')}</p>`+stageResults(raw)
+}
+function refreshSearch(){
+ shown=60;
+ if(!TABS[cur].page){render();return}
+ const raw=$('#q').value.trim();
+ let box=$('#m > #pageMatches');
+ if(!raw){box?.remove();return}
+ if(!box){box=document.createElement('div');box.id='pageMatches';$('#m').prepend(box)}
+ box.innerHTML=pageMatches(raw);
+}
+function stageHits(raw){
+ const q=nz(raw);
+ if(!q)return [];
+ const hits=window.elestStageMatches?.(raw)??DB.SG.flatMap((x,i)=>nz(x.s).includes(q)?[{s:x.s,index:i}]:[]);
+ return hits.concat(buildStgIdx().filter(x=>x.k.includes(q)&&!hits.some(h=>h.s===x.s)));
+}
+function stageResults(raw){
+ const hits=stageHits(raw);
+ return hits.length?'<details class="c"><summary>關卡攻略 · '+hits.length+' 筆</summary><div class="bd">'+hits.map(x=>stageButton(x,'ch')).join(' ')+'</div></details>':'';
+}
+function stageButton(x,cls){
+ const data=x.index!=null?'data-stage-hit="'+x.index+'"':'data-gs="g,'+esc(x.s)+'"';
+ return '<button type="button" class="'+cls+'" '+data+'>'+esc(x.s)+'</button>';
+}
+document.addEventListener('click',e=>{
+ const hit=e.target.closest('[data-stage-hit]');if(!hit)return;
+ $('#gsd').classList.remove('on');setTab(8,'');
+ const card=document.querySelector('#m [data-stage="'+Number(hit.dataset.stageHit)+'"]');
+ if(card){card.open=true;body(card);card.scrollIntoView({block:'center'})}
+});
 function buildStgIdx(){if(STG_IDX)return STG_IDX;const M=[];
 GIM.forEach(g=>M.push({s:g[0],t:g[0]+' '+String(g[1]||'').replace(/<[^>]+>/g,' ')}));
 G7.forEach(g=>M.push({s:g[0]+'（★7）',t:g[0]+' '+g[3].join(' ')}));
@@ -4320,23 +4368,23 @@ const q=nz(raw);if(!q){box.classList.remove('on');box.innerHTML='';return}
 const chs=DB.CH.filter(c=>uxKey(c,keyCh).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
 const sups=ALL_SUP.filter(s=>uxKey(s,keySup).includes(q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
 const weps=DB.WE.filter(w=>uxKey(w,keyWe).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.t5-a.t5)).slice(0,4);
-const stgs=buildStgIdx().filter(x=>x.k.includes(q)).slice(0,4);
+const stgs=stageHits(raw).slice(0,4);
 let h='';
 if(chs.length){h+='<div class="gh">角色（點選查看詳情）</div>'+chs.map(c=>{const top=c.f[0],sc=top[2]===0&&!top[4]?'未評分':`${top[2]}分${top[4]?'':'推估'}`,wRec=(c.mw?.[0]?.[0]||c.iw?.[0]?.[0]),aRec=(c.ma?.[0]||c.ia?.[0]?.[0]),mStg=stgMentions(c.f.map(f=>f[1]));const parts=[c.tg?.slice(0,3).join('・'),wRec?'推武:'+W[wRec]?.n:'',aRec?'推輔:'+N(aRec):'',mStg.length?'攻略:'+mStg.join('、'):''].filter(Boolean).join(' ｜ ');return `<button type="button" class="gi" data-gs="c,${esc(c.b)}">${mi(c.b)}<div><div class="gt"><span>${esc(N(c.b))}</span>${at(c.a)}<span class="sub">${sc}</span>${c.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}${c.buff?'<span class="g bf">實機上修</span>':''}</div><div class="gs">${esc(parts||c.s.slice(0,2).join('；'))}</div></div></button>`}).join('')}
 if(sups.length){h+='<div class="gh">輔助</div>'+sups.map(s=>`<button type="button" class="gi" data-gs="s,${esc(s.i)},${s.inSup?1:0}">${mi(s.i)}<div><div class="gt"><span>${esc(s.n)}</span>${T(s.t)}${s.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}</div><div class="gs">${esc(s.z)}</div></div></button>`).join('')}
 if(weps.length){h+='<div class="gh">武器</div>'+weps.map(w=>`<button type="button" class="gi" data-gs="w,${esc(w.i)}">${wi(w.i)}<div><div class="gt"><span>${esc(w.n)}</span>${at(w.a)}${w.o?`<span class="g o">持有 ${RK[w.o-1]||''}</span>`:'<span class="g">未持有</span>'}</div><div class="gs">${esc((w.s||[]).slice(0,3).join('；'))}</div></div></button>`).join('')}
-if(stgs.length){h+='<div class="gh">關卡攻略</div>'+stgs.map(x=>`<button type="button" class="gi" data-gs="g,${esc(x.s)}"><div><div class="gt"><span>${esc(x.s)}</span><span class="g">關卡攻略</span></div></div></button>`).join('')}
+if(stgs.length){h+='<div class="gh">關卡攻略</div>'+stgs.map(x=>stageButton(x,'gi')).join('')}
 box.innerHTML=h||`<div class="gempty">找不到「${esc(raw)}」，按 Enter 可搜技能全文。</div>`;box.classList.add('on')}
-document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c'&&window.pageDetail&&cur!==16&&CM[p[1]]&&!document.querySelector('#tl-root')){window.uxId=CM[p[1]].b;setTab(16,'')}else if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{if(cur!==8)return;document.querySelectorAll('#m details[data-uxguide]').forEach(uxGuideOpen);const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){let dt=hs.closest('details');while(dt){dt.open=true;dt=dt.parentElement?.closest('details')}hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
+document.addEventListener('click',e=>{const gi=e.target.closest('[data-gs]');if(gi){const p=gi.dataset.gs.split(',');if(p[0]==='g')p[1]=gi.dataset.gs.slice(2);const gsd=$('#gsd');if(gsd)gsd.classList.remove('on');if(p[0]=='c'&&window.pageDetail&&cur!==16&&CM[p[1]]&&!document.querySelector('#tl-root')){window.uxId=CM[p[1]].b;setTab(16,'')}else if(p[0]=='c')show(0,'#'+p[1]);else if(p[0]=='w')show(2,'#'+p[1]);else if(p[0]=='s'){if(p[2]=='1')show(1,'#'+p[1]);else{OF.k='s';OF.q=ASM[p[1]]?.n||p[1];OF.a=0;OF.r=0;OF.m=0;setTab(4,'')}}else if(p[0]=='g'){setTab(8,'');setTimeout(()=>{if(cur!==8)return;document.querySelectorAll('#m details[data-uxguide]').forEach(uxGuideOpen);const hs=[...document.querySelectorAll('#m summary,#m h2,#m h3,#m b')].find(el=>el.textContent.includes(p[1].replace(/（★7）/,'')));if(hs){let dt=hs.closest('details');while(dt){dt.open=true;dt=dt.parentElement?.closest('details')}hs.scrollIntoView({behavior:'smooth',block:'center'})}},60)}return}if(!e.target.closest('.qwrap'))$('#gsd')?.classList.remove('on')});
 $('#q').addEventListener('focus',()=>{if($('#q').value.trim())gsRender($('#q').value)});
-$('#q').addEventListener('keydown',e=>{if(e.key=='Escape')$('#gsd')?.classList.remove('on');else if(e.key=='Enter'){$('#gsd')?.classList.remove('on');shown=60;render()}});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Escape'){clearTimeout(quickTimer);$('#gsd')?.classList.remove('on')}else if(e.key=='Enter'&&!e.isComposing){clearTimeout(tq);clearTimeout(quickTimer);$('#gsd')?.classList.remove('on');refreshSearch()}});
 let tq,quickTimer;
 function searchInput(e){
  clearTimeout(quickTimer);clearTimeout(tq);
  if(e.isComposing)return;
  const q=$('#q').value;
  if(!q)gsRender('');else quickTimer=setTimeout(()=>{if($('#q').value===q && document.activeElement===$('#q'))gsRender(q)},65);
- tq=setTimeout(()=>{if($('#q').value===q){shown=60;render()}},200)
+ tq=setTimeout(()=>{if($('#q').value===q)refreshSearch()},200)
 }
 $('#q').addEventListener('input',searchInput);
 $('#q').addEventListener('compositionend',searchInput);
@@ -4437,7 +4485,7 @@ window.__elestScannerBridge={
   }
 };
 </script>
-<script defer src="/assets/advisor.v1.js?v=reward-limits01"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
+<script defer src="/assets/advisor.v1.js?v=stage-index02"></script><script type="module" src="/assets/firebase-sync.v2.js"></script>
 <script src="/assets/scanner.v1.js?v=205faf10c285"></script><script src="/assets/custom-cards.v1.js?v=f9ef01619ebf"></script><script src="/assets/news-feed.v2.js?v=1f88b7ecff07"></script>
 <script src="/assets/grade-guide.v1.js?v=52c5fcfc5cb9"></script>
 <script src="/assets/pro-theme.v1.js?v=3d92b25af8c5"></script>
@@ -4461,8 +4509,7 @@ window.__elestScannerBridge={
  refresh()
  const route=i=>{
  if(i===-1){by('#gsd').classList.remove('on');menu.showModal();menu.scrollTop=0;return}
- menu.close();by('#gsd').classList.remove('on');by('#q').value=''
- const n=by('#nav [data-tab="'+i+'"]');if(n)n.click()
+ menu.close();by('#gsd').classList.remove('on');setTab(i,'',true)
  }
  by('#farmQuick').onclick=()=>route(14)
  document.addEventListener('click',e=>{
@@ -4471,7 +4518,7 @@ window.__elestScannerBridge={
  e.preventDefault();window.uxId=list[summary.parentElement.dataset.n].b;setTab(16,'');return}
  const b=e.target.closest('button');if(!b)return
  if(b.closest('#uxOps')||b.id==='uxClose')menu.close()
- if(b.dataset.route==='home'){menu.close();by('#q').value='';by('#nav [data-tab="15"]').click();return}
+ if(b.dataset.route==='home'){route(15);return}
  if(b.dataset.route!==undefined)route(+b.dataset.route)
  if(b.id==='uxSources')requestAnimationFrame(()=>{if(cur===13)by('#news-feed-panel')?.scrollIntoView({block:'start',behavior:'instant'})})
  if(b.id==='uxFilter'){const fd=by('#m details.fd');fd.open=!fd.open;b.setAttribute('aria-expanded',fd.open)}

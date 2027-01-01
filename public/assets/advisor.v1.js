@@ -200,6 +200,12 @@ const catalog=stages.map((key,i)=>{
  const count=reports[groups[i]]?.length||0
  return {key,i,id,s,title,level,full,count,match:norm([key,title,full,aliases,level,id||'',count?'通關圖':''].join(' '))}
 })
+// Share the same aliases and difficulty labels with the global search.
+const stageIndex=catalog.filter(x=>x.s).map(x=>({s:x.full,index:DB.SG.indexOf(x.s),match:x.match}))
+window.elestStageMatches=raw=>{
+ const parts=raw.trim().split(/\s+/).map(norm).filter(Boolean)
+ return parts.length?stageIndex.filter(x=>parts.every(q=>x.match.includes(q))).sort((a,b)=>Number(b.s===raw)-Number(a.s===raw)):[]
+}
 const scoreEvent='美東美織 · 水屬傷害賽'
 function appendStage(key,tag,news){
  const i=stages.length
