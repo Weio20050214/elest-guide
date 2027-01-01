@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 300,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 28,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2027-01-01T11:06:34+08:00",
+      "checkedAt": "2027-01-01T18:59:12+08:00",
       "lastSweepAt": "2027-01-01T11:06:34+08:00",
-      "newestAt": "2027-01-01T08:00:03+08:00",
+      "newestAt": "2027-01-01T16:00:02+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 301,
+      "count": 297,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 28,
-          "scanned": 309,
-          "unique": 309,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 3,
             "404": 1
           },
-          "items": 0
+          "items": 3
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-01T11:06:34+08:00"
+      "lastSuccessAt": "2027-01-01T18:59:12+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -360,6 +360,27 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138908090095276146",
+      "title": "【招福】★6確定召喚券 追いプレゼント🎁 ⏰今日17:59までだよー！ これだけは絶対の絶対に受け取ってほしいなー！ 👇ログインはこちらから#エ",
+      "date": "2027-01-01T16:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138892989053227095",
+      "title": "／ 🎁毎日無料10連召喚 3種同時開催中‼️ ＼ 「モンスター10連」「武器10連」「アビリティカード10連」 3種類の無料召喚が毎日引けるよ✨",
+      "date": "2027-01-01T15:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138846219757900075",
+      "title": "5回目も達成したよー！みんなありがとー！ ＼次は6回目／ 対象は、今読んでいるこのポストだよー！ 100リポスト達成で💎クリスタル15個追加！#",
+      "date": "2027-01-01T11:54:11+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2138787298225328598",
@@ -2524,20 +2545,6 @@
       "verifiedBy": "x-oembed"
     },
     {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128052803742642359",
-      "title": "／ 毎日1回限定クリスタルパック販売中‼️ #エレスト ＼ 期間中、毎日1回限定でクリスタルをお得に購入できるパックだよー‼️ ⏰12/6(日)",
-      "date": "2026-12-02T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128051563696476468",
-      "title": "／ Xmasキャンペーン クリスタル先行プレゼント🎄 ＼ 12/9(水)からの毎日クリスタルプレゼントに先駆けて、 【クリスタル×100】をプレ",
-      "date": "2026-12-02T17:00:04+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
       "source": "official-news",
       "title": "WEBストアでお得にクリスタルGET！「毎日1回限定クリスタルパック」追加！",
       "text": "「エレメンタルストーリー」をお楽しみいただき、誠にありがとうございます 12/2(水)18:00にWEBストア…",
@@ -2551,41 +2558,6 @@
         "公式サイト"
       ],
       "image": "https://elementalstory.com/resource/official/img/info/webstore/20240930/info_1.jpg"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128045813393920464",
-      "title": "武器「★5 バルトプッツァ」(闇属性)🟣 →スキル3「セレナーデクロウ」に変化！ ダメージ上限100億の最大20回連続攻撃！さらに次のターンに闇",
-      "date": "2026-12-02T16:37:13+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128045576101220708",
-      "title": "武器「★5 グラウシンメル」(光属性)✨ →スキル3「フォルテッシモベース」に変化！ 光属性の通常攻撃の威力が200%アップ(重複なし)、さらに",
-      "date": "2026-12-02T16:36:17+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128045130003444223",
-      "title": "＼スキル3がイベント武器で変化⚔️／ 「★6 聖奏のブレーメン」は、イベント「聖夜を告げる童話協奏曲」で獲得できる武器を装備することによってスキ",
-      "date": "2026-12-02T16:34:30+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128036475044581455",
-      "title": "＼開催中／ ★7グランバトル次元開扉の悪魔編で ボーナスモンスター効果を追加中✨ ⏰12/3(木)23:59まで#エレスト",
-      "date": "2026-12-02T16:00:07+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128026308148117884",
-      "title": "編成投稿キャンペーンに参加してくれてありがとうー✨ 当選者にはチャットでメッセージを送ったから参加してくれた人は確認してね‼️#エレスト",
-      "date": "2026-12-02T15:19:43+08:00",
-      "verifiedBy": "x-oembed"
     },
     {
       "source": "official-news",
