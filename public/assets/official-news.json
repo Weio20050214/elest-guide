@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T21:52:08+08:00",
+  "updatedAt": "2027-01-03T01:01:58+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,48 +11,48 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
+      "lastSuccessAt": "2027-01-03T01:01:58+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 49,
+      "verifiedCount": 306,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 2,
+      "pages": 28,
       "interrupted": false,
-      "checkedAt": "2027-01-02T23:18:54+08:00",
-      "lastSweepAt": "2027-01-02T21:52:08+08:00",
-      "newestAt": "2027-01-02T23:00:01+08:00",
+      "checkedAt": "2027-01-03T01:01:58+08:00",
+      "lastSweepAt": "2027-01-03T01:01:58+08:00",
+      "newestAt": "2027-01-02T23:39:12+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 306,
+      "count": 307,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 2,
-          "scanned": 49,
-          "unique": 49,
-          "deep": false,
-          "end": false,
+          "pages": 28,
+          "scanned": 309,
+          "unique": 309,
+          "deep": true,
+          "end": true,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 2,
             "404": 1
           },
           "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T23:18:54+08:00"
+      "lastSuccessAt": "2027-01-03T01:01:58+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -318,7 +318,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?fit=bounds&quality=85&width=1280"
         }
       ],
-      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
+      "lastSuccessAt": "2027-01-03T01:01:58+08:00"
     },
     "altema": {
       "ok": false,
@@ -360,6 +360,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139386029727719580",
+      "title": "リポストキャンペーン、12回目も達成だよー！ みんな、すごーい！✨ ＼次は13回目！／ 対象は「今読んでいるこのポスト」だよー！ そしてそして、",
+      "date": "2027-01-02T23:39:12+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2139376169699135709",
