@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T21:44:49+08:00",
+  "updatedAt": "2027-01-02T21:52:08+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,7 +11,7 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2027-01-02T21:44:49+08:00"
+      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
     },
     "officialX": {
       "ok": true,
@@ -25,11 +25,11 @@
       ],
       "pages": 28,
       "interrupted": false,
-      "checkedAt": "2027-01-02T21:44:49+08:00",
-      "lastSweepAt": "2027-01-02T21:44:49+08:00",
+      "checkedAt": "2027-01-02T21:52:08+08:00",
+      "lastSweepAt": "2027-01-02T21:52:08+08:00",
       "newestAt": "2027-01-02T19:05:11+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 304,
+      "count": 305,
       "preserved": false,
       "attempts": [
         {
@@ -45,14 +45,14 @@
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 2,
             "404": 1
           },
-          "items": 0
+          "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T21:44:49+08:00"
+      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -62,14 +62,14 @@
       "preserved": false,
       "attempts": [
         {
-          "endpoint": "https://note.com/elest_altema/rss",
-          "status": 200,
-          "items": 25
-        },
-        {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=1",
           "status": 200,
           "items": 6
+        },
+        {
+          "endpoint": "https://note.com/elest_altema/rss",
+          "status": 200,
+          "items": 25
         },
         {
           "endpoint": "https://note.com/api/v2/creators/elest_altema/contents?kind=note&page=2",
@@ -98,48 +98,48 @@
           "date": "2026-12-31T21:59:01+08:00",
           "title": "【エレスト】天泣ヴェルダンディ(グランバトル)攻略｜チャレンジグランバトル",
           "url": "https://note.com/elest_altema/n/n2fcd9feaf6c9",
-          "summary": "エレスト(エレメンタルストーリー)の天泣ヴェルダンディの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
-          "image": "https://assets.st-note.com/production/uploads/images/359347151/rectangle_large_type_2_bf8a95d04c79897b8cfa05c3fd37a22d.jpeg?width=800"
+          "summary": "エレスト(エレメンタルストーリー)の天泣ヴェルダンディの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 試練概要ボス盤面 出現するギミック 天泣ヴェルダンディの攻略方法木属性パーティで挑戦 天泣ヴェルダンディは、累計木属性ガードを持…",
+          "image": "https://assets.st-note.com/production/uploads/images/359347151/rectangle_large_type_2_bf8a95d04c79897b8cfa05c3fd37a22d.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-31T21:14:26+08:00",
           "title": "【エレスト】翠嵐ウルド(グランバトル)攻略｜チャレンジグランバトル",
           "url": "https://note.com/elest_altema/n/n6acc4d7d2818",
-          "summary": "エレスト(エレメンタルストーリー)の翠嵐ウルドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。",
-          "image": "https://assets.st-note.com/production/uploads/images/359293644/rectangle_large_type_2_54d7ab5be39a694ef581d64beb17b86e.jpeg?width=800"
+          "summary": "エレスト(エレメンタルストーリー)の翠嵐ウルドの攻略をご紹介。おすすめパーティやキャラ、敵の行動パターン、ドロップ情報について掲載しています。 試練概要ボス盤面 出現するギミック 翠嵐ウルドの攻略方法火属性パーティで挑戦 翠嵐ウルドは、累計火属性ガードを持つので、火属性パーティで…",
+          "image": "https://assets.st-note.com/production/uploads/images/359293644/rectangle_large_type_2_54d7ab5be39a694ef581d64beb17b86e.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-31T19:46:21+08:00",
           "title": "【エレスト】新春のヘイムダルの評価と使い道",
           "url": "https://note.com/elest_altema/n/n91ff34b4f2c3",
-          "summary": "エレストの新春のヘイムダルの評価と使い道を記載。新春のヘイムダルのアビリティや入手方法を紹介しています。エレメンタルストーリーで新春のヘイムダル育成の参考にしてください。新春のヘイムダルの評価",
-          "image": "https://assets.st-note.com/production/uploads/images/359281333/rectangle_large_type_2_3a25041f01da53b5785818e116e8a0b8.jpeg?width=800"
+          "summary": "エレストの新春のヘイムダルの評価と使い道を記載。新春のヘイムダルのアビリティや入手方法を紹介しています。エレメンタルストーリーで新春のヘイムダル育成の参考にしてください。 新春のヘイムダルの評価新春のヘイムダルの使い道コア対策役として運用 新春のヘイムダルは、スキル発動時にコアに…",
+          "image": "https://assets.st-note.com/production/uploads/images/359281333/rectangle_large_type_2_3a25041f01da53b5785818e116e8a0b8.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-31T19:17:50+08:00",
           "title": "【エレスト】新春のトールの評価と使い道",
           "url": "https://note.com/elest_altema/n/n68c4a9d23a99",
-          "summary": "エレストの新春のトールの評価と使い道を記載。新春のトールのアビリティや入手方法を紹介しています。エレメンタルストーリーで新春のトール育成の参考にしてください。新春のトールの評価",
-          "image": "https://assets.st-note.com/production/uploads/images/359254510/rectangle_large_type_2_063f9ea6b39d52a7bf47e5d20255f82f.jpeg?width=800"
+          "summary": "エレストの新春のトールの評価と使い道を記載。新春のトールのアビリティや入手方法を紹介しています。エレメンタルストーリーで新春のトール育成の参考にしてください。 新春のトールの評価新春のトールの使い道木天候系のブースト役 新春のトールは、主に味方の火力を補助するブースト役です。特徴…",
+          "image": "https://assets.st-note.com/production/uploads/images/359254510/rectangle_large_type_2_063f9ea6b39d52a7bf47e5d20255f82f.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-31T18:51:10+08:00",
           "title": "【エレスト】翠嵐ウルドの評価と使い道",
           "url": "https://note.com/elest_altema/n/n3e0b942ed0bd",
-          "summary": "エレストの翠嵐ウルドの評価と使い道を記載。翠嵐ウルドのアビリティや入手方法を紹介しています。エレメンタルストーリーで翠嵐ウルド育成の参考にしてください。翠嵐ウルドの評価",
-          "image": "https://assets.st-note.com/production/uploads/images/359220345/rectangle_large_type_2_bf8e50018cca19b29b52b421a5f78048.jpeg?width=800"
+          "summary": "エレストの翠嵐ウルドの評価と使い道を記載。翠嵐ウルドのアビリティや入手方法を紹介しています。エレメンタルストーリーで翠嵐ウルド育成の参考にしてください。 翠嵐ウルドの評価翠嵐ウルドの使い道クエストで活躍する木天候系アタッカー 翠嵐ウルドは、天候管理が重要なクエストで活躍するアタッ…",
+          "image": "https://assets.st-note.com/production/uploads/images/359220345/rectangle_large_type_2_bf8e50018cca19b29b52b421a5f78048.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
           "date": "2026-12-31T18:11:28+08:00",
           "title": "【エレスト】炎陽スクルドの評価と使い道",
           "url": "https://note.com/elest_altema/n/nb918238e1c09",
-          "summary": "エレストの炎陽スクルドの評価と使い道を記載。炎陽スクルドのアビリティや入手方法を紹介しています。エレメンタルストーリーで炎陽スクルド育成の参考にしてください。炎陽スクルドの評価",
-          "image": "https://assets.st-note.com/production/uploads/images/359197609/rectangle_large_type_2_5bc67061f000b983177dcb2bde9eacff.jpeg?width=800"
+          "summary": "エレストの炎陽スクルドの評価と使い道を記載。炎陽スクルドのアビリティや入手方法を紹介しています。エレメンタルストーリーで炎陽スクルド育成の参考にしてください。 炎陽スクルドの評価炎陽スクルドの使い道基礎ダメージ上限が高い追加攻撃系アタッカー 炎陽スクルドは、天候レベルによる追加攻…",
+          "image": "https://assets.st-note.com/production/uploads/images/359197609/rectangle_large_type_2_5bc67061f000b983177dcb2bde9eacff.jpeg?fit=bounds&quality=85&width=1280"
         },
         {
           "source": "note-elest-altema",
@@ -318,7 +318,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?fit=bounds&quality=85&width=1280"
         }
       ],
-      "lastSuccessAt": "2027-01-02T21:44:49+08:00"
+      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
     },
     "altema": {
       "ok": false,
@@ -386,6 +386,13 @@
       "url": "https://x.com/elementalstory/status/2139210081262543320",
       "title": "／ #エレスト【再販】 「ボーグパック」各種再販中！ ＼ 6種類のパックが再登場し、アシストアビリティに特化したモンスターとクリスタルが手に入る",
       "date": "2027-01-02T12:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139203485350625309",
+      "title": "リポストキャンペーン、 10回目達成だよー！ みんな、ほんとにありがとー！✨ ここまでの報酬、 💎クリスタル150個を、 今、お贈りしたよー！ ",
+      "date": "2027-01-02T11:33:50+08:00",
       "verifiedBy": "x-oembed"
     },
     {
