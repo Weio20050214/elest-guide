@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 304,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 28,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2027-01-02T21:52:08+08:00",
+      "checkedAt": "2027-01-02T23:18:54+08:00",
       "lastSweepAt": "2027-01-02T21:52:08+08:00",
-      "newestAt": "2027-01-02T19:05:11+08:00",
+      "newestAt": "2027-01-02T23:00:01+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 305,
+      "count": 306,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 28,
-          "scanned": 309,
-          "unique": 309,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 2,
+            "200": 1,
             "404": 1
           },
           "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T21:52:08+08:00"
+      "lastSuccessAt": "2027-01-02T23:18:54+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -360,6 +360,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139376169699135709",
+      "title": "／ ⏰48時間限定⏰ 三が日のラストは、がっつり遊ぼう‼️ ＼ ★7グランバトルでボーナスモンスターが適用！ 流星祭で仲間にした新モンスターで挑",
+      "date": "2027-01-02T23:00:01+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2139317074464026717",
