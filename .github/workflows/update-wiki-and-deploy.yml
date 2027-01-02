@@ -2,12 +2,12 @@ name: 每 12 小時同步官方 Wiki／官方消息／Altema／note.com 並部�
 
 on:
   schedule:
-    # 每天 10:30 / 22:30 UTC = 每天 06:30 / 18:30（台北時間 UTC+8）
+    # 每天 10:30 / 22:30 UTC = 每天 18:30 / 次日 06:30（台北時間 UTC+8）
     - cron: "30 10,22 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "只檢查官方 Wiki、官方消息、Altema 與 note.com，不寫入、不提交、不部署"
+        description: "只檢查官方 Wiki（含 Ability）、官方消息、Altema 與 note.com，不寫入、不提交、不部署"
         type: boolean
         default: false
       force_deploy:
@@ -58,6 +58,19 @@ jobs:
             node scripts/sync_official_wiki.mjs --skip-news
           fi
 
+      - name: 測試 Ability 增量同步
+        run: python3 -m unittest discover -s tests -p 'test_ability_sync.py'
+
+      - name: 同步官方 Wiki Ability（保留譯文）
+        id: abilities
+        timeout-minutes: 20
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/sync_abilities.py --dry-run
+          else
+            python3 scripts/sync_abilities.py
+          fi
+
       - name: 核對日文攻略榜單
         id: tiers
         continue-on-error: true
@@ -82,23 +95,35 @@ jobs:
         id: diff
         run: |
           changed=false
+          abilities_changed=false
           if [ -n "$(git status --porcelain -- public/assets/evolution-icons.json public/assets/guide-health.json)" ]; then changed=true; fi
           if ! git diff --quiet -- public/assets/db.v9.js; then changed=true; fi
           if [ -n "$(git status --porcelain -- public/assets/official-news.json)" ]; then changed=true; fi
           if [ -n "$(git status --porcelain -- public/assets/tier-list.json)" ]; then changed=true; fi
+          if [ -n "$(git status --porcelain -- public/assets/abilities-zh/)" ]; then changed=true; abilities_changed=true; fi
+          echo "abilities_changed=$abilities_changed" >> "$GITHUB_OUTPUT"
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "資料檔變更：$changed"
+
+      - name: 手機 Ability 搜尋驗證
+        if: inputs.dry_run != true && (steps.diff.outputs.abilities_changed == 'true' || inputs.force_deploy == true)
+        timeout-minutes: 12
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ability-test"
+          "$RUNNER_TEMP/ability-test/bin/pip" install --quiet "playwright>=1.50,<2"
+          "$RUNNER_TEMP/ability-test/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/ability-test/bin/python" tests/ability-index.py
 
       - name: 提交官方 Wiki 與官方消息更新
         if: steps.diff.outputs.changed == 'true' && inputs.dry_run != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/db.v9.js
+          git add public/assets/db.v9.js public/assets/abilities-zh/
           for f in public/assets/evolution-icons.json public/assets/guide-health.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           if [ -f public/assets/official-news.json ]; then git add public/assets/official-news.json; fi
           if [ -f public/assets/tier-list.json ]; then git add public/assets/tier-list.json; fi
-          git commit -m "chore: 同步官方 Wiki 新角色／武器與官方 NEWS／X、note.com/elest_altema、Altema 情報"
+          git commit -m "chore: 同步官方 Wiki 新角色／武器／Ability 與官方 NEWS／X、note.com/elest_altema、Altema 情報"
           git push origin "HEAD:${{ github.event.repository.default_branch }}"
 
       - name: 部署到 Firebase Hosting（elest-guide-wei）
@@ -112,10 +137,10 @@ jobs:
 
       - name: 沒有變更時的說明
         if: steps.diff.outputs.changed != 'true' && inputs.force_deploy != true
-        run: echo "官方 Wiki 沒有新角色／武器，官方消息與 Altema／note.com 情報也沒有變化，因此不提交、不部署。"
+        run: echo "官方 Wiki 沒有角色／武器／Ability 變動，官方消息與 Altema／note.com 情報也沒有變化，因此不提交、不部署。"
 
       - name: 回報個別同步程序失敗
-        if: always() && (steps.feeds.outcome == 'failure' || steps.wiki.outcome == 'failure' || steps.tiers.outcome == 'failure')
+        if: always() && (steps.feeds.outcome == 'failure' || steps.wiki.outcome == 'failure' || steps.tiers.outcome == 'failure' || steps.abilities.outcome == 'failure')
         run: |
           echo "::error::至少一項同步程序異常，請檢查各步驟紀錄。"
           exit 1

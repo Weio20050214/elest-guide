@@ -50,7 +50,7 @@ assert t.evaluate("""async()=>{
   return sk?.length&&sk.every(x=>x[1]&&x[1]!==x[2])||pages[id]?.length&&pages[id].every(x=>x[3]&&x[3]!==x[4])
  }))
 }""")
-t.wait_for_function("indexedPages.size===13")
+t.wait_for_function("searchGroups&&indexedPages.size===searchGroups.size")
 assert t.evaluate("""()=>skillIndex.size>=3209 && DB.CH.every(c=>c.i.every(i=>skillIndex.has(i==='c1'?'5996':String(i))))""")
 for query in ['額外報酬','開場攻擊','貫通','戰鬥開始','水天候等級']:
  t.evaluate("setTab(0,'')")

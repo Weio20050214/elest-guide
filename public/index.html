@@ -708,15 +708,29 @@ function loadSkillPage(group){
  return skillPages.get(group);
 }
 const abilityPages=new Map();
-function loadAbilityPage(group){
- if(!abilityPages.has(group)){
-  const parts=group===10||group===11?[group+'a',group+'b']:[String(group)];
-  abilityPages.set(group,Promise.all(parts.map(part=>fetch('/assets/abilities-zh/20270102-'+part+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>Object.fromEntries(Object.entries(d.forms).map(([id,[indices,soul]])=>[id,{rows:indices.map(i=>d.rows[i]),soul:d.souls[soul]}]))))).then(p=>Object.assign({},...p)).catch(e=>{abilityPages.delete(group);throw e}));
- }
- return abilityPages.get(group);
+let abilityManifestPromise=null, searchGroups=null;
+function loadAbilityManifest(){
+ if(!abilityManifestPromise)abilityManifestPromise=fetch('/assets/abilities-zh/manifest.json',{cache:'no-store'}).then(r=>{
+  if(!r.ok)throw Error(r.status);return r.json();
+ }).then(m=>{
+  if(m.schema!==1||!m.groups||!Object.keys(m.groups).length||!/^([a-f0-9]{16})$/.test(m.version)||Object.entries(m.groups).some(([g,parts])=>!/^\d+$/.test(g)||!Array.isArray(parts)||!parts.length||parts.some(p=>typeof p!=='string'||!/^(?:\d{8}-\d+[ab]?|g\d+-[a-f0-9]{16})\.json$/.test(p))))throw Error('Ability manifest invalid');
+  searchGroups=new Set([...Array.from({length:13},(_,i)=>i),...Object.keys(m.groups).map(Number)]);
+  return m;
+ }).catch(e=>{abilityManifestPromise=null;throw e});
+ return abilityManifestPromise;
 }
+async function loadAbilityPage(group){
+ const m=await loadAbilityManifest(),key=m.version+':'+group,parts=m.groups[String(group)]||[];
+ if(!abilityPages.has(key)){
+  abilityPages.set(key,Promise.all(parts.map(part=>fetch('/assets/abilities-zh/'+part).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>Object.fromEntries(Object.entries(d.forms).map(([id,[indices,soul]])=>[id,{rows:indices.map(i=>d.rows[i]),soul:d.souls[soul]}]))))).then(p=>Object.assign({},...p)).catch(e=>{abilityPages.delete(key);throw e}));
+ }
+ return abilityPages.get(key);
+}
+const supportAbilityFallbackMap=new Map(DB.SUP.map(s=>[String(s.i),s]));
 function abilityFallback(id){
  const c=rosterById[id]||CM[id],existing=c?.sk?.find(row=>String(row[0])===String(id))?.[2]||[];
+ const support=existing.length?null:supportAbilityFallbackMap.get(String(id));
+ if(support?.an)return [['',support.an,support.z||support.j,support.j||support.z,'',support.z&&support.z!==support.j?'既有譯文':'待翻譯']];
  return existing.map(([n,z,j])=>['',n,z||j,j||z,'',z&&z!==j?'既有譯文':'待翻譯']);
 }
 function abilityKind(n){
@@ -726,6 +740,7 @@ function abilityUnlock(v){return (v||'').replaceAll('最初から','初始解放
 function abilitySearchRows(rows){return rows.filter(r=>r[2]||r[3]).map(([id,n,z,j,u,status])=>({key:nz('Ability 能力 被動 '+abilityKind(n)+' '+n+' '+z+' '+j+' '+abilityUnlock(u)+' '+(/報酬.*(?:増える|増加)|追加報酬/.test(j)?'額外報酬 掉寶 報酬機率':'')+' '+(/マルチピース/.test(j)?'MP':'')+' '+(/ダメージ上限/.test(j)?'傷害上限':'')+' '+(/コンボ/.test(j)?'連擊':'')+' '+(/ダメージ.*(?:アップ|増加)/.test(j)?'增傷 傷害提升':'')+' '+(/回復/.test(j)?'回復 治療':'')+' '+(/敵出現時/.test(j)?'敵人出現時 開場':'')+' '+(/重複なし/.test(j)?'不可疊加':'')+' '+(/重複あり/.test(j)?'可疊加':'')),text:'能力 · '+n+' · '+(status==='待翻譯'?'日文原文：'+j:z)}))}
 const skillIndex=new Map(),indexedPages=new Set();
 let indexing=false,indexFailed=false,composingSearch=false;
+function supportAbilityHit(id,q){return skillIndex.get(String(id))?.find(x=>x.text.startsWith('能力 · ')&&x.key.includes(q))?.text||''}
 function skillHit(c,q){
  if(!q||!c?.i)return '';
  for(const id of c.i){
@@ -736,18 +751,19 @@ function skillHit(c,q){
  return '';
 }
 function skillStatus(raw){
- if(!raw||/^#?\d+$/.test(raw)||indexedPages.size===13)return '';
+ if(!raw||/^#?\d+$/.test(raw)||searchGroups&&indexedPages.size===searchGroups.size)return '';
  return '<div class="sub" role="status">'+(indexFailed?'部分技能／能力索引載入失敗 <button class="ch" data-skill-retry>重試</button>':'正在搜尋中文技能與能力全文…')+'</div>';
 }
 async function ensureSkills(raw){
- if(indexFailed||indexing||!raw.trim()||/^#?\d+$/.test(raw.trim())||indexedPages.size===13)return;
+ if(indexFailed||indexing||!raw.trim()||/^#?\d+$/.test(raw.trim())||searchGroups&&indexedPages.size===searchGroups.size)return;
  indexing=true;indexFailed=false;
- const todo=Array.from({length:13},(_,i)=>i).filter(i=>!indexedPages.has(i));
+ try{await loadAbilityManifest()}catch{indexing=false;indexFailed=true;refreshSearch();return}
+ const todo=[...searchGroups].filter(i=>!indexedPages.has(i));
  async function worker(){
   while(todo.length){
    const group=todo.shift();
    try{
-    const [payload,abilities]=await Promise.all([loadSkillPage(group),loadAbilityPage(group)]);
+    const [payload,abilities]=await Promise.all([group<13?loadSkillPage(group):Promise.resolve({}),loadAbilityPage(group)]);
     for(const id of new Set([...Object.keys(payload),...Object.keys(abilities)])){
      const rows=payload[id]||[];
      const entries=rows.map(([slot,sid,name,z,j])=>({key:nz(name+'|'+z+'|'+j),text:'技 '+slot+' '+name+' · '+z}));
@@ -876,7 +892,7 @@ function chBody(c){guideShelf.remember(c);let h=guideShelf.actions(c)+guideShelf
  if(c.e?.length)h+=`<h3>評分依據</h3><ul>${c.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  if(c.b!='c1')h+=`<p>${c.i.map(i=>`<a href="https://elementalstory.com/monster_${i}/" target="_blank" rel="noopener">官方 Wiki：${esc(N(i))}</a>`).join('　')}</p>`;return h}
 const chHead=c=>`${mi(c.b)}<div><div class="row"><span class="nm">${esc(N(c.b))}</span>${at(c.a)}<span class="sub">★${c.r}${SP[c.sp]?' '+SP[c.sp]:''}</span>${c.o?`<span class="g o">持有${c.o!=c.b?'：目前 '+esc(N(c.o)):''}</span>`:''}${c.buff?`<span class="g bf" title="${esc(c.buff)}">實機上修</span>`:''}${c.au==2?'<span class="g">適合オート</span>':''}${c.ar?`<span class="g">競技場榜 ${c.ar}</span>`:''}${['collab'].includes(c.q.k)?'<span class="g w">現在拿不到</span>':''}<button type="button" class="owb${c.o?' on':''}" data-tog="c,${esc(c.b)}" title="切換持有狀態">${c.o?'✓ 已持有':'＋ 持有'}</button></div><div class="row">${c.f.map(([i,n,s,t,k])=>s===0&&!k?`<span class="g">未評分</span>`:`${T(t)}<span class="sub">${c.f.length>1?esc(n)+' ':''}${s} 分${k?'':'（推估）'}</span>`).join('')}</div>${c.xr?`<div class="xr">${xs(c).slice(0,3).map(x=>`<span>${esc(x[1])} <b>${esc(x[2])}</b></span>`).join('')}</div>`:''}<div class="sub">${esc(c.s.slice(0,2).join('；'))}</div></div>`;
-const sup=s=>[`${mi(s.i)}<div><div class="row">${T(s.t)}<span class="nm">${esc(s.n)}</span>${at(s.a)}<span class="sub">★${s.r}</span>${s.o?'<span class="g o">可用</span>':''}${kn(s.k)}<button type="button" class="owb${s.o?' on':''}" data-tog="s,${esc(s.i)}" title="切換持有狀態">${s.o?'✓ 已持有':'＋ 持有'}</button></div><div>${esc(s.z)}</div><div class="sub">${KN[s.q.k]||''}；${esc(s.e.join('；'))}</div></div>`,()=>`<h3>怎麼拿</h3><p>${aq(s.q)}</p><h3>能力「${esc(s.an)}」日文原文</h3><p>${esc(s.j)}</p>${CM[s.i]?`<p>${go(0,'#'+s.i)}看這隻的角色評級</button></p>`:''}`];
+const sup=s=>[`${mi(s.i)}<div><div class="row">${T(s.t)}<span class="nm">${esc(s.n)}</span>${at(s.a)}<span class="sub">★${s.r}</span>${s.o?'<span class="g o">可用</span>':''}${kn(s.k)}<button type="button" class="owb${s.o?' on':''}" data-tog="s,${esc(s.i)}" title="切換持有狀態">${s.o?'✓ 已持有':'＋ 持有'}</button></div><div>${esc(s.z)}</div><div class="sub">${KN[s.q.k]||''}；${esc(s.e.join('；'))}</div></div>`,()=>`<h3>怎麼拿</h3><p>${aq(s.q)}</p><h3>能力「${esc(s.an)}」日文原文</h3><p>${esc(s.j)}</p><h4>Ability（官方能力）</h4><elest-abilities data-id="${esc(s.i)}" data-raw="${esc(s.i)}" style="display:block">讀取能力中…</elest-abilities>${CM[s.i]?`<p>${go(0,'#'+s.i)}看這隻的角色評級</button></p>`:''}`];
 const uses=u=>u==-1||u>=99?'不限次':`${u} 次`;
 const wep=w=>[`${wi(w.i)}<div><div class="row"><span class="nm">${esc(w.n)}</span>${at(w.a)}<span class="sub">★${w.r}</span>${w.o?`<span class="g o">持有 ${RK[w.o-1]}</span>`:''}${w.p?'<span class="g">PT 強</span>':''}${w.q.k=='no'?'<span class="g w">現在拿不到</span>':''}</div><div class="row"><span class="sub">未突破 I</span>${T(w.t1)}<span class="sub">滿突 V</span>${T(w.t5)}${kn(w.u>=8||w.al)}${w.u?`<span class="sub">${w.u} 位玩家實戰使用</span>`:''}</div><div class="sub">${esc(w.s.join('；'))}</div></div>`,()=>`<h3>怎麼拿</h3><p>${aq(w.q)}</p>${w.alt?`<p>拿不到時的替代：${w.alt.map(wl).join('、')}</p>`:''}<div class="two"><div><h3>未突破 I</h3><p>${esc(w.sk[0][0])}</p>${w.ab[0].map(x=>`<p class="sub">能力：${esc(x)}</p>`).join('')}</div><div><h3>滿突 V</h3><p>${esc(w.sk[1][0])}</p>${w.ab[1].map(x=>`<p class="sub">能力：${esc(x)}</p>`).join('')}</div></div>${w.cs&&w.o==OB.w[w.i]?`<h3>你目前的階段 ${RK[w.o-1]}</h3><p>${esc(w.cs)}</p>${(w.ca||[]).map(x=>`<p class="sub">能力：${esc(x)}</p>`).join('')}`:''}${w.pt.length?`<h3>PT 解放能力</h3><ul>${w.pt.map(([t,p])=>`<li>${esc(p)}：${esc(t)}</li>`).join('')}</ul>`:''}${w.fit?`<h3>實戰裝這把的角色</h3><div class="grid">${w.fit.map(i=>`<div class="it">${mi(i)}${cl(i)}</div>`).join('')}</div>`:''}<p><a href="https://elementalstory.com/weapon_${w.i}/" target="_blank" rel="noopener">官方 Wiki</a></p>`];
 const ST_={ok:'現在可取得',event:'等活動',lock:'你還沒解鎖',hard:'不建議現在做',none:'查無'};
@@ -4551,7 +4567,7 @@ $('#nav').innerHTML=TABS.map((t,k)=>`<button class="${k==cur?'on':''}" data-tab=
  $('#m').innerHTML=(t.pre&&!raw?t.pre():'')+(cur===0?uxFilters():'')+`<details class="fd${cur===0?' uxFold':''}"${fo?' open':''}><summary>篩選${Object.keys(sel[cur]).length?`（已選 ${Object.values(sel[cur]).flat().length}）`:''}</summary><div class="flt">${t.F.map(([n,v,_,f],a)=>`<div><span>${n}</span>${v.map((x,b)=>`<button class="ch ${sel[cur][a]?.includes(b)?'on':''}" data-f="${a},${b}" aria-label="${esc(n)} ${esc(f?f(x):x)}" aria-pressed="${!!sel[cur][a]?.includes(b)}">${f?f(x):x}</button>`).join('')}</div>`).join('')}</div></details><div class="cnt">${cur===0?'':list.length+' 筆'}${Object.keys(sel[cur]).length||raw?' <button class="lk" data-clr>清除條件</button>':''}${oth.length?'　其他頁也有：'+oth.map(([k,n])=>`<button class="ch" data-tab="${k}">${TABS[k].n} ${n}</button>`).join(' '):''}</div>${skillStatus(raw)}${raw?stageResults(raw):''}<div id="l" class="${cur===0?'uxList':''}">${list.length?'':'<div class="uxEmpty">找不到符合的結果，請換個關鍵字或清除條件。</div>'}</div><button id="more" class="ch">再看 60 筆</button>`;fill(0);
  if((cur!==0||!window.pageDetail)&&(list.length==1||(raw[0]=='#'&&list.length))){const d=$('#l details');if(d)d.open=true}}
 function flt(t,s,raw,countOnly=false){let L=t.L;for(const a in s){const[,v,fn,,all]=t.F[a];L=L.filter(x=>all?s[a].every(b=>fn(x,v[b])):s[a].some(b=>fn(x,v[b])))}
- if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q)||t.L===DB.CH&&skillHit(x,q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
+ if(raw){if(/^#\w+$/.test(raw)){const i=raw.slice(1);return L.filter(x=>t.id(x).map(String).includes(i))}const q=nz(raw);const nm=x=>x._nameKey??(x._nameKey=nz(x.n||x.f?.map(f=>f[1]).join(' ')||''));L=L.filter(x=>(x._k||(x._k=nz(t.k(x)))).includes(q)||t.L===DB.CH&&skillHit(x,q)||t.L===DB.SUP&&supportAbilityHit(x.i,q));if(!countOnly)L.sort((a,b)=>nm(b).includes(q)-nm(a).includes(q))}return L}
 function fill(from){const t=TABS[cur];$('#l').insertAdjacentHTML('beforeend',list.slice(from,shown).map((x,k)=>`<details class="c" data-n="${from+k}"><summary class="${cur===0?'uxCard':''}">${cur===0?uxHead(x):t.r(x)[0]}</summary></details>`).join(''));$('#more').style.display=shown<list.length?'':'none';if(!list.length)$('#l').innerHTML='<p>沒有符合的。少勾一個條件，或換個寫法搜尋。</p>'}
 function body(d){if(d.dataset?.uxguide){uxGuideOpen(d);return}if(d.dataset?.stage!==undefined&&!d.querySelector('.bd')){d.insertAdjacentHTML('beforeend',uxStageBody(DB.SG[+d.dataset.stage]));pics(d.querySelector('.bd'));return}if(d.dataset?.n&&!d.querySelector('.bd'))d.insertAdjacentHTML('beforeend',`<div class="bd">${cur===0?'<div hidden class="uxOrigin">'+chHead(list[d.dataset.n]).replace(mi(list[d.dataset.n].b),'')+'</div>':''}${TABS[cur].r(list[d.dataset.n])[1]()}</div>`)}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fd')){fo=e.target.open;return}if(e.target.open){body(e.target);if(cur===8&&e.target.dataset.stage===undefined)pics(e.target)}},true);
@@ -4603,12 +4619,12 @@ const keyCh=c=>c.f.map(f=>f[1]).join(' ')+' '+c.i.join(' '),keySup=s=>s.n+' '+s.
 function gsRender(raw){const box=$('#gsd');if(!box)return;raw=(raw||'').trim();if(!raw||raw[0]=='#'){box.classList.remove('on');box.innerHTML='';return}
 const q=nz(raw);if(!q){box.classList.remove('on');box.innerHTML='';return}
 const chs=DB.CH.filter(c=>uxKey(c,keyCh).includes(q)||skillHit(c,q)).sort((a,b)=>Number(uxKey(b,keyCh).includes(q))-Number(uxKey(a,keyCh).includes(q))||(!!b.o-!!a.o)||(b.f[0][2]-a.f[0][2])).slice(0,6);
-const sups=ALL_SUP.filter(s=>uxKey(s,keySup).includes(q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
+const sups=ALL_SUP.filter(s=>uxKey(s,keySup).includes(q)||supportAbilityHit(s.i,q)).sort((a,b)=>(b.o-a.o)||(b.t-a.t)).slice(0,4);
 const weps=DB.WE.filter(w=>uxKey(w,keyWe).includes(q)).sort((a,b)=>(!!b.o-!!a.o)||(b.t5-a.t5)).slice(0,4);
 const stgs=stageHits(raw).slice(0,4);
 let h='';
 if(chs.length){h+='<div class="gh">角色（點選查看詳情）</div>'+chs.map(c=>{const top=c.f[0],sc=top[2]===0&&!top[4]?'未評分':`${top[2]}分${top[4]?'':'推估'}`,wRec=(c.mw?.[0]?.[0]||c.iw?.[0]?.[0]),aRec=(c.ma?.[0]||c.ia?.[0]?.[0]),mStg=stgMentions(c.f.map(f=>f[1]));const parts=[c.tg?.slice(0,3).join('・'),wRec?'推武:'+W[wRec]?.n:'',aRec?'推輔:'+N(aRec):'',mStg.length?'攻略:'+mStg.join('、'):''].filter(Boolean).join(' ｜ ');return `<button type="button" class="gi" data-gs="c,${esc(c.b)}">${mi(c.b)}<div><div class="gt"><span>${esc(N(c.b))}</span>${at(c.a)}<span class="sub">${sc}</span>${c.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}${c.buff?'<span class="g bf">實機上修</span>':''}</div><div class="gs">${esc(skillHit(c,q)||parts||c.s.slice(0,2).join('；'))}</div></div></button>`}).join('')}
-if(sups.length){h+='<div class="gh">輔助</div>'+sups.map(s=>`<button type="button" class="gi" data-gs="s,${esc(s.i)},${s.inSup?1:0}">${mi(s.i)}<div><div class="gt"><span>${esc(s.n)}</span>${T(s.t)}${s.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}</div><div class="gs">${esc(s.z)}</div></div></button>`).join('')}
+if(sups.length){h+='<div class="gh">輔助</div>'+sups.map(s=>`<button type="button" class="gi" data-gs="s,${esc(s.i)},${s.inSup?1:0}">${mi(s.i)}<div><div class="gt"><span>${esc(s.n)}</span>${T(s.t)}${s.o?'<span class="g o">持有</span>':'<span class="g">未持有</span>'}</div><div class="gs">${esc(supportAbilityHit(s.i,q)||s.z)}</div></div></button>`).join('')}
 if(weps.length){h+='<div class="gh">武器</div>'+weps.map(w=>`<button type="button" class="gi" data-gs="w,${esc(w.i)}">${wi(w.i)}<div><div class="gt"><span>${esc(w.n)}</span>${at(w.a)}${w.o?`<span class="g o">持有 ${RK[w.o-1]||''}</span>`:'<span class="g">未持有</span>'}</div><div class="gs">${esc((w.s||[]).slice(0,3).join('；'))}</div></div></button>`).join('')}
 if(stgs.length){h+='<div class="gh">關卡攻略</div>'+stgs.map(x=>stageButton(x,'gi')).join('')}
 box.innerHTML=skillStatus(raw)+(h||`<div class="gempty">找不到「${esc(raw)}」，可換個關鍵字搜尋。</div>`);box.classList.add('on')}
