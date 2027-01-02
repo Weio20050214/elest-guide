@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T10:52:08+08:00",
+  "updatedAt": "2027-01-02T21:20:50+08:00",
   "sources": {
     "officialNews": {
       "ok": true,
@@ -11,48 +11,48 @@
           "status": 200
         }
       ],
-      "lastSuccessAt": "2027-01-02T10:52:08+08:00"
+      "lastSuccessAt": "2027-01-02T21:20:50+08:00"
     },
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 49,
+      "verifiedCount": 304,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 2,
+      "pages": 28,
       "interrupted": false,
-      "checkedAt": "2027-01-02T15:43:32+08:00",
-      "lastSweepAt": "2027-01-02T10:52:08+08:00",
-      "newestAt": "2027-01-02T12:00:02+08:00",
+      "checkedAt": "2027-01-02T21:20:50+08:00",
+      "lastSweepAt": "2027-01-02T21:20:50+08:00",
+      "newestAt": "2027-01-02T19:05:11+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 303,
+      "count": 304,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 2,
-          "scanned": 49,
-          "unique": 49,
-          "deep": false,
-          "end": false,
+          "pages": 28,
+          "scanned": 309,
+          "unique": 309,
+          "deep": true,
+          "end": true,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 1,
+            "200": 4,
             "404": 1
           },
-          "items": 1
+          "items": 3
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T15:43:32+08:00"
+      "lastSuccessAt": "2027-01-02T21:20:50+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -318,7 +318,7 @@
           "image": "https://assets.st-note.com/production/uploads/images/353735784/rectangle_large_type_2_522cb433ce4d92a3e9e1882ad2dbf0f8.jpeg?fit=bounds&quality=85&width=1280"
         }
       ],
-      "lastSuccessAt": "2027-01-02T10:52:08+08:00"
+      "lastSuccessAt": "2027-01-02T21:20:50+08:00"
     },
     "altema": {
       "ok": false,
@@ -360,6 +360,27 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139317074464026717",
+      "title": "リポストキャペーン、11回目も達成！ ＼次は12回目／ 対象は「今読んでいるこのポスト」だよー！ 天泣ヴェルダンディの性能も見てみてね まだまだ",
+      "date": "2027-01-02T19:05:11+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139315778906419267",
+      "title": "＼ #エレスト 新モンスター情報！／ 「流星祭・ノルンの三女神編」に登場した、 「★6 天泣ヴェルダンディ」を紹介するよ！ ダメージ上限とブース",
+      "date": "2027-01-02T19:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139286827878236646",
+      "title": "／ 【★6出現率4倍！】 「三が日限定★6確定引き直し召喚」まもなく終了！ #エレスト #超大感謝祭2027 ＼ ★6モンスターは毎回1体確定で",
+      "date": "2027-01-02T17:05:00+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2139210081262543320",
@@ -2570,20 +2591,6 @@
       "url": "https://x.com/elementalstory/status/2128685723696103836",
       "title": "【運営より】 12/4(金)14:00 ～ 15:00頃の間、 データ最適化のため一時的にチャット機能がご利用いただけなくなります チャット以外",
       "date": "2026-12-04T11:00:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128415191956070482",
-      "title": "／ 毎日1回限定クリスタルパック販売中‼️ #エレスト ＼ 期間中、毎日1回限定でクリスタルをお得に購入できるパックだよー‼️ ⏰12/6(日)",
-      "date": "2026-12-03T17:05:00+08:00",
-      "verifiedBy": "x-oembed"
-    },
-    {
-      "source": "official-x",
-      "url": "https://x.com/elementalstory/status/2128413936609636458",
-      "title": "📢12月限定未所持★6確定召喚登場✨ イベント「聖夜を告げる童話協奏曲」のイベント交換所で獲得できる「【12月限定】未所持★6確定召喚券」が使用",
-      "date": "2026-12-03T17:00:01+08:00",
       "verifiedBy": "x-oembed"
     },
     {
