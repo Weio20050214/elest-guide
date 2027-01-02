@@ -16,43 +16,43 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 300,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 28,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2027-01-02T02:27:40+08:00",
+      "checkedAt": "2027-01-02T08:42:06+08:00",
       "lastSweepAt": "2027-01-02T02:27:40+08:00",
-      "newestAt": "2027-01-02T00:04:03+08:00",
+      "newestAt": "2027-01-02T07:47:59+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 300,
+      "count": 302,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 28,
-          "scanned": 309,
-          "unique": 309,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
         {
           "endpoint": "https://publish.x.com/oembed",
           "statuses": {
-            "200": 4,
+            "200": 2,
             "404": 1
           },
-          "items": 3
+          "items": 2
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T02:27:40+08:00"
+      "lastSuccessAt": "2027-01-02T08:42:06+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -362,9 +362,23 @@
   "items": [
     {
       "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139146649893281960",
+      "title": "リポストキャペーン、9回目も達成！ ＼次は10回目／ 対象は、今読んでいるこのポストだよー！ 🎟️【超大感謝】★6確定召喚券のチャレミもよろしく",
+      "date": "2027-01-02T07:47:59+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
       "url": "https://x.com/elementalstory/status/2139029896609538370",
       "title": "リポストキャペーン、8回目も達成！ ＼次は9回目／ 対象は、今読んでいるこのポストだよー！ Ⅲ・Ⅳ・Ⅴ・Ⅵ全部手に入れちゃおう 100リポスト達",
       "date": "2027-01-02T00:04:03+08:00",
+      "verifiedBy": "x-oembed"
+    },
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2138961861588701507",
+      "title": "リポストキャペーン、7回目も達成！ ＼次は8回目／ 対象は「今読んでいるこのポスト」だよー！ 翠嵐ウルドの性能も見てみてね 100リポスト達成で",
+      "date": "2027-01-01T19:33:42+08:00",
       "verifiedBy": "x-oembed"
     },
     {
