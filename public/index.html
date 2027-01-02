@@ -711,7 +711,7 @@ const abilityPages=new Map();
 function loadAbilityPage(group){
  if(!abilityPages.has(group)){
   const parts=group===10||group===11?[group+'a',group+'b']:[String(group)];
-  abilityPages.set(group,Promise.all(parts.map(part=>fetch('/assets/abilities-zh/20270102-'+part+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>Object.fromEntries(Object.entries(d.forms).map(([id,[indices,soul]])=>[id,{rows:indices.map(i=>d.rows[i]),soul:d.souls[soul]}]))))).then(p=>Object.assign({},...p)).catch(e=>{abilityPages.delete(group);throw e}));
+  abilityPages.set(group,Promise.all(parts.map(part=>fetch('/assets/abilities-zh/20270102-'+part+'.json?v=zh-complete-20270102').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>Object.fromEntries(Object.entries(d.forms).map(([id,[indices,soul]])=>[id,{rows:indices.map(i=>d.rows[i]),soul:d.souls[soul]}]))))).then(p=>Object.assign({},...p)).catch(e=>{abilityPages.delete(group);throw e}));
  }
  return abilityPages.get(group);
 }

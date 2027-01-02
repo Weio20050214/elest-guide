@@ -9,6 +9,8 @@ for p in pathlib.Path('assets/abilities-zh').glob('*.json'):
   data[i]=[d['rows'][x] for x in rows]
   assert all(len(x)==6 for x in data[i])
   assert 0<=soul<len(d['souls'])
+assert not any(r[5]=='待翻譯' for rows in data.values() for r in rows)
+assert all(r[2] and r[3] and r[2]!=r[3] for rows in data.values() for r in rows if r[5]=='人工參考譯文')
 assert len(data)>3200 and all(i in data for i in ['5409','5985','6000','4714'])
 class H(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
