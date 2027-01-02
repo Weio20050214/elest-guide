@@ -19,16 +19,17 @@ const U=a=>[...new Set(a)], tags=a=>U(a.flatMap(x=>x[2])), has=(t,k)=>t.includes
 const KEY='elest_mechanism_success_v1', memo=new Map();let latest=null;
 function saved(){try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(s)?s.filter(x=>Array.isArray(x.ids)&&x.ids.length===4&&typeof x.note==='string'):[]}catch{return[]}}
 function allowed(t,O){return !has(t,'limitArena')&&!(O.mp!==1&&has(t,'limitmp'))}
+function modeTags(t,O){return O.mp===1?t:t.filter(k=>!['mpGain','mpUse','mpCap'].includes(k))}
 function shapeMasks(shape){if(!shape||shape.length<4)return [];const pts=shape.match(/../g).map(s=>[+s[0],+s[1]]);if(pts.some(p=>p.some(x=>!Number.isFinite(x))))return [];let arr=[];const mx=Math.max(...pts.map(p=>p[0])),my=Math.max(...pts.map(p=>p[1]));for(let x=0;x+mx<6;x++)for(let y=0;y+my<5;y++)arr.push(pts.reduce((m,p)=>m|(1<<((p[1]+y)*6+p[0]+x)),0));return arr}
 const masks=new Map();function placements(h){if(!masks.has(h))masks.set(h,shapeMasks(h));return masks.get(h)}
 function pop(x){let n=0;for(;x;x&=x-1)n++;return n}
 function data(c,O){
- const f=F[c.id]||[[],[]], rows=auditAbility(c.id,O,c), skills=f[0].filter(x=>allowed(x[2],O));
+ const f=F[c.id]||[[],[]], rows=auditAbility(c.id,O,c), skills=f[0].filter(x=>allowed(x[2],O)).map(x=>[x[0],x[1],modeTags(x[2],O)]);
  const pass=rows.length?rows.filter(r=>r.active.length).map(r=>[Number(r.row[0]),'passive',abilityTags([r]),0,r.row[4]]):f[1].filter(x=>x[1]==='passive'&&allowed(x[2],O));
  const speed=O.m===2, puzzle=!speed||O.sfMode===1;
  const triggered=new Set(rows.flatMap(r=>r.active.filter(p=>p.slot&&(p.timing==='open'||speed&&O.sfMode===0&&p.timing==='tap')).map(p=>p.slot)));
  if(speed&&!puzzle){for(const k of SF_OPENK[c.id]||[])if(k>=0)triggered.add(+k+1);if(SF_OPEN[c.id]?.k>=0)triggered.add(+SF_OPEN[c.id].k+1)}
- let pts=tags(pass);
+ let pts=modeTags(tags(pass),O);
  if(speed&&!puzzle&&O.sfMode===3&&!sfHas(c.id,'penOpen')&&!c.start&&!SF_OPEN[c.id]){triggered.clear();pts=pts.filter(k=>!['open','damage','multi'].includes(k))}
  const act=puzzle?skills:skills.filter(x=>triggered.has(x[0]));
  let st=tags(act),t=U([...pts,...st]);
@@ -136,6 +137,7 @@ function aidChoices(T,O,B){
   for(const id of available){if(used.has(id)||rows.has(String(CM[id]?.b||id)))continue;const info=Aid46.get(id,c,dominant,opt);
    const cacheKey=[id,c.a,c.p].join(':');if(!aidCache.has(cacheKey))aidCache.set(cacheKey,auditAbility(id,O,c,true));const a=aidCache.get(cacheKey);let t=a.length?abilityTags(a):tags((F[id]?.[1]||[]).filter(x=>x[1]==='assist'&&allowed(x[2],O)));
    if(DB.AS[id]&&!info)continue;
+   t=modeTags(t,O);
    if(!info&&!a.some(r=>r.active.some(p=>p.t.length)))continue;
    if(!info)t=t.filter(k=>!['damage','open','tap'].includes(k)); // no inferred attack activation for unverified assist
    if(!has(c.t,'damage')&&a.length)t=t.filter(k=>!['boost','cap','crit','pen','multi'].includes(k)||a.some(r=>r.active.some(p=>p.t.includes(k)&&p.scope!=='self')));

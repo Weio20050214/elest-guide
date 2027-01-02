@@ -20,10 +20,11 @@ with sync_playwright() as pw:
   r=t.evaluate("""async ([m,mp,bc])=>{
   Object.assign(AQ,freshBattle(),{m,mp,a:3,mix:1,bc:new Set(bc),pin:[],out:[],aid:null,sfMode:1,sfStage:0,sfPref:2});
   const start=performance.now(); const r=await ElestMechanism.run({stop:0},()=>{});
-  return {ms:Math.round(performance.now()-start),n:r.L,count:r.examined,results:r.results.map(q=>({ids:q.T.map(c=>c.id),owners:q.T.every(c=>CM[c.id]?.o===c.id),as:q.as,unique:new Set([...q.T.map(c=>c.row),...q.as.filter(Boolean).map(id=>CM[id]?.b||id)]).size===4+q.as.filter(Boolean).length,orders:q.exams,style:q.style})),coverage:r.coverage,html:ElestMechanism.panel().length};
+  return {ms:Math.round(performance.now()-start),n:r.L,count:r.examined,results:r.results.map(q=>({ids:q.T.map(c=>c.id),owners:q.T.every(c=>CM[c.id]?.o===c.id),as:q.as,unique:new Set([...q.T.map(c=>c.row),...q.as.filter(Boolean).map(id=>CM[id]?.b||id)]).size===4+q.as.filter(Boolean).length,orders:q.exams,style:q.style,mpTags:q.active.flat().filter(k=>['mpGain','mpUse','mpCap'].includes(k))})),coverage:r.coverage,html:ElestMechanism.panel().length};
   }""",[m,mp,bc])
   print(r,flush=True)
   assert r['coverage']['loaded']==r['coverage']['total'] and r['coverage']['rows']>0 and r['coverage']['forms']>0
+  if mp!=1: assert all(not x['mpTags'] for x in r['results'])
   assert r['results'] and all(x['owners'] and x['unique'] and x['orders']==24 for x in r['results'])
  t.evaluate("""()=>{const m=document.querySelector('#m');m.innerHTML=ElestMechanism.panel()}""")
  assert t.locator('#mechanism-results').count()==1
