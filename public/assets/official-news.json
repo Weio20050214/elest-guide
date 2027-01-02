@@ -16,29 +16,29 @@
     "officialX": {
       "ok": true,
       "partial": true,
-      "verifiedCount": 301,
+      "verifiedCount": 49,
       "pending": [
         "2135662950203756615"
       ],
       "unavailable": [
         "2135662950203756615"
       ],
-      "pages": 28,
+      "pages": 2,
       "interrupted": false,
-      "checkedAt": "2027-01-02T10:52:08+08:00",
+      "checkedAt": "2027-01-02T15:43:32+08:00",
       "lastSweepAt": "2027-01-02T10:52:08+08:00",
-      "newestAt": "2027-01-02T07:47:59+08:00",
+      "newestAt": "2027-01-02T12:00:02+08:00",
       "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-      "count": 302,
+      "count": 303,
       "preserved": false,
       "attempts": [
         {
           "endpoint": "https://search.yahoo.co.jp/realtime/search?p=id%3Aelementalstory",
-          "pages": 28,
-          "scanned": 309,
-          "unique": 309,
-          "deep": true,
-          "end": true,
+          "pages": 2,
+          "scanned": 49,
+          "unique": 49,
+          "deep": false,
+          "end": false,
           "overlap": true,
           "interrupted": false
         },
@@ -48,11 +48,11 @@
             "200": 1,
             "404": 1
           },
-          "items": 0
+          "items": 1
         }
       ],
       "note": "逐篇向 X 核實官方貼文，可能未收錄所有新貼文。",
-      "lastSuccessAt": "2027-01-02T10:52:08+08:00"
+      "lastSuccessAt": "2027-01-02T15:43:32+08:00"
     },
     "noteElestAltema": {
       "ok": true,
@@ -360,6 +360,13 @@
     }
   },
   "items": [
+    {
+      "source": "official-x",
+      "url": "https://x.com/elementalstory/status/2139210081262543320",
+      "title": "／ #エレスト【再販】 「ボーグパック」各種再販中！ ＼ 6種類のパックが再登場し、アシストアビリティに特化したモンスターとクリスタルが手に入る",
+      "date": "2027-01-02T12:00:02+08:00",
+      "verifiedBy": "x-oembed"
+    },
     {
       "source": "official-x",
       "url": "https://x.com/elementalstory/status/2139146649893281960",
